@@ -161,6 +161,14 @@
         }
       }
     },
+    "mcp_events": {
+      "$ref": "#/$defs/McpEventsProfile",
+      "default": {
+        "heartbeat_secs": 30,
+        "max_stream_lifetime_secs": 3600,
+        "max_streams_per_user": 32
+      }
+    },
     "brain": {
       "$ref": "#/$defs/BrainProfile",
       "default": {
@@ -2135,6 +2143,31 @@
           "format": "uint64",
           "minimum": 0,
           "default": 5000
+        }
+      },
+      "additionalProperties": false
+    },
+    "McpEventsProfile": {
+      "description": "The `mcp_events:` profile block; every field has a default.",
+      "type": "object",
+      "properties": {
+        "heartbeat_secs": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0,
+          "default": 30
+        },
+        "max_stream_lifetime_secs": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0,
+          "default": 3600
+        },
+        "max_streams_per_user": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 32
         }
       },
       "additionalProperties": false
