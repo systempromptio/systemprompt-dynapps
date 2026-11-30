@@ -22,7 +22,9 @@ pub fn tool_error(fault: &BrainFault) -> McpError {
         | BrainFault::TooLarge(_)
         | BrainFault::Arguments(_)
         | BrainFault::ManagedAtSource
-        | BrainFault::Source(SourceFault::Invalid(_)) => reply::invalid(fault.to_string()),
+        | BrainFault::Source(SourceFault::Invalid(_) | SourceFault::Shape(_)) => {
+            reply::invalid(fault.to_string())
+        },
         BrainFault::Unavailable(message) => reply::failure(*message),
         BrainFault::Source(SourceFault::NotFound(message)) => reply::not_found(message.clone()),
         BrainFault::Source(SourceFault::Unavailable(_)) => reply::failure(fault.to_string()),

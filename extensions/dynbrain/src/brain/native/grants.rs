@@ -109,6 +109,8 @@ impl NativeBrain {
                 own: grants,
                 access: Vec::new(),
                 inherit_access: None,
+                levels: None,
+                everyone: None,
             });
         };
         let access = self
@@ -127,6 +129,8 @@ impl NativeBrain {
             own: grants,
             access,
             inherit_access,
+            levels: None,
+            everyone: None,
         })
     }
 }

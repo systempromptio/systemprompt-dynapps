@@ -4,9 +4,11 @@
 //! source, and `asset_redirect`, which asks the source for a file's link. The
 //! typed methods of the eighteen operations are not a way in for a proxy
 //! instance, because the source answers with its own JSON, so they answer
-//! `unavailable`. The grant operations answer `managed_at_source`, and the
-//! routes that take upload bytes or serve signed downloads of this instance
-//! find nothing: the source's own URLs carry the bytes.
+//! `unavailable`, and so does `people`. The typed grant operations answer
+//! `managed_at_source`: the REST routes of an article's access go through
+//! `run` with the person's context, and a space's grants stay at the source.
+//! The routes that take upload bytes or serve signed downloads of this
+//! instance find nothing: the source's own URLs carry the bytes.
 
 use async_trait::async_trait;
 // JSON: the arguments and the reply of `run`.
@@ -19,8 +21,8 @@ use crate::assets::link::SignedLink;
 use crate::brain::Reply;
 use crate::brain::args::{
     AnswerArgs, CreateArgs, ExportArgs, GetArgs, GrantInput, GrantTarget, InheritArgs, ListArgs,
-    ListSpacesArgs, MetadataArgs, MetadataSchemaArgs, MoveArgs, OutlineArgs, SearchArgs, TreeArgs,
-    UpdateArgs,
+    ListSpacesArgs, MetadataArgs, MetadataSchemaArgs, MoveArgs, OutlineArgs, PeopleArgs,
+    SearchArgs, TreeArgs, UpdateArgs,
 };
 use crate::brain::assets::{
     AssetAttached, AssetFile, AssetLink, AssetLinkArgs, AssetList, AssetListArgs, AssetUploadArgs,
@@ -31,7 +33,7 @@ use crate::brain::found::{Answer, SearchResults};
 use crate::brain::operation::Operation;
 use crate::brain::views::{
     ArticleList, ArticleView, Created, Export, Grants, InheritChanged, MetadataList,
-    MetadataSchema, Moved, Outline, SpaceList, Trashed, TreeCreated, Updated,
+    MetadataSchema, Moved, Outline, People, SpaceList, Trashed, TreeCreated, Updated,
 };
 use crate::ids::{ArticleId, AssetId, UploadId};
 
@@ -104,6 +106,9 @@ impl crate::brain::Brain for ProxyBrain {
         _args: InheritArgs,
     ) -> Reply<InheritChanged> {
         Err(BrainFault::ManagedAtSource)
+    }
+    async fn people(&self, _caller: &UserId, _args: &PeopleArgs) -> Reply<People> {
+        Err(THROUGH_RUN)
     }
     async fn request_upload(
         &self,

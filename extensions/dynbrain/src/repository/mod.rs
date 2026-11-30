@@ -4,6 +4,9 @@
 //! workspace's `.sqlx/` cache; the integration suite runs every one of them
 //! against the real schema.
 //!
+//! The people access can be given to are core's users, searched through
+//! core's own user repository ([`people`]), never through a query of ours.
+//!
 //! Every write that changes a space's tree or its grants first locks the
 //! space row (`FOR UPDATE`), so two such writes on one space run one after
 //! the other, and rewrites the access closure of the articles it affects
@@ -14,7 +17,9 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use sqlx::{PgConnection, PgPool};
+use systemprompt::database::Database;
 use systemprompt::identifiers::UserId;
+use systemprompt::users::UserRepository;
 
 use crate::access::{self, Grant, TreeNode};
 use crate::error::BrainError;
@@ -27,6 +32,7 @@ pub mod chunks;
 pub mod grants;
 pub mod ingest;
 pub mod passages;
+pub mod people;
 pub mod retrieval;
 pub mod spaces;
 pub mod types;
@@ -38,11 +44,16 @@ use types::{GrantRow, NodeRow, SpaceLockRow};
 #[derive(Debug, Clone)]
 pub struct BrainRepository {
     pool: Arc<PgPool>,
+    users: UserRepository,
 }
 
 impl BrainRepository {
-    pub const fn new(pool: Arc<PgPool>) -> Self {
-        Self { pool }
+    pub fn new(pool: Arc<PgPool>) -> Self {
+        let database = Arc::new(Database::from_pools(Arc::clone(&pool), None));
+        Self {
+            users: UserRepository::new(&database),
+            pool,
+        }
     }
 }
 

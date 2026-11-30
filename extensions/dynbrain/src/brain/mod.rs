@@ -15,10 +15,12 @@
 //! call or through `get`.
 //!
 //! The transports run the eighteen tool operations by name through
-//! [`Brain::run`], with JSON in and out ([`operation`]). The native Brain
-//! answers through the typed methods; [`proxy::ProxyBrain`] passes each one
-//! to a tool of its source as the person who asks and returns the source's
-//! answer as it came, so its typed methods are never the way in.
+//! [`Brain::run`], with JSON in and out ([`operation`]), and so do the REST
+//! routes of an article's access and of `people`. The native Brain answers
+//! through the typed methods; [`proxy::ProxyBrain`] passes each one to a tool
+//! of its source as the person who asks and returns the source's answer as it
+//! came (an article's access and the people in the shape the native Brain
+//! answers), so its typed methods are never the way in.
 
 pub mod args;
 pub mod assets;
@@ -41,8 +43,8 @@ use crate::assets::link::SignedLink;
 use crate::ids::{ArticleId, AssetId, UploadId};
 use args::{
     AnswerArgs, CreateArgs, ExportArgs, GetArgs, GrantInput, GrantTarget, InheritArgs, ListArgs,
-    ListSpacesArgs, MetadataArgs, MetadataSchemaArgs, MoveArgs, OutlineArgs, SearchArgs, TreeArgs,
-    UpdateArgs,
+    ListSpacesArgs, MetadataArgs, MetadataSchemaArgs, MoveArgs, OutlineArgs, PeopleArgs,
+    SearchArgs, TreeArgs, UpdateArgs,
 };
 use assets::{
     AssetAttached, AssetFile, AssetLink, AssetLinkArgs, AssetList, AssetListArgs, AssetUploadArgs,
@@ -52,7 +54,7 @@ use fault::BrainFault;
 use found::{Answer, SearchResults};
 use views::{
     ArticleList, ArticleView, Created, Export, Grants, InheritChanged, MetadataList,
-    MetadataSchema, Moved, Outline, SpaceList, Trashed, TreeCreated, Updated,
+    MetadataSchema, Moved, Outline, People, SpaceList, Trashed, TreeCreated, Updated,
 };
 
 pub type Reply<T> = Result<T, BrainFault>;
@@ -92,6 +94,7 @@ pub trait Brain: Send + Sync + Debug {
         article: ArticleId,
         args: InheritArgs,
     ) -> Reply<InheritChanged>;
+    async fn people(&self, caller: &UserId, args: &PeopleArgs) -> Reply<People>;
     async fn request_upload(
         &self,
         caller: &UserId,

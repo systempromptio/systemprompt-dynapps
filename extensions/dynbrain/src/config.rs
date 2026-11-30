@@ -8,9 +8,10 @@
 //! the source answers it: `tool`, `args` (our argument name to the source's,
 //! for the ones that differ; the others go under their own name) and `fixed`
 //! (constants added to every call). An operation with no entry answers
-//! `unavailable`. `proxy.file_urls` are the URL paths the source names its
-//! files with, `{id}` standing for the file's id; `get` turns them into
-//! `asset://<id>`.
+//! `unavailable`; `access` and `access_set` without an entry leave an
+//! article's grants `managed_at_source`. `proxy.file_urls` are the URL paths
+//! the source names its files with, `{id}` standing for the file's id; `get`
+//! turns them into `asset://<id>`.
 //!
 //! Nothing here names a particular source: what a source needs lives in the
 //! instance's own file. Core validates the file at startup through

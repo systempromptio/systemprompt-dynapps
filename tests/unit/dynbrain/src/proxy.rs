@@ -1,14 +1,17 @@
 //! Proxy mode without a source: the config file and what it refuses, the
-//! translation of arguments, the operation names, the source's answers and
-//! refusals as faults, the file references of a source's Markdown, and the
-//! links key both processes share.
+//! translation of arguments, the operation names (the three access ones keys
+//! of the mapping, never tools), the source's answers and refusals as faults,
+//! the file references of a source's Markdown, the shapes of people and
+//! grants, and the links key both processes share.
 
 use chrono::{Duration, Utc};
+use dynbrain::access::{Level, SubjectKind};
 use dynbrain::assets::link::{LinkPurpose, LinkSigner};
 use dynbrain::brain::fault::{BrainFault, SourceFault};
 use dynbrain::brain::operation::Operation;
 use dynbrain::brain::proxy::files::{link_targets, rewrite, source_files};
 use dynbrain::brain::proxy::source::decode;
+use dynbrain::brain::views::{GrantView, Grants, People, Person};
 use dynbrain::config::{BrainConfig, ConfigError, Mode, ToolMapping, check_server};
 use dynbrain::router::error::HttpFault;
 use serde_json::json;
@@ -150,6 +153,80 @@ fn the_operations_are_the_eighteen_tools() {
     }
     assert!(Operation::from_tool("list_grants").is_none());
     assert!(Operation::from_tool("set_grants").is_none());
+}
+
+#[test]
+fn the_access_operations_are_keys_of_the_mapping_never_tools() {
+    let names: Vec<&str> = Operation::ACCESS.iter().map(|op| op.name()).collect();
+    assert_eq!(names, vec!["people", "access", "access_set"]);
+    for operation in Operation::ACCESS {
+        assert!(
+            Operation::from_tool(operation.name()).is_none(),
+            "{operation:?}"
+        );
+        assert!(!Operation::ALL.contains(&operation), "{operation:?}");
+    }
+    let config = BrainConfig::parse(
+        "dynbrain:\n  mode: proxy\n  proxy:\n    server: s\n    operations:\n      people: { tool: docs_people }\n      access: { tool: docs_access, args: { article_id: article } }\n      access_set: { tool: docs_access_set, args: { article_id: article } }\n",
+    )
+    .expect("a mapping with the access operations");
+    let proxy = config.proxy.expect("the proxy block");
+    assert_eq!(proxy.operations[&Operation::People].tool, "docs_people");
+    let access = &proxy.operations[&Operation::AccessSet];
+    assert_eq!(
+        access.translate(json!({"article_id": 7, "grants": [], "inherit": null})),
+        json!({"article": 7, "grants": []})
+    );
+}
+
+#[test]
+fn a_person_and_a_grant_carry_a_name_only_when_one_is_known() {
+    let people = People {
+        people: vec![
+            Person {
+                id: "12".to_owned(),
+                name: "Ana".to_owned(),
+                email: Some("ana@source.test".to_owned()),
+            },
+            Person {
+                id: "13".to_owned(),
+                name: "Ben".to_owned(),
+                email: None,
+            },
+        ],
+    };
+    assert_eq!(
+        serde_json::to_value(people).expect("serialize"),
+        json!({"people": [
+            {"id": "12", "name": "Ana", "email": "ana@source.test"},
+            {"id": "13", "name": "Ben"}
+        ]})
+    );
+    let named = GrantView {
+        kind: SubjectKind::User,
+        id: "12".to_owned(),
+        level: Level::Write,
+        name: Some("Ana".to_owned()),
+        email: None,
+    };
+    assert_eq!(
+        serde_json::to_value(&named).expect("serialize"),
+        json!({"kind": "user", "id": "12", "level": "write", "name": "Ana"})
+    );
+    let at_source = Grants {
+        own: vec![named],
+        access: Vec::new(),
+        inherit_access: Some(true),
+        levels: Some(vec![Level::Read, Level::Write, Level::NoAccess]),
+        everyone: Some(Level::Read),
+    };
+    let at_source = serde_json::to_value(at_source).expect("serialize");
+    assert_eq!(
+        at_source["levels"],
+        json!(["read", "write", "none"]),
+        "a source offers no `manage`"
+    );
+    assert_eq!(at_source["everyone"], json!("read"));
 }
 
 #[test]

@@ -209,11 +209,19 @@ pub struct Trashed {
     pub applied: bool,
 }
 
+/// One grant.
+///
+/// `name` and `email` come only from a proxy instance's source, which names
+/// the people it lists; a native grant names its subject by id.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct GrantView {
     pub kind: SubjectKind,
     pub id: String,
     pub level: Level,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
 }
 
 impl From<Grant> for GrantView {
@@ -222,6 +230,8 @@ impl From<Grant> for GrantView {
             kind: grant.subject.kind,
             id: grant.subject.id,
             level: grant.level,
+            name: None,
+            email: None,
         }
     }
 }
@@ -232,20 +242,48 @@ impl From<AccessEntry> for GrantView {
             kind: entry.subject.kind,
             id: entry.subject.id,
             level: entry.level,
+            name: None,
+            email: None,
         }
     }
 }
 
+/// An article's or a space's grants.
+///
+/// `levels` and `everyone` come only from a proxy instance's source: the
+/// levels it can give, fewer than the native four, and the level it gives
+/// whoever has no grant of their own.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Grants {
     #[serde(rename = "grants")]
     pub own: Vec<GrantView>,
     pub access: Vec<GrantView>,
     pub inherit_access: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub levels: Option<Vec<Level>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub everyone: Option<Level>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct InheritChanged {
     pub article_id: ArticleId,
     pub inherit_access: bool,
+}
+
+/// Someone access can be given to.
+///
+/// A user of this instance, or a person of a proxy instance's source, with the
+/// source's id as text.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Person {
+    pub id: String,
+    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct People {
+    pub people: Vec<Person>,
 }

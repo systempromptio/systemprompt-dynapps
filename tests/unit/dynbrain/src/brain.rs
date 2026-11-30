@@ -130,9 +130,13 @@ fn the_answers_use_the_field_names_of_the_docs_tools() {
             kind: SubjectKind::Role,
             id: "editor".to_owned(),
             level: Level::NoAccess,
+            name: None,
+            email: None,
         }],
         access: Vec::new(),
         inherit_access: Some(true),
+        levels: None,
+        everyone: None,
     };
     assert_eq!(
         serde_json::to_value(grants).expect("serialize"),
