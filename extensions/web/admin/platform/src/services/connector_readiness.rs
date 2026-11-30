@@ -11,7 +11,7 @@ use systemprompt::mcp::services::client::{
 use systemprompt::models::auth::Permission;
 use systemprompt::models::mcp::McpServerType;
 
-use super::connector_accounts::{load_entitlement, scopes_granted};
+use super::connector_accounts::{load_standing, scopes_granted};
 use super::connector_oauth::Provider;
 use systemprompt_web_admin_core::connections::report::VerificationReport;
 use systemprompt_web_admin_core::error::{AdminError, AdminResult};
@@ -33,7 +33,7 @@ pub(crate) async fn probe_session_connection(
         .ok_or_else(|| AdminError::Unavailable("Connector not configured".into()))?;
     let mut report = VerificationReport::for_provider(provider.slug());
     let started = Instant::now();
-    let entitlement = load_entitlement(pool, user).await?;
+    let entitlement = load_standing(pool, user).await?;
     let granted = entitlement.active && scopes_granted(&entitlement.roles, scopes);
     let scope_names = scopes
         .iter()

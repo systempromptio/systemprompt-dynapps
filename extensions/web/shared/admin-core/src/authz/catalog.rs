@@ -58,6 +58,31 @@ impl CatalogAccess {
         })
     }
 
+    // Why: the `connector` dimension's provider reads the connection snapshot
+    // this access feeds, so resolving that dimension here would recurse; and
+    // core's gateway builds a snapshot on every decision, so parent policies
+    // come from the shared authorization cache.
+    pub async fn for_connections(
+        pool: &PgPool,
+        services: &ExtensionServices,
+        user: &UserId,
+        roles: Vec<String>,
+    ) -> AdminResult<Self> {
+        let repo = AccessControlRepository::from_pool(Arc::new(pool.clone()));
+        let attributes = services
+            .subject_attributes_without(user, &super::connector::connector_rule_type())
+            .await?;
+        let chains = cached_parent_chains(pool, services, &repo).await?;
+        Ok(Self {
+            repo,
+            user: user.clone(),
+            roles,
+            attributes,
+            chains,
+            services: services.clone(),
+        })
+    }
+
     pub async fn allowed(
         &self,
         kind: EntityKind,
@@ -78,4 +103,23 @@ impl CatalogAccess {
         .await
         .map_err(AdminError::internal)
     }
+}
+
+async fn cached_parent_chains(
+    pool: &PgPool,
+    services: &ExtensionServices,
+    repo: &AccessControlRepository,
+) -> AdminResult<ParentChainIndex> {
+    let cache = &super::caches(pool).parent_chains;
+    if let Some(chains) = cache.get(&()) {
+        return Ok(chains);
+    }
+    let chains = ParentChainIndex::load(
+        repo,
+        Arc::new(ChainSources::from_services(&services.config())),
+    )
+    .await
+    .map_err(AdminError::internal)?;
+    cache.insert((), chains.clone());
+    Ok(chains)
 }

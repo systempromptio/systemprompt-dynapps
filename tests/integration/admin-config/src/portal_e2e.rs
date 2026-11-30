@@ -19,8 +19,9 @@
 //! `fetch_external_bearer` makes (same path and headers, through the real
 //! `connector_api_router`), then the forwarded MCP exchange with the bearer
 //! the broker returned. Per-server ACL (`mcp_server/dynapps-odoo` in
-//! `rules.yaml`) is enforced by core before that proxy and is out of reach;
-//! "unentitled" here is the broker's own refusal of an inactive account.
+//! `rules.yaml`) is enforced by core before that proxy and by the broker; the
+//! harness opens both servers (`connector_entitlement` covers a closed one),
+//! so "unentitled" here is the broker's own refusal of an inactive account.
 
 use axum::http::StatusCode;
 use dynapps_test_common::{DYNBRAIN_PATH, ODOO_PATH};

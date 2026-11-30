@@ -116,7 +116,8 @@ pub(crate) async fn bridge_whoami_handler(
     let connections = systemprompt_web_admin_core::connections::source::get_connections(
         &pool, &services, &user_id,
     )
-    .await?;
+    .await?
+    .entitled_only();
     Ok(Json(BridgeWhoamiResponse {
         connections,
         provider: envelope

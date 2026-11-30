@@ -166,7 +166,9 @@ pub(crate) async fn connectors_page(
         user: user_ctx,
         marketplace: mkt_ctx,
     } = shell;
-    let snapshot = get_connections(&pool, &services, &user_ctx.user_id).await?;
+    let snapshot = get_connections(&pool, &services, &user_ctx.user_id)
+        .await?
+        .entitled_only();
     let connections = snapshot.connections;
     let view = ConnectorsPageView {
         page: "connectors",

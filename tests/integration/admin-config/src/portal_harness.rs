@@ -14,6 +14,7 @@ use dynapps_test_common::{PortalEnv, Principal};
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use systemprompt::database::Database;
+use systemprompt::governance::authz::{AccessControlRepository, EntityKind};
 use systemprompt::identifiers::UserId;
 use systemprompt::users::UserRepository;
 use systemprompt_web_admin_platform::connector_api_router;
@@ -44,6 +45,15 @@ impl Harness {
             Arc::clone(&db.pool),
             Some(Arc::clone(&db.pool)),
         ));
+        // Access control opens both portal servers: the broker now takes the
+        // same `mcp_server/<id>` decision the manifest does, and these cases
+        // are about the portal grant, not who may see the server.
+        let acl = AccessControlRepository::from_pool(Arc::clone(&db.pool));
+        for server in ["dynapps-odoo", "dynbrain"] {
+            acl.upsert_entity(EntityKind::McpServer, server, true, "code:test-fixture")
+                .await
+                .expect("open the portal server");
+        }
         let accounts = ServiceAccounts::new(
             UserRepository::new(&database),
             Arc::clone(env.boot.secrets()),

@@ -44,3 +44,13 @@ pub struct ConnectionSnapshot {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub verification: Option<VerificationReport>,
 }
+
+impl ConnectionSnapshot {
+    // Why: internal readers keep the full snapshot, since the marketplace
+    // filter names why it dropped a server the caller is not entitled to.
+    #[must_use]
+    pub fn entitled_only(mut self) -> Self {
+        self.connections.retain(|c| c.entitled);
+        self
+    }
+}

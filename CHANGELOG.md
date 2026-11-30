@@ -60,6 +60,19 @@ Conventions (strict — hold every entry to them):
 
 ### Fixed
 
+- **The Connectors page no longer offers servers access control closes to the person.** A connection's
+  `entitled` used to mean only an active account whose roles cover the connector's session scopes, so a person saw
+  «Connect» (or «Connected») for an MCP server whose `mcp_server/<id>` rules in `services/access-control/rules.yaml`
+  deny them, and could run its OAuth, while the bridge manifest and the gateway refused it. `entitled` now also takes
+  the same access-control decision the manifest applies (roles, groups, the user and every other subject dimension
+  except `connector`, whose provider reads the connection snapshot itself and would recurse). The Connectors page,
+  `GET /api/public/account/connections` (and the disconnect and test answers) and `GET /api/public/bridge/whoami` list
+  only entitled connections, and the connector start, callback and broker token refuse a server the person is not
+  entitled to (`403`, «This connector is not open to your account»). A rule of type `connector` on an `mcp_server`
+  matches no one when entitlement is computed. Code:
+  `extensions/web/admin/platform/src/services/connector_accounts.rs`,
+  `extensions/web/shared/admin-core/src/authz/catalog.rs` (`CatalogAccess::for_connections`); tests
+  `tests/integration/admin-config/src/connector_entitlement.rs`, `tests/contract/admin/src/connector_entitlement_contract.rs`.
 - **The `brain` MCP server's grants are documented.** An instance with S3 file storage must grant `storage` to `brain`
   (`services/mcp/brain.yaml`), as it does to `documents`: without it the server exits at startup and core aborts the
   whole boot, which the local-storage smoke boot does not show. Proxy mode also needs

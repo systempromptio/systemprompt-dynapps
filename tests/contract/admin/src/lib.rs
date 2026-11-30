@@ -48,6 +48,8 @@ mod bridge_whoami_contract;
 mod catalog_contract;
 #[cfg(test)]
 mod connector_accounts_contract;
+#[cfg(test)]
+mod connector_entitlement_contract;
 
 #[cfg(test)]
 mod dev_login_contract;
