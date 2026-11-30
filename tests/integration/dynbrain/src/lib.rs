@@ -104,9 +104,11 @@
 //!   `unavailable`, and grants are `managed_at_source`
 //! - the REST routes and the `brain` tools answer what the source answers
 //! - access: people and an article's grants come from the source's tools as the
-//!   person, with its ids as text, its names and its three levels; a grant left
-//!   out is sent as `none`; inheritance is switched there; a group, role or
-//!   `manage` grant never reaches it; a space's grants stay `managed_at_source`
+//!   person, with its ids as text, its names, its three levels and what
+//!   everyone gets; a replacement sends what changes and `remove` for an own
+//!   grant left out, and nothing for no change; inheritance is switched there;
+//!   a group, role or `manage` grant never reaches it; a space's grants stay
+//!   `managed_at_source`
 //! - files: `get` names the source's files `asset://<id>` with the source's
 //!   links in `asset_urls`, `GET assets/{id}` redirects to the source's link
 //!   (`404` where the source refuses), file writes go to the source as the

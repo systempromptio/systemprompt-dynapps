@@ -246,8 +246,9 @@ impl From<AccessEntry> for GrantView {
     }
 }
 
-/// An article's or a space's grants. `levels` is set only where fewer levels
-/// than the native four can be given (a proxy instance's source).
+/// An article's or a space's grants. `levels` and `everyone` come only from a
+/// proxy instance's source: the levels it can give, fewer than the native
+/// four, and the level it gives whoever has no grant of their own.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Grants {
     #[serde(rename = "grants")]
@@ -256,6 +257,8 @@ pub struct Grants {
     pub inherit_access: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub levels: Option<Vec<Level>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub everyone: Option<Level>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

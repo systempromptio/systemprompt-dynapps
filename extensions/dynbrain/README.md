@@ -290,14 +290,17 @@ dynbrain:
   article's `GET/PUT grants` and `PUT inherit` go to the source's tools as the person, and answer in the native shapes:
   - the source's `people` answers `{"people":[{"id","name","email"}]}`; its ids come back as text, and an `email`
     that is not a string is left out;
-  - its `access` answers an article's `{"inherit","grants":[{"kind","id","name","email","level","inherited"}],
-    "can_manage"}`, which becomes `grants` (the non-inherited ones, `none` included), `access` (every one but `none`),
-    `inherit_access`, each grant's `name` and `email`, and `"levels":["read","write","none"]`, the levels a source has;
-    someone it does not let manage the article is `403 forbidden`, and so is an answer that carries an `error`;
-  - its `access_set` takes `{"grants":[{"kind","id","level"}],"inherit"}` and answers like `access`. `PUT grants`
-    replaces as natively: it reads `access` first and sends `none` for each own grant the new list leaves out, with
-    the ids as the source wrote them (digits as a number). `PUT inherit` sends `inherit` only: `copy_inherited` has no
-    counterpart at a source;
+  - its `access` answers an article's `{"inherit","everyone","grants":[{"kind","id","name","email","level",
+    "inherited"}],"can_manage"}`, which becomes `grants` (the non-inherited ones, `none` included), `access` (every
+    one but `none`), `inherit_access`, each grant's `name` and `email`, `everyone` (the level of whoever has no grant
+    of their own) and `"levels":["read","write","none"]`, the levels a source has; someone it does not let manage the
+    article is `403 forbidden`, and so is an answer that carries an `error`;
+  - its `access_set` takes `{"grants":[{"kind","id","level"}],"inherit"}`, where a level is `read`, `write`, `none`
+    (denied) or `remove` (the own grant dropped), and answers like `access`. `PUT grants` replaces as natively: it
+    reads `access` first and sends only what changes, the grants that differ from the own ones and `remove` for each
+    own grant the new list leaves out, ids as text; a list that changes nothing calls nothing. `PUT inherit` sends
+    `inherit` only: `copy_inherited` has no counterpart, since a source keeps what an article inherited when it stops
+    inheriting;
   - only people hold access at a source: a `group` or `role` grant, or `manage`, is `400 invalid` and never sent.
 
   The article travels as `article_id`; the mapping renames it to what the source calls it. Without `access` and

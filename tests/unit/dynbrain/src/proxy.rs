@@ -218,12 +218,15 @@ fn a_person_and_a_grant_carry_a_name_only_when_one_is_known() {
         access: Vec::new(),
         inherit_access: Some(true),
         levels: Some(vec![Level::Read, Level::Write, Level::NoAccess]),
+        everyone: Some(Level::Read),
     };
+    let at_source = serde_json::to_value(at_source).expect("serialize");
     assert_eq!(
-        serde_json::to_value(at_source).expect("serialize")["levels"],
+        at_source["levels"],
         json!(["read", "write", "none"]),
         "a source offers no `manage`"
     );
+    assert_eq!(at_source["everyone"], json!("read"));
 }
 
 #[test]

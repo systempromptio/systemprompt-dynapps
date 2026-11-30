@@ -110,6 +110,7 @@ impl NativeBrain {
                 access: Vec::new(),
                 inherit_access: None,
                 levels: None,
+                everyone: None,
             });
         };
         let access = self
@@ -129,6 +130,7 @@ impl NativeBrain {
             access,
             inherit_access,
             levels: None,
+            everyone: None,
         })
     }
 }

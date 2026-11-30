@@ -1,25 +1,28 @@
 //! An article's access and the people to give it to, at the source.
 //!
 //! The source's tools are generic: `people` answers `{"people": [{id, name,
-//! email}]}`, `access` answers an article's `{inherit, grants: [{kind, id,
-//! name, email, level, inherited}], can_manage}`, and `access_set` takes
-//! `{grants: [{kind, id, level}], inherit}` for an article and answers like
-//! `access`. The article travels under the name the mapping gives
-//! `article_id`. What a person is at the source is the source's business: its
-//! ids are text here and go back as it wrote them (digits as a number).
+//! email}]}`, `access` answers an article's `{inherit, everyone, grants:
+//! [{kind, id, name, email, level, inherited}], can_manage}`, and `access_set`
+//! takes `{grants: [{kind, id, level}], inherit}` for an article, where a
+//! level is `read`, `write`, `none` (denied) or `remove` (the own grant
+//! dropped), and answers like `access`. The article travels under the name
+//! the mapping gives `article_id`. What a person is at the source is the
+//! source's business: its ids are text here, and go back as text.
 //!
 //! The answers are the native Brain's: people with text ids, and [`Grants`]
 //! (the own grants, the resolved access without `none`, `inherit_access`),
-//! with each grant's `name` and `email` as the source gives them and `levels`
-//! saying a source has `read`, `write` and `none` only.
-//! Someone the source does not let manage the article's access is
-//! `forbidden`, as in a native instance, and so is an answer that carries an
-//! `error`. Only people hold access at a source: a group or role grant, or
-//! `manage`, is refused before anything is sent. Replacing the grants sends
-//! `none` for each own grant the new list leaves out, since a source changes
-//! only the grants it is sent; `copy_inherited` has no counterpart there.
-//! Without a tool for `access` and `access_set` the grants stay
-//! `managed_at_source`.
+//! with each grant's `name` and `email` as the source gives them, `levels`
+//! saying a source has `read`, `write` and `none` only, and `everyone`, the
+//! level the source gives whoever has no grant of their own. Someone the
+//! source does not let manage the article's access is `forbidden`, as in a
+//! native instance, and so is an answer that carries an `error`. Only people
+//! hold access at a source: a group or role grant, or `manage`, is refused
+//! before anything is sent. Replacing the grants reads the access first and
+//! sends only what changes: the grants asked for that differ from the own
+//! ones, and `remove` for each own grant the new list leaves out; nothing
+//! changed is no call. `copy_inherited` has no counterpart: a source keeps
+//! what an article inherited when it stops inheriting. Without a tool for
+//! `access` and `access_set` the grants stay `managed_at_source`.
 
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -70,6 +73,7 @@ struct SourceGrant {
 #[serde(default)]
 struct SourceAccess {
     inherit: bool,
+    everyone: Option<Level>,
     grants: Vec<SourceGrant>,
     can_manage: bool,
 }
@@ -119,7 +123,12 @@ impl ProxyBrain {
         let change: AccessSetArgs = serde_json::from_value(args).map_err(BrainFault::Arguments)?;
         let mut sent = json!({ "article_id": change.article_id, "inherit": change.inherit });
         if let Some(wanted) = &change.grants {
-            sent["grants"] = self.replacing(context, change.article_id, wanted).await?;
+            let current = self.current(context, change.article_id, wanted).await?;
+            let changed = changes(&current, wanted)?;
+            if changed.is_empty() && change.inherit.is_none() {
+                return encode(&grants(current)?);
+            }
+            sent["grants"] = Value::Array(changed);
         }
         let answer = self
             .access_call(context, Operation::AccessSet, sent)
@@ -127,14 +136,14 @@ impl ProxyBrain {
         encode(&grants(shape(answer)?)?)
     }
 
-    // JSON: the grants sent: the ones asked for, then `none` for each own
-    // grant they leave out.
-    async fn replacing(
+    // Why: the grants are checked before the source is asked anything, and the
+    // current access is what a replacement is measured against.
+    async fn current(
         &self,
         context: &RequestContext,
         article: ArticleId,
         wanted: &[GrantInput],
-    ) -> Reply<Value> {
+    ) -> Reply<SourceAccess> {
         if let Some(reason) = wanted.iter().find_map(refusal) {
             return Err(BrainFault::Invalid(reason));
         }
@@ -142,21 +151,10 @@ impl ProxyBrain {
             self.access_call(context, Operation::Access, json!({ "article_id": article }))
                 .await?,
         )?;
-        let own = current
-            .grants
-            .iter()
-            .filter(|grant| !grant.inherited && grant.level != Level::NoAccess)
-            .map(|grant| text_id(&grant.id))
-            .collect::<Reply<Vec<String>>>()?;
-        let dropped = own
-            .into_iter()
-            .filter(|id| !wanted.iter().any(|grant| grant.id == *id))
-            .map(|id| source_grant(SubjectKind::User, &id, Level::NoAccess));
-        Ok(wanted
-            .iter()
-            .map(|grant| source_grant(grant.kind, &grant.id, grant.level))
-            .chain(dropped)
-            .collect())
+        if !current.can_manage {
+            return Err(BrainFault::Forbidden);
+        }
+        Ok(current)
     }
 
     // JSON: one call of an access tool, its answer as it came.
@@ -172,6 +170,8 @@ impl ProxyBrain {
         self.call(context, operation, args).await
     }
 }
+
+const REMOVE: &str = "remove";
 
 const SOURCE_LEVELS: [Level; 3] = [Level::Read, Level::Write, Level::NoAccess];
 
@@ -219,6 +219,7 @@ fn grants(access: SourceAccess) -> Reply<Grants> {
         access: resolved,
         inherit_access: Some(access.inherit),
         levels: Some(SOURCE_LEVELS.to_vec()),
+        everyone: access.everyone,
     })
 }
 
@@ -257,13 +258,25 @@ fn text(value: Value) -> Option<String> {
     }
 }
 
-// JSON: one grant as the source takes it.
-fn source_grant(kind: SubjectKind, id: &str, level: Level) -> Value {
-    json!({ "kind": kind, "id": source_id(id), "level": level })
-}
-
-// JSON: an id back to the source the way it wrote it.
-fn source_id(id: &str) -> Value {
-    id.parse::<i64>()
-        .map_or_else(|_| json!(id), |number| json!(number))
+// JSON: what a replacement sends: each grant asked for that the article does
+// not already hold as its own, then `remove` for each own grant left out.
+fn changes(current: &SourceAccess, wanted: &[GrantInput]) -> Reply<Vec<Value>> {
+    let own = current
+        .grants
+        .iter()
+        .filter(|grant| !grant.inherited)
+        .map(|grant| Ok((text_id(&grant.id)?, grant.level)))
+        .collect::<Reply<Vec<(String, Level)>>>()?;
+    let asked = wanted
+        .iter()
+        .filter(|grant| {
+            !own.iter()
+                .any(|(id, level)| *id == grant.id && *level == grant.level)
+        })
+        .map(|grant| json!({ "kind": grant.kind, "id": grant.id, "level": grant.level }));
+    let dropped = own
+        .iter()
+        .filter(|(id, _)| !wanted.iter().any(|grant| grant.id == *id))
+        .map(|(id, _)| json!({ "kind": SubjectKind::User, "id": id, "level": REMOVE }));
+    Ok(asked.chain(dropped).collect())
 }

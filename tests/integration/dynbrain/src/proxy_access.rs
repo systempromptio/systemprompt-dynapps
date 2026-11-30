@@ -2,9 +2,10 @@
 //! the fake source over real MCP: the REST routes reach the source's
 //! `docs_people`, `docs_access` and `docs_access_set` as the person who asks,
 //! with that person's token, and answer in the native Brain's shapes, with
-//! the source's ids as text, the names it gives, and the levels it has. A
-//! group or role grant, or `manage`, never reaches the source; a space's
-//! grants stay `managed_at_source`.
+//! the source's ids as text, the names it gives, the levels it has and what
+//! everyone gets. A replacement sends only what changes, with `remove` for an
+//! own grant left out. A group or role grant, or `manage`, never reaches the
+//! source; a space's grants stay `managed_at_source`.
 
 use axum::http::{Method, StatusCode};
 use dynbrain::brain::Brain;
@@ -77,6 +78,7 @@ async fn the_access_of_an_article_comes_from_the_source_as_grants() {
     assert_eq!(ids(&read.body["access"]), vec!["12", "13"]);
     assert_eq!(read.body["inherit_access"], json!(true));
     assert_eq!(read.body["levels"], json!(["read", "write", "none"]));
+    assert_eq!(read.body["everyone"], json!("read"));
     let seen = source.journal.last();
     assert_eq!(seen.tool, "docs_access");
     assert_eq!(seen.arguments, json!({"article": 7}));
@@ -118,10 +120,11 @@ async fn a_grant_is_put_at_the_source_as_the_person() {
     assert_eq!(
         calls[1].arguments,
         json!({"article": 7, "grants": [
-            {"kind": "user", "id": 12, "level": "read"},
-            {"kind": "user", "id": 15, "level": "write"}
+            {"kind": "user", "id": "12", "level": "read"},
+            {"kind": "user", "id": "15", "level": "write"},
+            {"kind": "user", "id": "14", "level": "remove"}
         ]}),
-        "the ids go back as the source wrote them"
+        "what changed, and `remove` for Cy's own `none` the list leaves out"
     );
     assert!(
         calls
@@ -134,7 +137,7 @@ async fn a_grant_is_put_at_the_source_as_the_person() {
 }
 
 #[tokio::test]
-async fn an_own_grant_left_out_of_the_list_is_sent_as_none() {
+async fn an_own_grant_left_out_of_the_list_is_removed_at_the_source() {
     let source = Source::start().await;
     let app = router(source.with_access());
     let put = call(
@@ -148,9 +151,40 @@ async fn an_own_grant_left_out_of_the_list_is_sent_as_none() {
     assert_eq!(put.status, StatusCode::OK, "{:?}", put.body);
     assert_eq!(
         source.journal.last().arguments,
-        json!({"article": 7, "grants": [{"kind": "user", "id": 12, "level": "none"}]}),
-        "Ana's own grant is taken away; Ben's inherited one and Cy's `none` are not sent"
+        json!({"article": 7, "grants": [
+            {"kind": "user", "id": "12", "level": "remove"},
+            {"kind": "user", "id": "14", "level": "remove"}
+        ]}),
+        "the own grants are removed; Ben's inherited one is not sent"
     );
+}
+
+#[tokio::test]
+async fn an_unchanged_grant_list_changes_nothing_at_the_source() {
+    let source = Source::start().await;
+    let app = router(source.with_access());
+    let body = json!({"grants": [
+        {"kind": "user", "id": "12", "level": "write"},
+        {"kind": "user", "id": "14", "level": "none"}
+    ]});
+    let put = call(
+        &app,
+        Method::PUT,
+        "/articles/7/grants",
+        &desktop_token("alice"),
+        Some(&body),
+    )
+    .await;
+    assert_eq!(put.status, StatusCode::OK, "{:?}", put.body);
+    let tools: Vec<String> = source
+        .journal
+        .all()
+        .into_iter()
+        .map(|seen| seen.tool)
+        .collect();
+    assert_eq!(tools, vec!["docs_access"], "no `access_set` for no change");
+    assert_eq!(ids(&put.body["grants"]), vec!["12", "14"]);
+    assert_eq!(put.body["everyone"], json!("read"));
 }
 
 #[tokio::test]

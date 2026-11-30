@@ -168,6 +168,7 @@ fn answer(tool: &str, arguments: &Value) -> Value {
                 .cloned()
                 .unwrap_or_default()
                 .into_iter()
+                .filter(|grant| grant["level"] != "remove")
                 .map(|grant| {
                     json!({"kind": grant["kind"], "id": grant["id"], "name": "Someone",
                            "email": false, "level": grant["level"], "inherited": false})
@@ -194,14 +195,16 @@ fn ben() -> Value {
 }
 
 // The access of an article at the fake source: article 7 has an own writer
-// (Ana, 12), an inherited reader (Ben, 13) and an own `none` (Cy, 14); its
-// caller may not manage article 8, and article 9 answers a refusal.
+// (Ana, 12), an inherited reader (Ben, 13) and an own `none` (Cy, 14), and
+// everyone else reads it; its caller may not manage article 8, and article 9
+// answers a refusal. `access_set` drops a `remove` from what it echoes.
 fn access(arguments: &Value) -> Value {
     match arguments["article"].as_i64() {
         Some(9) => json!({"error": "You cannot read this document."}),
         article => json!({
             "article": article,
             "inherit": true,
+            "everyone": "read",
             "can_manage": article != Some(8),
             "grants": [
                 {"kind": "user", "id": 12, "name": "Ana", "email": "ana@source.test",
