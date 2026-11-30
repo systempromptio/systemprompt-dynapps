@@ -54,7 +54,7 @@ pub(super) fn sign(spec: &HeaderSpec, keys: &TestIdpKeys, claims: &Value) -> Str
             header.kid = kid;
             header.crit.clone_from(&spec.crit);
             let key = if hmac {
-                EncodingKey::from_secret(keys.public_key_pem.as_bytes())
+                EncodingKey::from_secret(keys.public_key_pem.as_bytes()).expect("HMAC key")
             } else {
                 keys.encoding_key()
             };

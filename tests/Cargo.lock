@@ -69,8 +69,8 @@ dependencies = [
  "sqlx",
  "systemprompt",
  "systemprompt-mcp-documents",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-provider-contracts",
+ "systemprompt-security",
  "systemprompt-web-admin-core",
  "systemprompt-web-admin-identity",
  "systemprompt-web-admin-platform",
@@ -125,7 +125,7 @@ dependencies = [
  "serde_yaml_ng",
  "sqlx",
  "systemprompt",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-security",
  "systemprompt-web-admin-analytics",
  "systemprompt-web-admin-catalog",
  "systemprompt-web-admin-core",
@@ -392,13 +392,13 @@ dependencies = [
 
 [[package]]
 name = "argon2"
-version = "0.5.3"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3c3610892ee6e0cbce8ae2700349fcf8f98adb0dbfbee85aec3c9179d29cc072"
+checksum = "134c52ddac6d63c576bef8168db10c83c49c26444ecbc68060fef078925a901c"
 dependencies = [
  "base64ct",
  "blake2",
- "cpufeatures 0.2.17",
+ "cpufeatures 0.3.1",
  "password-hash",
 ]
 
@@ -777,12 +777,6 @@ dependencies = [
 
 [[package]]
 name = "base16ct"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4c7f02d4ea65f2c1853089ffd8d2787bdbc63de2f0d29dedbcf8ccdfa0ccd4cf"
-
-[[package]]
-name = "base16ct"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fd307490d624467aa6f74b0eabb77633d1f758a7b25f12bceb0b22e08d9726f6"
@@ -927,11 +921,11 @@ dependencies = [
 
 [[package]]
 name = "blake2"
-version = "0.10.6"
+version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "46502ad458c9a52b69d4d4d32775c788b7a1b85e8bc9d482d92250fc0e3f8efe"
+checksum = "5b5d4d889834ee8ecfc0f8426ad30faf7cdcb10f741a8e6d7224d95325479f6f"
 dependencies = [
- "digest 0.10.7",
+ "digest 0.11.3",
 ]
 
 [[package]]
@@ -950,6 +944,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d2f6c7dbe95a6ed67ad9f18e57daf93a2f034c524b99fd2b76d18fdfeb6660aa"
 dependencies = [
  "hybrid-array",
+ "zeroize",
 ]
 
 [[package]]
@@ -1065,13 +1060,13 @@ dependencies = [
  "reqwest",
  "rustls",
  "serde_json",
- "systemprompt-api 0.87.0",
+ "systemprompt-api",
  "systemprompt-bridge",
- "systemprompt-gateway 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-wire 0.87.0",
+ "systemprompt-gateway",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-wire",
  "temp-env",
  "tempfile",
  "tokio",
@@ -1665,18 +1660,6 @@ checksum = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
 
 [[package]]
 name = "crypto-bigint"
-version = "0.5.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0dc92fb57ca44df6db8059111ab3af99a63d5d0f8375d9972e319a379c6bab76"
-dependencies = [
- "generic-array",
- "rand_core 0.6.4",
- "subtle",
- "zeroize",
-]
-
-[[package]]
-name = "crypto-bigint"
 version = "0.7.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "914c195c4d7fbc5ed7f88d14cbf85914d5c664967658d43404b263913a477e82"
@@ -1716,9 +1699,9 @@ dependencies = [
 
 [[package]]
 name = "crypto-glue"
-version = "0.2.2"
+version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a2199036d1ea8b42f94ec872d69dc641ec8b603ef12f9da7874cf8bfef419cb7"
+checksum = "57d90fe73514cb72a4ad8568a184472dfb4c2ffa65409a8e85720b83202cec83"
 dependencies = [
  "aes 0.9.4",
  "aes-gcm",
@@ -1732,22 +1715,22 @@ dependencies = [
  "cts",
  "der 0.8.3",
  "digest 0.11.3",
- "ecdsa 0.17.0",
- "elliptic-curve 0.14.3",
+ "ecdsa",
+ "elliptic-curve",
  "hex",
  "hkdf 0.13.0",
  "hmac 0.13.0",
  "hybrid-array",
  "kbkdf",
  "md5 0.8.1",
- "p256 0.14.0",
- "p384 0.14.0",
+ "p256",
+ "p384",
  "p521",
  "pbkdf2",
  "pkcs8 0.11.0",
  "rand 0.10.3",
- "rsa 0.10.0-rc.19",
- "sec1 0.8.1",
+ "rsa 0.10.0",
+ "sec1",
  "serde",
  "sha1 0.11.0",
  "sha2 0.11.1",
@@ -1756,6 +1739,7 @@ dependencies = [
  "subtle",
  "tracing",
  "uuid",
+ "wasm-bindgen",
  "x509-cert",
  "zeroize",
 ]
@@ -1766,7 +1750,7 @@ version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3633a51a39c69ebbaa4feaa694bd83d241e4093901c84a0963b19d9bb3f0cf8f"
 dependencies = [
- "crypto-bigint 0.7.11",
+ "crypto-bigint",
  "rand_core 0.10.1",
 ]
 
@@ -1790,7 +1774,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d045de693cb712d0b22c6a64be5b953f67b3ce00ab5ad3dd5d8b441886ab8e1a"
 dependencies = [
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -1861,22 +1845,6 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
 name = "curve25519-dalek"
-version = "4.1.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "97fb8b7c4503de7d6ae7b42ab72a5a59857b4c937ec27a3d4539dba95b5ab2be"
-dependencies = [
- "cfg-if",
- "cpufeatures 0.2.17",
- "curve25519-dalek-derive",
- "digest 0.10.7",
- "fiat-crypto 0.2.9",
- "rustc_version",
- "subtle",
- "zeroize",
-]
-
-[[package]]
-name = "curve25519-dalek"
 version = "5.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94c1aa5a9b7626ed65ac0cf5ea9d4f1547af89017fbac20bd4de40022fff516f"
@@ -1885,9 +1853,10 @@ dependencies = [
  "cpufeatures 0.3.1",
  "curve25519-dalek-derive",
  "digest 0.11.3",
- "fiat-crypto 0.3.0",
+ "fiat-crypto",
  "rustc_version",
  "subtle",
+ "zeroize",
 ]
 
 [[package]]
@@ -1909,16 +1878,6 @@ checksum = "fc7f46116c46ff9ab3eb1597a45688b6715c6e628b5c133e288e709a29bcb4ee"
 dependencies = [
  "darling_core 0.20.11",
  "darling_macro 0.20.11",
-]
-
-[[package]]
-name = "darling"
-version = "0.23.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "25ae13da2f202d56bd7f91c25fba009e7717a1e4a1cc98a76d844b65ae912e9d"
-dependencies = [
- "darling_core 0.23.0",
- "darling_macro 0.23.0",
 ]
 
 [[package]]
@@ -1947,19 +1906,6 @@ dependencies = [
 
 [[package]]
 name = "darling_core"
-version = "0.23.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9865a50f7c335f53564bb694ef660825eb8610e0a53d3e11bf1b0d3df31e03b0"
-dependencies = [
- "ident_case",
- "proc-macro2",
- "quote",
- "strsim",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "darling_core"
 version = "0.24.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6837e2cf7485aaae18f86181d2f0e9a7ed297a025e220aeabf63fdebd3a2ddff"
@@ -1978,17 +1924,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fc34b93ccb385b40dc71c6fceac4b2ad23662c7eeb248cf10d529b7e055b6ead"
 dependencies = [
  "darling_core 0.20.11",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "darling_macro"
-version = "0.23.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac3984ec7bd6cfa798e62b4a642426a5be0e68f9401cfc2a01e3fa9ea2fcdb8d"
-dependencies = [
- "darling_core 0.23.0",
  "quote",
  "syn 2.0.119",
 ]
@@ -2237,6 +2172,7 @@ dependencies = [
  "const-oid 0.10.3",
  "crypto-common 0.2.2",
  "ctutils",
+ "zeroize",
 ]
 
 [[package]]
@@ -2398,7 +2334,7 @@ dependencies = [
  "sha2 0.10.9",
  "sqlx",
  "systemprompt",
- "systemprompt-extension 0.86.1 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-extension",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -2423,7 +2359,7 @@ dependencies = [
  "sqlx",
  "systemprompt",
  "systemprompt-mcp-brain",
- "systemprompt-security 0.86.1 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-security",
  "tempfile",
  "tokio",
  "tower",
@@ -2457,7 +2393,7 @@ dependencies = [
  "serde_yaml_ng",
  "sqlx",
  "systemprompt",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-extension",
  "thiserror 2.0.21",
  "tokio",
  "tokio-util",
@@ -2480,7 +2416,7 @@ dependencies = [
  "serde_json",
  "sqlx",
  "systemprompt",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-security",
  "tokio",
  "tower",
 ]
@@ -2516,7 +2452,7 @@ dependencies = [
  "sha2 0.10.9",
  "sqlx",
  "systemprompt",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-extension",
  "thiserror 2.0.21",
  "tokio",
  "tokio-util",
@@ -2539,8 +2475,8 @@ dependencies = [
  "serde_json",
  "sqlx",
  "systemprompt",
- "systemprompt-api 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-api",
+ "systemprompt-security",
  "tokio",
  "tokio-tungstenite",
  "tower",
@@ -2555,7 +2491,7 @@ dependencies = [
  "dynwork-relay",
  "serde_json",
  "systemprompt",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-security",
  "tokio",
 ]
 
@@ -2570,7 +2506,7 @@ dependencies = [
  "serde_json",
  "sqlx",
  "systemprompt",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-extension",
  "systemprompt-web-admin-core",
  "thiserror 2.0.21",
  "tracing",
@@ -2589,24 +2525,10 @@ dependencies = [
  "serde_json",
  "sqlx",
  "systemprompt",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-security",
  "tokio",
  "tokio-util",
  "tower",
-]
-
-[[package]]
-name = "ecdsa"
-version = "0.16.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ee27f32b5c5292967d2d4a9d7f1e0b0aed2c15daded5a60300e4abb9d8020bca"
-dependencies = [
- "der 0.7.10",
- "digest 0.10.7",
- "elliptic-curve 0.13.8",
- "rfc6979 0.4.0",
- "signature 2.2.0",
- "spki 0.7.3",
 ]
 
 [[package]]
@@ -2617,21 +2539,11 @@ checksum = "c0681a4fc24c767085329728d8dfba959af91228aa4610cca4f8ce317ba46ae0"
 dependencies = [
  "der 0.8.3",
  "digest 0.11.3",
- "elliptic-curve 0.14.3",
- "rfc6979 0.6.0",
+ "elliptic-curve",
+ "rfc6979",
  "signature 3.0.0",
  "spki 0.8.1",
  "zeroize",
-]
-
-[[package]]
-name = "ed25519"
-version = "2.2.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "115531babc129696a58c64a4fef0a8bf9e9698629fb97e9e40767d235cfbcd53"
-dependencies = [
- "pkcs8 0.10.2",
- "signature 2.2.0",
 ]
 
 [[package]]
@@ -2646,28 +2558,15 @@ dependencies = [
 
 [[package]]
 name = "ed25519-dalek"
-version = "2.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "70e796c081cee67dc755e1a36a0a172b897fab85fc3f6bc48307991f64e4eca9"
-dependencies = [
- "curve25519-dalek 4.1.3",
- "ed25519 2.2.3",
- "serde",
- "sha2 0.10.9",
- "subtle",
- "zeroize",
-]
-
-[[package]]
-name = "ed25519-dalek"
 version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ebaa1a2bf1290ab3bfe5a7b771d050ebffab2711c19a81691c683a5144a25de"
 dependencies = [
- "curve25519-dalek 5.1.0",
- "ed25519 3.0.0",
+ "curve25519-dalek",
+ "ed25519",
  "sha2 0.11.1",
  "subtle",
+ "zeroize",
 ]
 
 [[package]]
@@ -2687,43 +2586,22 @@ dependencies = [
 
 [[package]]
 name = "elliptic-curve"
-version = "0.13.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5e6043086bf7973472e0c7dff2142ea0b680d30e18d9cc40f267efbf222bd47"
-dependencies = [
- "base16ct 0.2.0",
- "crypto-bigint 0.5.5",
- "digest 0.10.7",
- "ff 0.13.1",
- "generic-array",
- "group 0.13.0",
- "hkdf 0.12.4",
- "pem-rfc7468 0.7.0",
- "pkcs8 0.10.2",
- "rand_core 0.6.4",
- "sec1 0.7.3",
- "subtle",
- "zeroize",
-]
-
-[[package]]
-name = "elliptic-curve"
 version = "0.14.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "900f37e7e18d74a2347389af6cd69e3a30d5cc9e697f40004865679aa75e9c7c"
 dependencies = [
- "base16ct 1.0.0",
- "crypto-bigint 0.7.11",
+ "base16ct",
+ "crypto-bigint",
  "crypto-common 0.2.2",
  "digest 0.11.3",
- "ff 0.14.0",
- "group 0.14.0",
+ "ff",
+ "group",
  "hkdf 0.13.0",
  "hybrid-array",
  "pem-rfc7468 1.0.0",
  "pkcs8 0.11.0",
  "rand_core 0.10.1",
- "sec1 0.8.1",
+ "sec1",
  "subtle",
  "zeroize",
 ]
@@ -2977,16 +2855,6 @@ dependencies = [
 
 [[package]]
 name = "ff"
-version = "0.13.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c0b50bfb653653f9ca9095b427bed08ab8d75a137839d9ad64eb11810d5b6393"
-dependencies = [
- "rand_core 0.6.4",
- "subtle",
-]
-
-[[package]]
-name = "ff"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a1f686ab92a9fb0eaf188f6c6c87b89490baa6fdb0db4544ba4dc47f7942489f"
@@ -2994,12 +2862,6 @@ dependencies = [
  "rand_core 0.10.1",
  "subtle",
 ]
-
-[[package]]
-name = "fiat-crypto"
-version = "0.2.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "28dea519a9695b9977216879a3ebfddf92f1c08c05d984f8996aecd6ecdc811d"
 
 [[package]]
 name = "fiat-crypto"
@@ -3331,7 +3193,6 @@ checksum = "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a"
 dependencies = [
  "typenum",
  "version_check",
- "zeroize",
 ]
 
 [[package]]
@@ -3530,22 +3391,11 @@ dependencies = [
 
 [[package]]
 name = "group"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f0f9ef7462f7c099f518d754361858f86d8a07af53ba9af0fe635bbccb151a63"
-dependencies = [
- "ff 0.13.1",
- "rand_core 0.6.4",
- "subtle",
-]
-
-[[package]]
-name = "group"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7fd1a1c7a5206c5b7a3f5a0d7ccd3ff85d0c8f5133d62a02680255b0004af5f4"
 dependencies = [
- "ff 0.14.0",
+ "ff",
  "rand_core 0.10.1",
  "subtle",
 ]
@@ -4646,24 +4496,23 @@ dependencies = [
 
 [[package]]
 name = "jsonwebtoken"
-version = "11.1.0"
+version = "12.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e75fe14a82d81e5f5af639997db37d8b96045938a7ac6ab18cdbe1c7467e05e1"
+checksum = "f347a975eb5fa8f5c4eadce6c1152c11c326cf32cf839fb64ff12d5cb8f4ce8b"
 dependencies = [
- "base64 0.22.1",
- "ed25519-dalek 2.2.0",
- "getrandom 0.2.17",
- "hmac 0.12.1",
+ "base64 0.23.1",
+ "ed25519-dalek",
+ "getrandom 0.4.3",
+ "hmac 0.13.0",
  "js-sys",
- "p256 0.13.2",
- "p384 0.13.1",
+ "p256",
+ "p384",
  "pem",
- "rand 0.8.8",
- "rsa 0.9.10",
+ "rsa 0.10.0",
  "serde",
  "serde_json",
- "sha2 0.10.9",
- "signature 2.2.0",
+ "sha2 0.11.1",
+ "signature 3.0.0",
  "simple_asn1",
  "zeroize",
 ]
@@ -5990,39 +5839,15 @@ dependencies = [
 
 [[package]]
 name = "p256"
-version = "0.13.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c9863ad85fa8f4460f9c48cb909d38a0d689dba1f6f6988a5e3e0d31071bcd4b"
-dependencies = [
- "ecdsa 0.16.9",
- "elliptic-curve 0.13.8",
- "primeorder 0.13.6",
- "sha2 0.10.9",
-]
-
-[[package]]
-name = "p256"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d2c9239b2dbc807adbbe147e8cf72ea7450c3a0aabe62cb8e75ff4ec22e1f72a"
 dependencies = [
- "ecdsa 0.17.0",
- "elliptic-curve 0.14.3",
+ "ecdsa",
+ "elliptic-curve",
  "primefield",
- "primeorder 0.14.0",
+ "primeorder",
  "sha2 0.11.1",
-]
-
-[[package]]
-name = "p384"
-version = "0.13.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe42f1670a52a47d448f14b6a5c61dd78fce51856e68edaa38f7ae3a46b8d6b6"
-dependencies = [
- "ecdsa 0.16.9",
- "elliptic-curve 0.13.8",
- "primeorder 0.13.6",
- "sha2 0.10.9",
 ]
 
 [[package]]
@@ -6031,11 +5856,11 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d17b851e6b3e378ab4ecb07fa2ed23f4d15f075735f8fec9fa1e7bdce5f8301f"
 dependencies = [
- "ecdsa 0.17.0",
- "elliptic-curve 0.14.3",
- "fiat-crypto 0.3.0",
+ "ecdsa",
+ "elliptic-curve",
+ "fiat-crypto",
  "primefield",
- "primeorder 0.14.0",
+ "primeorder",
  "sha2 0.11.1",
 ]
 
@@ -6045,11 +5870,11 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4ad64cc32c2dc466317c12ee5853e61f159f9eab1fe7efade0395dc2e7b43449"
 dependencies = [
- "base16ct 1.0.0",
- "ecdsa 0.17.0",
- "elliptic-curve 0.14.3",
+ "base16ct",
+ "ecdsa",
+ "elliptic-curve",
  "primefield",
- "primeorder 0.14.0",
+ "primeorder",
  "sha2 0.11.1",
 ]
 
@@ -6142,13 +5967,12 @@ dependencies = [
 
 [[package]]
 name = "password-hash"
-version = "0.5.0"
+version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "346f04948ba92c43e8469c1ee6736c7563d71012b17d40745260fe106aac2166"
+checksum = "aab41826031698d6ffcd9cff78ef56ef998e39dc7e5067cdfebe373842d4723b"
 dependencies = [
- "base64ct",
- "rand_core 0.6.4",
- "subtle",
+ "getrandom 0.4.3",
+ "phc",
 ]
 
 [[package]]
@@ -6187,11 +6011,11 @@ checksum = "19b17cddbe7ec3f8bc800887bab5e717348c95ea2ca0b1bf0837fb964dc67099"
 
 [[package]]
 name = "pem"
-version = "3.0.6"
+version = "4.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1d30c53c26bc5b31a98cd02d20f25a7c8567146caf63ed593a9d87b2775291be"
+checksum = "d354a98a3d1251555de99e8fdd8afda05573c31b82f59063a7b0a29b5527f120"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "serde_core",
 ]
 
@@ -6298,6 +6122,17 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 1.0.69",
+]
+
+[[package]]
+name = "phc"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "44dc769b75f93afdddd8c7fa12d685292ddeff1e66f7f0f3a234cf1818afe892"
+dependencies = [
+ "base64ct",
+ "ctutils",
+ "getrandom 0.4.3",
 ]
 
 [[package]]
@@ -6642,21 +6477,12 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c555a6e4eb7d4e158fcb028c835c3b8642206ddc279b5c6b202ef9a8bdb592f4"
 dependencies = [
- "crypto-bigint 0.7.11",
+ "crypto-bigint",
  "crypto-common 0.2.2",
- "ff 0.14.0",
+ "ff",
  "rand_core 0.10.1",
  "subtle",
  "zeroize",
-]
-
-[[package]]
-name = "primeorder"
-version = "0.13.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "353e1ca18966c16d9deb1c69278edbc5f194139612772bd9537af60ac231e1e6"
-dependencies = [
- "elliptic-curve 0.13.8",
 ]
 
 [[package]]
@@ -6665,7 +6491,7 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5c9f42978c78a00e3d68f69fc03e57a234debae69da4020a4fb588fcdcd07b06"
 dependencies = [
- "elliptic-curve 0.14.3",
+ "elliptic-curve",
  "once_cell",
  "primefield",
  "serdect",
@@ -6723,28 +6549,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "version_check",
-]
-
-[[package]]
-name = "proc-macro-error-attr3"
-version = "3.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9e564d14133360e1ae169ffde5da25881b5fa47261665b8e5713c212c27799da"
-dependencies = [
- "proc-macro2",
- "quote",
-]
-
-[[package]]
-name = "proc-macro-error3"
-version = "3.1.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8f0d4471b3436c22106b21913b1dda531558918ae9b7ec55d58aa84b43552233"
-dependencies = [
- "proc-macro-error-attr3",
- "proc-macro2",
- "quote",
- "syn 3.0.10",
 ]
 
 [[package]]
@@ -7328,21 +7132,11 @@ dependencies = [
 
 [[package]]
 name = "rfc6979"
-version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f8dd2a808d456c4a54e300a23e9f5a67e122c3024119acbfd73e3bf664491cb2"
-dependencies = [
- "hmac 0.12.1",
- "subtle",
-]
-
-[[package]]
-name = "rfc6979"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4a459cddafb3fe76b31fd8f1108007566c40301feb64dc7b54656eb7388172b"
 dependencies = [
- "crypto-bigint 0.7.11",
+ "crypto-bigint",
  "hmac 0.13.0",
 ]
 
@@ -7444,14 +7238,16 @@ dependencies = [
 
 [[package]]
 name = "rsa"
-version = "0.10.0-rc.19"
+version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "33405e321e16ef941ca66e254f6904c3aafd3c7ff001fb88bf11c73eb75c2b85"
+checksum = "23e77fd77e0dea28b3011fd62d15445b7de7959333b0276d930e03be0f755699"
 dependencies = [
  "const-oid 0.10.3",
- "crypto-bigint 0.7.11",
+ "crypto-bigint",
+ "crypto-common 0.2.2",
  "crypto-primes",
  "digest 0.11.3",
+ "hmac 0.13.0",
  "pkcs1 0.8.0",
  "pkcs8 0.11.0",
  "rand_core 0.10.1",
@@ -7765,25 +7561,11 @@ dependencies = [
 
 [[package]]
 name = "sec1"
-version = "0.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3e97a565f76233a6003f9f5c54be1d9c5bdfa3eccfb189469f11ec4901c47dc"
-dependencies = [
- "base16ct 0.2.0",
- "der 0.7.10",
- "generic-array",
- "pkcs8 0.10.2",
- "subtle",
- "zeroize",
-]
-
-[[package]]
-name = "sec1"
 version = "0.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d56d437c2f19203ce5f7122e507831de96f3d2d4d3be5af44a0b0a09d8a80e4d"
 dependencies = [
- "base16ct 1.0.0",
+ "base16ct",
  "ctutils",
  "der 0.8.3",
  "hybrid-array",
@@ -8083,7 +7865,7 @@ version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "66cf8fedced2fcf12406bcb34223dffb92eaf34908ede12fed414c82b7f00b3e"
 dependencies = [
- "base16ct 1.0.0",
+ "base16ct",
  "serde",
 ]
 
@@ -8828,48 +8610,46 @@ dependencies = [
 [[package]]
 name = "systemprompt"
 version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "52ce75427dc11cc0587c6053a6b3fbea0344ec2cec0008dc9e78f6ed369ef67f"
 dependencies = [
  "axum",
  "rmcp",
  "sqlx",
- "systemprompt-agent 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-agent",
  "systemprompt-agent-runs",
- "systemprompt-ai 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-analytics 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-api 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-ai",
+ "systemprompt-analytics",
+ "systemprompt-api",
  "systemprompt-brain",
  "systemprompt-cli",
- "systemprompt-client 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-cloud 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-content 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-events 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-files 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-gateway 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-client",
+ "systemprompt-cloud",
+ "systemprompt-config",
+ "systemprompt-content",
+ "systemprompt-database",
+ "systemprompt-events",
+ "systemprompt-extension",
+ "systemprompt-files",
+ "systemprompt-gateway",
  "systemprompt-generator",
- "systemprompt-governance 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-loader 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-logging 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-marketplace 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-mcp 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-governance",
+ "systemprompt-identifiers",
+ "systemprompt-loader",
+ "systemprompt-logging",
+ "systemprompt-manifest",
+ "systemprompt-marketplace",
+ "systemprompt-mcp",
+ "systemprompt-models",
  "systemprompt-notifications",
- "systemprompt-oauth 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-oauth-issuance 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-runtime 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-scheduler 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-storage 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-oauth",
+ "systemprompt-oauth-issuance",
+ "systemprompt-runtime",
+ "systemprompt-scheduler",
+ "systemprompt-security",
+ "systemprompt-storage",
  "systemprompt-template-provider",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-users 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-wire 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-traits",
+ "systemprompt-users",
+ "systemprompt-wire",
  "thiserror 2.0.21",
 ]
 
@@ -8892,55 +8672,16 @@ dependencies = [
  "serde_yaml_ng",
  "sha2 0.11.1",
  "sqlx",
- "systemprompt-config 0.87.0",
- "systemprompt-database 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-loader 0.87.0",
- "systemprompt-logging 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-security 0.87.0",
- "systemprompt-traits 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tokio-stream",
- "tokio-util",
- "tower-http 0.7.1",
- "tracing",
-]
-
-[[package]]
-name = "systemprompt-agent"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5fd146b0fca0f4977099e4664e756561733156c17e768b6410f3ffb4197bf49"
-dependencies = [
- "async-trait",
- "axum",
- "base64 0.23.1",
- "chrono",
- "futures",
- "hex",
- "http",
- "inventory",
- "reqwest",
- "rmcp",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2 0.11.1",
- "sqlx",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-loader 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-logging 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-config",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-loader",
+ "systemprompt-logging",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-security",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tokio",
  "tokio-stream",
@@ -8952,8 +8693,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-agent-runs"
 version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "efdd90dc7445905c99533bbed5f6865f978669adcc131fa0ea010f3ef0b19035"
 dependencies = [
  "async-trait",
  "chrono",
@@ -8965,19 +8704,19 @@ dependencies = [
  "serde_json",
  "sha2 0.11.1",
  "sqlx",
- "systemprompt-agent 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-marketplace 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-oauth 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-users 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-agent",
+ "systemprompt-config",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-marketplace",
+ "systemprompt-models",
+ "systemprompt-oauth",
+ "systemprompt-provider-contracts",
+ "systemprompt-security",
+ "systemprompt-traits",
+ "systemprompt-users",
  "thiserror 2.0.21",
  "tokio",
  "tokio-util",
@@ -9001,51 +8740,16 @@ dependencies = [
  "serde",
  "serde_json",
  "sqlx",
- "systemprompt-config 0.87.0",
- "systemprompt-database 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-governance 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-security 0.87.0",
- "systemprompt-traits 0.87.0",
- "systemprompt-wire 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "systemprompt-ai"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a7a3fe49498cf196e0de34827058c99ace47d81c08d7724af27ab7c157a4f2d1"
-dependencies = [
- "async-trait",
- "base64 0.23.1",
- "chrono",
- "futures",
- "inventory",
- "jsonschema 0.61.2",
- "regex",
- "reqwest",
- "rmcp",
- "serde",
- "serde_json",
- "sqlx",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-governance 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-wire 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-config",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-governance",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-security",
+ "systemprompt-traits",
+ "systemprompt-wire",
  "thiserror 2.0.21",
  "tokio",
  "tokio-util",
@@ -9065,39 +8769,12 @@ dependencies = [
  "serde",
  "serde_json",
  "sqlx",
- "systemprompt-database 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-logging 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-traits 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "systemprompt-analytics"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "182bcee3574854e35e9548e516f8fb78c2f266fd7bff815fbad50dc5c8203de8"
-dependencies = [
- "async-trait",
- "chrono",
- "http",
- "inventory",
- "maxminddb",
- "serde",
- "serde_json",
- "sqlx",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-logging 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-logging",
+ "systemprompt-models",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -9135,112 +8812,38 @@ dependencies = [
  "serde_yaml_ng",
  "sha2 0.11.1",
  "sqlx",
- "systemprompt-agent 0.87.0",
- "systemprompt-ai 0.87.0",
- "systemprompt-analytics 0.87.0",
- "systemprompt-client 0.87.0",
- "systemprompt-config 0.87.0",
- "systemprompt-content 0.87.0",
- "systemprompt-database 0.87.0",
- "systemprompt-events 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-files 0.87.0",
- "systemprompt-gateway 0.87.0",
- "systemprompt-governance 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-loader 0.87.0",
- "systemprompt-logging 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-marketplace 0.87.0",
- "systemprompt-mcp 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-oauth 0.87.0",
- "systemprompt-oauth-issuance 0.87.0",
- "systemprompt-provider-contracts 0.87.0",
- "systemprompt-runtime 0.87.0",
- "systemprompt-scheduler 0.87.0",
- "systemprompt-security 0.87.0",
- "systemprompt-storage 0.87.0",
- "systemprompt-traits 0.87.0",
- "systemprompt-users 0.87.0",
- "systemprompt-wire 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tokio-stream",
- "tower",
- "tower-http 0.7.1",
- "tracing",
- "url",
- "urlencoding",
- "uuid",
- "validator",
- "webauthn-rs",
-]
-
-[[package]]
-name = "systemprompt-api"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "939edf9eb905c1ec428234f284fcd17f27b66994e6cc9f5373ec9dbf8d4c604a"
-dependencies = [
- "anyhow",
- "async-stream",
- "async-trait",
- "axum",
- "base64 0.23.1",
- "bcrypt",
- "bytes",
- "chrono",
- "futures-util",
- "hex",
- "http",
- "http-body-util",
- "ipnet",
- "metrics",
- "metrics-exporter-prometheus",
- "nix",
- "opentelemetry-proto",
- "prost 0.14.6",
- "rand 0.10.3",
- "reqwest",
- "semver",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2 0.11.1",
- "sqlx",
- "systemprompt-agent 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-agent",
  "systemprompt-agent-runs",
- "systemprompt-ai 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-analytics 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-ai",
+ "systemprompt-analytics",
  "systemprompt-brain",
- "systemprompt-client 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-content 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-events 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-files 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-gateway 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-governance 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-loader 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-logging 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-marketplace 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-mcp 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-client",
+ "systemprompt-config",
+ "systemprompt-content",
+ "systemprompt-database",
+ "systemprompt-events",
+ "systemprompt-extension",
+ "systemprompt-files",
+ "systemprompt-gateway",
+ "systemprompt-governance",
+ "systemprompt-identifiers",
+ "systemprompt-loader",
+ "systemprompt-logging",
+ "systemprompt-manifest",
+ "systemprompt-marketplace",
+ "systemprompt-mcp",
+ "systemprompt-models",
  "systemprompt-notifications",
- "systemprompt-oauth 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-oauth-issuance 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-runtime 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-scheduler 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-storage 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-users 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-wire 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-oauth",
+ "systemprompt-oauth-issuance",
+ "systemprompt-provider-contracts",
+ "systemprompt-runtime",
+ "systemprompt-scheduler",
+ "systemprompt-security",
+ "systemprompt-storage",
+ "systemprompt-traits",
+ "systemprompt-users",
+ "systemprompt-wire",
  "thiserror 2.0.21",
  "tokio",
  "tokio-stream",
@@ -9250,15 +8853,12 @@ dependencies = [
  "url",
  "urlencoding",
  "uuid",
- "validator",
  "webauthn-rs",
 ]
 
 [[package]]
 name = "systemprompt-brain"
 version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eef5ccaa556c8f1e220c36d3a8ff12359510fce3d543fc495321fe13928073dc"
 dependencies = [
  "async-trait",
  "chrono",
@@ -9270,14 +8870,14 @@ dependencies = [
  "serde_json",
  "serde_yaml_ng",
  "sqlx",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-events 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-database",
+ "systemprompt-events",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-provider-contracts",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tokio",
  "tokio-util",
@@ -9301,7 +8901,7 @@ dependencies = [
  "ctrlc",
  "dbus-secret-service-keyring-store",
  "dirs",
- "ed25519-dalek 3.0.0",
+ "ed25519-dalek",
  "flate2",
  "futures-util",
  "hmac 0.13.0",
@@ -9330,8 +8930,8 @@ dependencies = [
  "serde_json",
  "serde_yaml_ng",
  "sha2 0.11.1",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-models 0.87.0",
+ "systemprompt-identifiers",
+ "systemprompt-models",
  "tar",
  "tauri-winrt-notification",
  "tempfile",
@@ -9360,8 +8960,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-cli"
 version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e72f95af3aef73771f08d1f71a930eb1ace531633a1f48f04b4a7e48c76f810b"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -9371,7 +8969,7 @@ dependencies = [
  "console",
  "dialoguer",
  "dirs",
- "ed25519-dalek 3.0.0",
+ "ed25519-dalek",
  "futures-util",
  "hex",
  "indicatif",
@@ -9389,36 +8987,36 @@ dependencies = [
  "sha2 0.11.1",
  "sqlx",
  "sse-stream",
- "systemprompt-agent 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-agent",
  "systemprompt-agent-runs",
- "systemprompt-ai 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-analytics 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-api 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-client 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-cloud 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-content 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-files 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-gateway 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-ai",
+ "systemprompt-analytics",
+ "systemprompt-api",
+ "systemprompt-client",
+ "systemprompt-cloud",
+ "systemprompt-config",
+ "systemprompt-content",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-files",
+ "systemprompt-gateway",
  "systemprompt-generator",
- "systemprompt-governance 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-loader 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-logging 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-marketplace 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-mcp 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-oauth 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-oauth-issuance 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-runtime 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-scheduler 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-users 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-wire 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-governance",
+ "systemprompt-identifiers",
+ "systemprompt-loader",
+ "systemprompt-logging",
+ "systemprompt-manifest",
+ "systemprompt-marketplace",
+ "systemprompt-mcp",
+ "systemprompt-models",
+ "systemprompt-oauth",
+ "systemprompt-oauth-issuance",
+ "systemprompt-runtime",
+ "systemprompt-scheduler",
+ "systemprompt-security",
+ "systemprompt-traits",
+ "systemprompt-users",
+ "systemprompt-wire",
  "tabled",
  "tempfile",
  "thiserror 2.0.21",
@@ -9439,28 +9037,8 @@ dependencies = [
  "serde",
  "serde_json",
  "sse-stream",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-models 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "systemprompt-client"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bec9b06b62d3792e0c30ea90fa056c9fc076f88828b016a49ee467a0ad9d262a"
-dependencies = [
- "chrono",
- "futures",
- "reqwest",
- "serde",
- "serde_json",
- "sse-stream",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-identifiers",
+ "systemprompt-models",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -9482,88 +9060,24 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.1",
- "systemprompt-config 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-loader 0.87.0",
- "systemprompt-logging 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "urlencoding",
- "uuid",
- "validator",
-]
-
-[[package]]
-name = "systemprompt-cloud"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c5d37a92492913c1c5bab85479168c98f2cd32ae9aae4ff2dc85094be4d77a5b"
-dependencies = [
- "axum",
- "base64 0.23.1",
- "chrono",
- "clap",
- "dirs",
- "ipnet",
- "open",
- "reqwest",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-loader 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-logging 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "urlencoding",
- "uuid",
- "validator",
-]
-
-[[package]]
-name = "systemprompt-config"
-version = "0.87.0"
-dependencies = [
- "async-trait",
- "base64 0.23.1",
- "chrono",
- "hex",
- "inventory",
- "nix",
- "rand 0.10.3",
- "reqwest",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2 0.11.1",
- "systemprompt-extension 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-traits 0.87.0",
- "systemprompt-wire 0.87.0",
+ "systemprompt-config",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-loader",
+ "systemprompt-logging",
+ "systemprompt-manifest",
+ "systemprompt-models",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
  "url",
- "zeroize",
+ "urlencoding",
+ "uuid",
 ]
 
 [[package]]
 name = "systemprompt-config"
 version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "10f302e3d24296adf4ade0c656153d0ee19bfa1d2bfa98528ad4a29daea86521"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -9578,12 +9092,12 @@ dependencies = [
  "serde_json",
  "serde_yaml_ng",
  "sha2 0.11.1",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-wire 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-traits",
+ "systemprompt-wire",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -9605,46 +9119,15 @@ dependencies = [
  "serde_yaml_ng",
  "sha2 0.11.1",
  "sqlx",
- "systemprompt-cloud 0.87.0",
- "systemprompt-config 0.87.0",
- "systemprompt-database 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-provider-contracts 0.87.0",
- "systemprompt-traits 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "walkdir",
-]
-
-[[package]]
-name = "systemprompt-content"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7742b5a39e196ba0dae1ac9c2a68d36eacc7ba6e046212ba37ae26e5561e95a"
-dependencies = [
- "async-trait",
- "chrono",
- "hex",
- "inventory",
- "rand 0.10.3",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2 0.11.1",
- "sqlx",
- "systemprompt-cloud 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-cloud",
+ "systemprompt-config",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-provider-contracts",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -9666,38 +9149,10 @@ dependencies = [
  "serde",
  "serde_json",
  "sqlx",
- "systemprompt-extension 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-traits 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "uuid",
- "xxhash-rust",
-]
-
-[[package]]
-name = "systemprompt-database"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "89ab59de045b2158b90bd29ca12c341219f5bece1edf3e4817dd565ed634a776"
-dependencies = [
- "async-trait",
- "base64 0.23.1",
- "chrono",
- "futures-util",
- "inventory",
- "pg_query",
- "rand 0.10.3",
- "rust_decimal",
- "serde",
- "serde_json",
- "sqlx",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -9717,34 +9172,10 @@ dependencies = [
  "serde",
  "serde_json",
  "sqlx",
- "systemprompt-extension 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-traits 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "tracing",
-]
-
-[[package]]
-name = "systemprompt-events"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1abc4e1313d3d9183d5118310904be697b9cc1facbb9bf3ce84a7fa08ce6d17c"
-dependencies = [
- "async-trait",
- "axum",
- "chrono",
- "inventory",
- "metrics",
- "serde",
- "serde_json",
- "sqlx",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-models",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tokio",
  "tokio-util",
@@ -9762,34 +9193,11 @@ dependencies = [
  "serde",
  "serde_json",
  "sqlx",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-provider-contracts 0.87.0",
- "systemprompt-traits 0.87.0",
- "thiserror 2.0.21",
- "tracing",
- "xxhash-rust",
-]
-
-[[package]]
-name = "systemprompt-extension"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6c9b72676ecd55abe3ae26db753f690a34e3139a5be17d4e04c89f66f0c82935"
-dependencies = [
- "async-trait",
- "axum",
- "chrono",
- "inventory",
- "serde",
- "serde_json",
- "sqlx",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-provider-contracts",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tracing",
  "xxhash-rust",
@@ -9798,57 +9206,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-files"
 version = "0.87.0"
-dependencies = [
- "ammonia",
- "async-trait",
- "base64 0.23.1",
- "bcrypt",
- "bytes",
- "chrono",
- "diffy",
- "ego-tree",
- "flate2",
- "futures-util",
- "hex",
- "http",
- "inventory",
- "metrics",
- "png",
- "pulldown-cmark",
- "quick-xml 0.42.0",
- "rand 0.10.3",
- "reqwest",
- "schemars 1.2.3",
- "scraper",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2 0.11.1",
- "sqlx",
- "systemprompt-cloud 0.87.0",
- "systemprompt-config 0.87.0",
- "systemprompt-database 0.87.0",
- "systemprompt-events 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-governance 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-provider-contracts 0.87.0",
- "systemprompt-traits 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
- "uuid",
- "walkdir",
-]
-
-[[package]]
-name = "systemprompt-files"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "255c711c8d09e73dd80608d2d68b043d77fdb6fbb325dd34b702eb87ac8a4016"
 dependencies = [
  "ammonia",
  "async-trait",
@@ -9880,17 +9237,17 @@ dependencies = [
  "sha2 0.11.1",
  "sqlx",
  "subsetter",
- "systemprompt-cloud 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-events 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-governance 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-cloud",
+ "systemprompt-config",
+ "systemprompt-database",
+ "systemprompt-events",
+ "systemprompt-extension",
+ "systemprompt-governance",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-provider-contracts",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -9924,68 +9281,22 @@ dependencies = [
  "serde_yaml_ng",
  "sha2 0.11.1",
  "sqlx",
- "systemprompt-ai 0.87.0",
- "systemprompt-client 0.87.0",
- "systemprompt-config 0.87.0",
- "systemprompt-database 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-governance 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-loader 0.87.0",
- "systemprompt-logging 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-mcp 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-security 0.87.0",
- "systemprompt-traits 0.87.0",
- "systemprompt-users 0.87.0",
- "systemprompt-wire 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "systemprompt-gateway"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "09ad1344bf63821cb07bb3b9025fcd148b3ac48bf62d74037f99be0f166bf953"
-dependencies = [
- "async-trait",
- "axum",
- "base64 0.23.1",
- "bytes",
- "chacha20poly1305 0.11.0",
- "chrono",
- "futures-util",
- "hex",
- "http",
- "inventory",
- "metrics",
- "rand 0.10.3",
- "reqwest",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2 0.11.1",
- "sqlx",
- "systemprompt-ai 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-client 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-governance 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-loader 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-logging 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-mcp 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-users 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-wire 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-ai",
+ "systemprompt-client",
+ "systemprompt-config",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-governance",
+ "systemprompt-identifiers",
+ "systemprompt-loader",
+ "systemprompt-logging",
+ "systemprompt-manifest",
+ "systemprompt-mcp",
+ "systemprompt-models",
+ "systemprompt-security",
+ "systemprompt-traits",
+ "systemprompt-users",
+ "systemprompt-wire",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -9995,8 +9306,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-generator"
 version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9987e4d5368d5964a35d987e86382594ddf61315d696be272cf56a2bf4ad3883"
 dependencies = [
  "async-trait",
  "chrono",
@@ -10009,18 +9318,18 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_yaml_ng",
- "systemprompt-analytics 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-content 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-analytics",
+ "systemprompt-config",
+ "systemprompt-content",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-provider-contracts",
  "systemprompt-template-provider",
  "systemprompt-templates",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -10044,46 +9353,13 @@ dependencies = [
  "serde_yaml_ng",
  "sha2 0.11.1",
  "sqlx",
- "systemprompt-client 0.87.0",
- "systemprompt-database 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-traits 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "systemprompt-governance"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8053ca2c4be7cdbce4a1a5ccb9047898632c3eb49ff0620838d69270fa150993"
-dependencies = [
- "async-trait",
- "base64 0.23.1",
- "chrono",
- "hex",
- "hmac 0.13.0",
- "inventory",
- "metrics",
- "regex",
- "reqwest",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2 0.11.1",
- "sqlx",
- "systemprompt-client 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-client",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -10093,21 +9369,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-identifiers"
 version = "0.87.0"
-dependencies = [
- "chrono",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "sqlx",
- "thiserror 2.0.21",
- "uuid",
-]
-
-[[package]]
-name = "systemprompt-identifiers"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a804991605d911b1871ce4d304c1c8ec1bebe58d83e917590632e92ba2cd6f5"
 dependencies = [
  "chrono",
  "schemars 1.2.3",
@@ -10147,47 +9408,14 @@ dependencies = [
  "serde_json",
  "serde_yaml_ng",
  "sha2 0.11.1",
- "systemprompt-config 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-security 0.87.0",
- "systemprompt-traits 0.87.0",
- "systemprompt-wire 0.87.0",
- "tar",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "systemprompt-loader"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cc144c74cb46754e1ae038ab8e13e8a144e3658ec4b5e7d729fbca603a566905"
-dependencies = [
- "async-trait",
- "base64 0.23.1",
- "chrono",
- "flate2",
- "hex",
- "libc",
- "nix",
- "reqwest",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2 0.11.1",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-wire 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-config",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-security",
+ "systemprompt-traits",
+ "systemprompt-wire",
  "tar",
  "thiserror 2.0.21",
  "tokio",
@@ -10208,40 +9436,12 @@ dependencies = [
  "serde_json",
  "serde_yaml_ng",
  "sqlx",
- "systemprompt-database 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-traits 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "uuid",
-]
-
-[[package]]
-name = "systemprompt-logging"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "21544fcdf76da4838a1660cb01f75d1891693c9eea53444a8ada65477d08babe"
-dependencies = [
- "async-trait",
- "chrono",
- "console",
- "indicatif",
- "inventory",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sqlx",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -10264,40 +9464,11 @@ dependencies = [
  "serde_json",
  "serde_yaml_ng",
  "sha2 0.11.1",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-provider-contracts 0.87.0",
- "systemprompt-traits 0.87.0",
- "systemprompt-wire 0.87.0",
- "thiserror 2.0.21",
- "tracing",
- "url",
- "uuid",
- "zeroize",
-]
-
-[[package]]
-name = "systemprompt-manifest"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "da939223140c5b410f9d9e73bea82d8f903f92031fe8f6e62f51c00f8c376d6c"
-dependencies = [
- "base64 0.23.1",
- "chrono",
- "hex",
- "ipnet",
- "regex",
- "schemars 1.2.3",
- "semver",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2 0.11.1",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-wire 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-identifiers",
+ "systemprompt-models",
+ "systemprompt-provider-contracts",
+ "systemprompt-traits",
+ "systemprompt-wire",
  "thiserror 2.0.21",
  "tracing",
  "url",
@@ -10322,49 +9493,15 @@ dependencies = [
  "serde_yaml_ng",
  "sha2 0.11.1",
  "sqlx",
- "systemprompt-database 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-governance 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-loader 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-security 0.87.0",
- "systemprompt-traits 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "systemprompt-marketplace"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0961234a7ca18b255a139a1a52a0c6f2cc5458b5a8cd6a6639daf486ca252f89"
-dependencies = [
- "async-trait",
- "chrono",
- "globset",
- "hex",
- "inventory",
- "libc",
- "schemars 1.2.3",
- "serde",
- "serde_jcs 0.2.0",
- "serde_json",
- "serde_yaml_ng",
- "sha2 0.11.1",
- "sqlx",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-governance 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-loader 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-governance",
+ "systemprompt-identifiers",
+ "systemprompt-loader",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-security",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -10389,62 +9526,20 @@ dependencies = [
  "serde_json",
  "sqlx",
  "sse-stream",
- "systemprompt-client 0.87.0",
- "systemprompt-config 0.87.0",
- "systemprompt-database 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-governance 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-loader 0.87.0",
- "systemprompt-logging 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-provider-contracts 0.87.0",
- "systemprompt-security 0.87.0",
- "systemprompt-traits 0.87.0",
- "systemprompt-wire 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tower-http 0.7.1",
- "tracing",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "systemprompt-mcp"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7feee0a2906385c59adc29dc37f679941fef94e205fd52f21b6f8c4051ecd7dd"
-dependencies = [
- "async-trait",
- "axum",
- "bytes",
- "chrono",
- "futures",
- "http",
- "inventory",
- "reqwest",
- "rmcp",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "sqlx",
- "sse-stream",
- "systemprompt-client 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-governance 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-loader 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-logging 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-wire 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-client",
+ "systemprompt-config",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-governance",
+ "systemprompt-identifiers",
+ "systemprompt-loader",
+ "systemprompt-logging",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-provider-contracts",
+ "systemprompt-security",
+ "systemprompt-traits",
+ "systemprompt-wire",
  "thiserror 2.0.21",
  "tokio",
  "tower-http 0.7.1",
@@ -10592,42 +9687,9 @@ dependencies = [
  "serde_yaml_ng",
  "sha2 0.11.1",
  "sqlx",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-provider-contracts 0.87.0",
- "systemprompt-traits 0.87.0",
- "thiserror 2.0.21",
- "tracing",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "systemprompt-models"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "046096003a7a925447e1c6b4cec1b691841b821ac755a28231dbe3789ba0a45a"
-dependencies = [
- "async-trait",
- "base64 0.23.1",
- "chrono",
- "futures",
- "hex",
- "hmac 0.13.0",
- "http",
- "indexmap 2.14.2",
- "regex",
- "rmcp",
- "schemars 1.2.3",
- "semver",
- "serde",
- "serde_jcs 0.2.0",
- "serde_json",
- "serde_yaml_ng",
- "sha2 0.11.1",
- "sqlx",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-identifiers",
+ "systemprompt-provider-contracts",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tracing",
  "url",
@@ -10637,8 +9699,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-notifications"
 version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "911acbe7d127412bc9aaae870581fa335c0b7458e6ddac3170b1f41ee1d6ce66"
 dependencies = [
  "async-trait",
  "chrono",
@@ -10649,14 +9709,14 @@ dependencies = [
  "serde_json",
  "serde_yaml_ng",
  "sqlx",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-events 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-database",
+ "systemprompt-events",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-provider-contracts",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tokio",
  "tokio-util",
@@ -10683,63 +9743,21 @@ dependencies = [
  "sha2 0.11.1",
  "sqlx",
  "subtle",
- "systemprompt-client 0.87.0",
- "systemprompt-config 0.87.0",
- "systemprompt-database 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-provider-contracts 0.87.0",
- "systemprompt-security 0.87.0",
- "systemprompt-traits 0.87.0",
+ "systemprompt-client",
+ "systemprompt-config",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-provider-contracts",
+ "systemprompt-security",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
  "url",
  "uuid",
- "validator",
- "webauthn-rs",
-]
-
-[[package]]
-name = "systemprompt-oauth"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "654ead841f8998c2223ce240135756abb091201c9671ae544f99b87d17c21393"
-dependencies = [
- "async-trait",
- "base64 0.23.1",
- "bcrypt",
- "chrono",
- "hex",
- "http",
- "inventory",
- "jsonwebtoken",
- "lru",
- "rand 0.10.3",
- "reqwest",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "sqlx",
- "subtle",
- "systemprompt-client 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
- "uuid",
- "validator",
  "webauthn-rs",
 ]
 
@@ -10758,50 +9776,16 @@ dependencies = [
  "serde_json",
  "serde_yaml_ng",
  "sha2 0.11.1",
- "systemprompt-client 0.87.0",
- "systemprompt-database 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-oauth 0.87.0",
- "systemprompt-security 0.87.0",
- "systemprompt-traits 0.87.0",
- "systemprompt-users 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "systemprompt-oauth-issuance"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4c8b4bdbdd01f3571694f9d173375783378d137cac61e1b61edbd1f5da664037"
-dependencies = [
- "async-trait",
- "base64 0.23.1",
- "chrono",
- "http",
- "inventory",
- "jsonwebtoken",
- "reqwest",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2 0.11.1",
- "systemprompt-client 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-oauth 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-users 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-client",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-oauth",
+ "systemprompt-security",
+ "systemprompt-traits",
+ "systemprompt-users",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -10822,26 +9806,7 @@ dependencies = [
  "serde_json",
  "serde_yaml_ng",
  "sha2 0.11.1",
- "systemprompt-identifiers 0.87.0",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "systemprompt-provider-contracts"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8c1dd4a595ffee2fca0dd7939d7be2a9d04e0cfe8f8329871f01b7df315592e7"
-dependencies = [
- "async-trait",
- "chrono",
- "hex",
- "inventory",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2 0.11.1",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-identifiers",
  "thiserror 2.0.21",
 ]
 
@@ -10863,82 +9828,32 @@ dependencies = [
  "serde_json",
  "serde_yaml_ng",
  "sqlx",
- "systemprompt-agent 0.87.0",
- "systemprompt-ai 0.87.0",
- "systemprompt-analytics 0.87.0",
- "systemprompt-client 0.87.0",
- "systemprompt-config 0.87.0",
- "systemprompt-content 0.87.0",
- "systemprompt-database 0.87.0",
- "systemprompt-events 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-files 0.87.0",
- "systemprompt-governance 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-loader 0.87.0",
- "systemprompt-logging 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-marketplace 0.87.0",
- "systemprompt-mcp 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-oauth 0.87.0",
- "systemprompt-provider-contracts 0.87.0",
- "systemprompt-security 0.87.0",
- "systemprompt-storage 0.87.0",
- "systemprompt-traits 0.87.0",
- "systemprompt-users 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "systemprompt-runtime"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e702b3ae0b848db54078c0c5ceb952be19f48be635e395399495e708a6b96745"
-dependencies = [
- "async-trait",
- "base64 0.23.1",
- "chrono",
- "http",
- "indicatif",
- "jsonwebtoken",
- "maxminddb",
- "reqwest",
- "rmcp",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sqlx",
- "systemprompt-agent 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-ai 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-analytics 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-agent",
+ "systemprompt-ai",
+ "systemprompt-analytics",
  "systemprompt-brain",
- "systemprompt-client 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-content 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-events 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-files 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-governance 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-loader 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-logging 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-marketplace 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-mcp 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-client",
+ "systemprompt-config",
+ "systemprompt-content",
+ "systemprompt-database",
+ "systemprompt-events",
+ "systemprompt-extension",
+ "systemprompt-files",
+ "systemprompt-governance",
+ "systemprompt-identifiers",
+ "systemprompt-loader",
+ "systemprompt-logging",
+ "systemprompt-manifest",
+ "systemprompt-marketplace",
+ "systemprompt-mcp",
+ "systemprompt-models",
  "systemprompt-notifications",
- "systemprompt-oauth 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-storage 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-users 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-oauth",
+ "systemprompt-provider-contracts",
+ "systemprompt-security",
+ "systemprompt-storage",
+ "systemprompt-traits",
+ "systemprompt-users",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -10962,74 +9877,27 @@ dependencies = [
  "serde_json",
  "sha2 0.11.1",
  "sqlx",
- "systemprompt-agent 0.87.0",
- "systemprompt-ai 0.87.0",
- "systemprompt-analytics 0.87.0",
- "systemprompt-client 0.87.0",
- "systemprompt-config 0.87.0",
- "systemprompt-database 0.87.0",
- "systemprompt-events 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-files 0.87.0",
- "systemprompt-governance 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-loader 0.87.0",
- "systemprompt-logging 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-marketplace 0.87.0",
- "systemprompt-mcp 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-provider-contracts 0.87.0",
- "systemprompt-runtime 0.87.0",
- "systemprompt-traits 0.87.0",
- "systemprompt-users 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tokio-cron-scheduler",
- "tracing",
- "url",
-]
-
-[[package]]
-name = "systemprompt-scheduler"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "59f89f852143f03e04761be2e34e1bf12a7257933ff23862ebd5b89b6c361790"
-dependencies = [
- "async-trait",
- "chrono",
- "futures",
- "hex",
- "inventory",
- "metrics",
- "opentelemetry-proto",
- "prost 0.14.6",
- "reqwest",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "sqlx",
- "systemprompt-agent 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-ai 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-analytics 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-client 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-events 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-files 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-governance 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-loader 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-logging 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-marketplace 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-mcp 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-runtime 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-users 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-agent",
+ "systemprompt-ai",
+ "systemprompt-analytics",
+ "systemprompt-client",
+ "systemprompt-config",
+ "systemprompt-database",
+ "systemprompt-events",
+ "systemprompt-extension",
+ "systemprompt-files",
+ "systemprompt-governance",
+ "systemprompt-identifiers",
+ "systemprompt-loader",
+ "systemprompt-logging",
+ "systemprompt-manifest",
+ "systemprompt-marketplace",
+ "systemprompt-mcp",
+ "systemprompt-models",
+ "systemprompt-provider-contracts",
+ "systemprompt-runtime",
+ "systemprompt-traits",
+ "systemprompt-users",
  "thiserror 2.0.21",
  "tokio",
  "tokio-cron-scheduler",
@@ -11061,7 +9929,7 @@ dependencies = [
  "base64 0.23.1",
  "chacha20poly1305 0.11.0",
  "chrono",
- "ed25519-dalek 3.0.0",
+ "ed25519-dalek",
  "hex",
  "hmac 0.13.0",
  "jsonwebtoken",
@@ -11073,49 +9941,13 @@ dependencies = [
  "serde_jcs 0.2.0",
  "serde_json",
  "sha2 0.11.1",
- "systemprompt-client 0.87.0",
- "systemprompt-config 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-traits 0.87.0",
- "systemprompt-wire 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "systemprompt-security"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "db6a01e4b72d19f67560a84023a94c861c3a8b254a840d7dabe46f0ba572a76f"
-dependencies = [
- "axum",
- "base64 0.23.1",
- "chacha20poly1305 0.11.0",
- "chrono",
- "ed25519-dalek 3.0.0",
- "hex",
- "hmac 0.13.0",
- "jsonwebtoken",
- "lru",
- "rand 0.10.3",
- "reqwest",
- "rsa 0.9.10",
- "serde",
- "serde_jcs 0.2.0",
- "serde_json",
- "sha2 0.11.1",
- "systemprompt-client 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-config 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-wire 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-client",
+ "systemprompt-config",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-models",
+ "systemprompt-traits",
+ "systemprompt-wire",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -11136,36 +9968,9 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.1",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-manifest 0.87.0",
- "systemprompt-traits 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "tracing",
- "url",
- "urlencoding",
- "uuid",
-]
-
-[[package]]
-name = "systemprompt-storage"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a34352398e2e34d6e6b4fcd3a0834d3a581e52db492784baf1419b7dc54d8704"
-dependencies = [
- "async-trait",
- "chrono",
- "futures",
- "hex",
- "hmac 0.13.0",
- "reqwest",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-manifest 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-identifiers",
+ "systemprompt-manifest",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tokio",
  "tokio-util",
@@ -11178,11 +9983,9 @@ dependencies = [
 [[package]]
 name = "systemprompt-template-provider"
 version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "352bd19352143b4d83a0838bb997ce7881bd12b4f7d5f81fd76e40c402622475"
 dependencies = [
  "async-trait",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-provider-contracts",
  "thiserror 2.0.21",
  "tokio",
 ]
@@ -11190,8 +9993,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-templates"
 version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c27b9a25cf603f6baa26991787beb6e82d74a18860eb52168327d73f53080bdb"
 dependencies = [
  "handlebars",
  "serde",
@@ -11217,34 +10018,8 @@ dependencies = [
  "serde",
  "serde_json",
  "sqlx",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-provider-contracts 0.87.0",
- "thiserror 2.0.21",
- "tokio",
- "tokio-util",
- "tracing",
- "xxhash-rust",
- "zeroize",
-]
-
-[[package]]
-name = "systemprompt-traits"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "99674c06a7830c98805078a1d0255ff4fd07e6754fc58356273596923726f0ec"
-dependencies = [
- "arc-swap",
- "async-trait",
- "bytes",
- "chrono",
- "futures",
- "http",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "sqlx",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-identifiers",
+ "systemprompt-provider-contracts",
  "thiserror 2.0.21",
  "tokio",
  "tokio-util",
@@ -11267,41 +10042,13 @@ dependencies = [
  "sha2 0.11.1",
  "sqlx",
  "subtle",
- "systemprompt-database 0.87.0",
- "systemprompt-extension 0.87.0",
- "systemprompt-governance 0.87.0",
- "systemprompt-identifiers 0.87.0",
- "systemprompt-models 0.87.0",
- "systemprompt-provider-contracts 0.87.0",
- "systemprompt-traits 0.87.0",
- "thiserror 2.0.21",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "systemprompt-users"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1f45151e8a803ac28e7412ccaff00c1fd08976617a3efab2d2ed076091bb52d4"
-dependencies = [
- "async-trait",
- "chrono",
- "hex",
- "inventory",
- "rand 0.10.3",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "sqlx",
- "subtle",
- "systemprompt-database 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-governance 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-models 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "systemprompt-traits 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-database",
+ "systemprompt-extension",
+ "systemprompt-governance",
+ "systemprompt-identifiers",
+ "systemprompt-models",
+ "systemprompt-provider-contracts",
+ "systemprompt-traits",
  "thiserror 2.0.21",
  "tracing",
  "uuid",
@@ -11342,7 +10089,7 @@ dependencies = [
  "sha2 0.10.9",
  "sqlx",
  "systemprompt",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-security",
  "systemprompt-web-admin-core",
  "systemprompt-web-shared",
  "thiserror 2.0.21",
@@ -11497,7 +10244,7 @@ dependencies = [
  "sqlparser",
  "sqlx",
  "systemprompt",
- "systemprompt-security 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-security",
  "systemprompt-web-admin-core",
  "systemprompt-web-shared",
  "thiserror 2.0.21",
@@ -11537,7 +10284,7 @@ dependencies = [
  "serde",
  "serde_json",
  "systemprompt",
- "systemprompt-extension 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-extension",
  "systemprompt-secrets-onepassword",
  "systemprompt-web-admin-agent-farm",
  "systemprompt-web-admin-analytics",
@@ -11598,7 +10345,7 @@ dependencies = [
  "serde_yaml_ng",
  "sqlx",
  "systemprompt",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-provider-contracts",
  "thiserror 2.0.21",
  "tracing",
  "url",
@@ -11632,25 +10379,7 @@ dependencies = [
  "schemars 1.2.3",
  "serde",
  "serde_json",
- "systemprompt-identifiers 0.87.0",
- "thiserror 2.0.21",
- "tracing",
- "url",
- "uuid",
-]
-
-[[package]]
-name = "systemprompt-wire"
-version = "0.87.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e25aa8ea8785a486b86e3852bf1d03b22d7a74d340d24ced17a3c9c4edc4eae"
-dependencies = [
- "bytes",
- "futures-util",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "systemprompt-identifiers 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-identifiers",
  "thiserror 2.0.21",
  "tracing",
  "url",
@@ -12528,34 +11257,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "validator"
-version = "0.21.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c3d68c6633c483df6780cc5277a417c7c2d1bceee2649d06c8ab6b0fd2dd3c81"
-dependencies = [
- "idna",
- "regex",
- "serde",
- "serde_derive",
- "serde_json",
- "url",
- "validator_derive",
-]
-
-[[package]]
-name = "validator_derive"
-version = "0.20.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "240e4b81c20a1d6d50d1d7265c658dfbd204e8b9ac4d80f3c931f39462196335"
-dependencies = [
- "darling 0.23.0",
- "proc-macro-error3",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
 name = "valuable"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -12929,7 +11630,7 @@ dependencies = [
  "systemprompt",
  "systemprompt-kit-export",
  "systemprompt-mcp-shared",
- "systemprompt-provider-contracts 0.87.0 (registry+https://github.com/rust-lang/crates.io-index)",
+ "systemprompt-provider-contracts",
  "systemprompt-web-admin-agent-farm",
  "systemprompt-web-admin-analytics",
  "systemprompt-web-admin-catalog",
@@ -13815,8 +12516,8 @@ version = "0.14.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "795ca18b3fdb5e62bf982199278341ddcf7ebf7d32e25e212ad05d496e95f6fa"
 dependencies = [
- "ff 0.14.0",
- "group 0.14.0",
+ "ff",
+ "group",
  "hybrid-array",
  "primefield",
 ]
