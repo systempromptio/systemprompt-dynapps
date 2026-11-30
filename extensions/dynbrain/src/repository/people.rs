@@ -2,7 +2,11 @@
 //!
 //! The active people of core's user directory whose name, email or id starts
 //! with the words asked for, as the Drive's sharing dialog finds them. Service
-//! accounts are never listed.
+//! accounts are never listed. A person's avatar is the `avatar_url` they set
+//! in their settings (`user_settings`, the admin's profile page), as it was
+//! written.
+
+use std::collections::HashMap;
 
 use systemprompt::users::User;
 
@@ -19,6 +23,27 @@ impl BrainRepository {
         Ok(found
             .into_iter()
             .filter(|user| !user.is_service_account())
+            .collect())
+    }
+
+    pub async fn list_avatars(
+        &self,
+        ids: &[String],
+    ) -> Result<HashMap<String, String>, BrainError> {
+        if ids.is_empty() {
+            return Ok(HashMap::new());
+        }
+        let rows = sqlx::query!(
+            r#"SELECT user_id, avatar_url AS "avatar_url!"
+                 FROM user_settings
+                WHERE user_id = ANY($1::text[]) AND avatar_url IS NOT NULL"#,
+            ids
+        )
+        .fetch_all(&*self.pool)
+        .await?;
+        Ok(rows
+            .into_iter()
+            .map(|row| (row.user_id, row.avatar_url))
             .collect())
     }
 }

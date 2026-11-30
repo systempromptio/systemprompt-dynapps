@@ -97,6 +97,19 @@ impl Fixture {
             .expect("write the grant");
     }
 
+    // The avatar a person sets on the admin's profile page.
+    pub(crate) async fn picture(&self, person: &str, avatar: &str) {
+        sqlx::query(
+            "INSERT INTO user_settings (user_id, avatar_url) VALUES ($1, $2)
+             ON CONFLICT (user_id) DO UPDATE SET avatar_url = EXCLUDED.avatar_url",
+        )
+        .bind(person)
+        .bind(avatar)
+        .execute(&*self.db.pool)
+        .await
+        .expect("set a person's avatar");
+    }
+
     pub(crate) async fn write(&self, article: &Article, lang: &str, title: &str, body: &str) {
         self.repo
             .write_variant(article.id, lang, &content(title, body), &user("alice"))

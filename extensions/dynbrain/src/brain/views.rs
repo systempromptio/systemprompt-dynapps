@@ -4,6 +4,11 @@
 //!
 //! `asset_urls` maps each `asset://<id>` the Markdown names, and the person
 //! may read, to a signed download URL.
+//!
+//! A person the answer names carries an avatar when one is known and a client
+//! may show it ([`super::avatar`]): `avatar` on a person and on a grant, and
+//! `author_avatar` and `editor_avatar` on an article's metadata. Without one
+//! the field is left out.
 
 use std::collections::BTreeMap;
 
@@ -137,8 +142,12 @@ pub struct MetadataItem {
     pub can_write: bool,
     pub inherit_access: bool,
     pub author: Option<UserId>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub author_avatar: Option<String>,
     pub created: DateTime<Utc>,
     pub last_editor: Option<UserId>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub editor_avatar: Option<String>,
     pub updated: DateTime<Utc>,
     pub parent_id: Option<ArticleId>,
     pub child_count: usize,
@@ -212,7 +221,9 @@ pub struct Trashed {
 /// One grant.
 ///
 /// `name` and `email` come only from a proxy instance's source, which names
-/// the people it lists; a native grant names its subject by id.
+/// the people it lists; a native grant names its subject by id. `avatar` is
+/// the source's for a proxy instance, and the person's own for a native
+/// grant to a user.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct GrantView {
     pub kind: SubjectKind,
@@ -222,6 +233,8 @@ pub struct GrantView {
     pub name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub avatar: Option<String>,
 }
 
 impl From<Grant> for GrantView {
@@ -232,6 +245,7 @@ impl From<Grant> for GrantView {
             level: grant.level,
             name: None,
             email: None,
+            avatar: None,
         }
     }
 }
@@ -244,6 +258,7 @@ impl From<AccessEntry> for GrantView {
             level: entry.level,
             name: None,
             email: None,
+            avatar: None,
         }
     }
 }
@@ -274,13 +289,15 @@ pub struct InheritChanged {
 /// Someone access can be given to.
 ///
 /// A user of this instance, or a person of a proxy instance's source, with the
-/// source's id as text.
+/// source's id as text, and their avatar when one is known.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Person {
     pub id: String,
     pub name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub email: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub avatar: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

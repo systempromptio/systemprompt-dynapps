@@ -1,11 +1,12 @@
 //! The permission operations: reading and replacing the grants of a space or
-//! an article, and the inheritance switch. All of them need `manage`.
+//! an article, and the inheritance switch. All of them need `manage`. A grant
+//! to a user carries that person's avatar.
 
 use systemprompt::identifiers::UserId;
 
 use super::NativeBrain;
 use super::shape::require;
-use crate::access::{Grant, Level, Subject};
+use crate::access::{Grant, Level, Subject, SubjectKind};
 use crate::brain::Reply;
 use crate::brain::args::{GrantInput, GrantTarget, InheritArgs};
 use crate::brain::fault::BrainFault;
@@ -105,13 +106,15 @@ impl NativeBrain {
             .map(GrantView::from)
             .collect();
         let Some(id) = article else {
-            return Ok(Grants {
-                own: grants,
-                access: Vec::new(),
-                inherit_access: None,
-                levels: None,
-                everyone: None,
-            });
+            return self
+                .with_avatars(Grants {
+                    own: grants,
+                    access: Vec::new(),
+                    inherit_access: None,
+                    levels: None,
+                    everyone: None,
+                })
+                .await;
         };
         let access = self
             .repo
@@ -125,12 +128,30 @@ impl NativeBrain {
             .find_article(id)
             .await?
             .map(|found| found.inherit_access);
-        Ok(Grants {
+        self.with_avatars(Grants {
             own: grants,
             access,
             inherit_access,
             levels: None,
             everyone: None,
         })
+        .await
+    }
+
+    async fn with_avatars(&self, mut grants: Grants) -> Result<Grants, BrainFault> {
+        let people: Vec<String> = grants
+            .own
+            .iter()
+            .chain(&grants.access)
+            .filter(|grant| grant.kind == SubjectKind::User)
+            .map(|grant| grant.id.clone())
+            .collect();
+        let avatars = self.avatars(&people).await?;
+        for grant in grants.own.iter_mut().chain(grants.access.iter_mut()) {
+            if grant.kind == SubjectKind::User {
+                grant.avatar = avatars.get(&grant.id).cloned();
+            }
+        }
+        Ok(grants)
     }
 }

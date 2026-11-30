@@ -58,6 +58,11 @@ use crate::http_support::authority;
 pub(crate) const SERVER: &str = "brain-source";
 const ACCESSOR: &str = "/identity/brain-source/token";
 const FIXTURE_PROFILE: &str = include_str!("../../../contract/admin/fixtures/profile.yaml");
+// The source's pictures: Ana has an inline image, Ben none, Cy a link no
+// client may load, and Dee's author and editor links are `https:` and `http:`.
+pub(crate) const ANA_AVATAR: &str = "data:image/png;base64,iVBORw0KGgo=";
+pub(crate) const DEE_AVATAR: &str = "https://source.test/avatars/dee.png";
+const CY_AVATAR: &str = "javascript:alert(1)";
 
 // One call the source received.
 #[derive(Debug, Clone)]
@@ -128,7 +133,8 @@ impl ServerHandler for FakeSource {
 }
 
 // What the source answers: its own JSON, the call echoed, plus a document
-// with files for `get` and the files' links.
+// with files for `get`, the files' links, and the people and avatars of the
+// metadata.
 fn answer(tool: &str, arguments: &Value) -> Value {
     let mut out = json!({ "tool": tool, "arguments": arguments });
     match tool {
@@ -157,8 +163,17 @@ fn answer(tool: &str, arguments: &Value) -> Value {
         },
         "docs_people" => {
             out["people"] = json!([
-                {"id": 12, "name": "Ana", "email": "ana@source.test"},
-                {"id": 13, "name": "Ben", "email": false}
+                {"id": 12, "name": "Ana", "email": "ana@source.test", "avatar": ANA_AVATAR},
+                {"id": 13, "name": "Ben", "email": false, "avatar": false}
+            ]);
+        },
+        "docs_metadata" => {
+            out["documents"] = json!([
+                {"id": 7, "author": "Ana", "author_avatar": ANA_AVATAR,
+                 "last_editor": "Cy", "editor_avatar": CY_AVATAR},
+                {"id": 8, "author": "Ben", "author_avatar": false,
+                 "last_editor": "Dee", "editor_avatar": "http://source.test/avatars/dee.png"},
+                {"id": 9, "author": "Dee", "author_avatar": DEE_AVATAR}
             ]);
         },
         "docs_access" => return access(arguments),
@@ -190,14 +205,15 @@ fn answer(tool: &str, arguments: &Value) -> Value {
 
 // An inherited reader of every article of the fake source.
 fn ben() -> Value {
-    json!({"kind": "user", "id": 13, "name": "Ben", "email": false,
+    json!({"kind": "user", "id": 13, "name": "Ben", "email": false, "avatar": false,
            "level": "read", "inherited": true})
 }
 
 // The access of an article at the fake source: article 7 has an own writer
-// (Ana, 12), an inherited reader (Ben, 13) and an own `none` (Cy, 14), and
-// everyone else reads it; its caller may not manage article 8, and article 9
-// answers a refusal. `access_set` drops a `remove` from what it echoes.
+// (Ana, 12, with an avatar), an inherited reader (Ben, 13, without) and an own
+// `none` (Cy, 14, with one no client may load), and everyone else reads it;
+// its caller may not manage article 8, and article 9 answers a refusal.
+// `access_set` drops a `remove` from what it echoes.
 fn access(arguments: &Value) -> Value {
     match arguments["article"].as_i64() {
         Some(9) => json!({"error": "You cannot read this document."}),
@@ -208,10 +224,10 @@ fn access(arguments: &Value) -> Value {
             "can_manage": article != Some(8),
             "grants": [
                 {"kind": "user", "id": 12, "name": "Ana", "email": "ana@source.test",
-                 "level": "write", "inherited": false},
+                 "avatar": ANA_AVATAR, "level": "write", "inherited": false},
                 ben(),
                 {"kind": "user", "id": 14, "name": "Cy", "email": "cy@source.test",
-                 "level": "none", "inherited": false}
+                 "avatar": CY_AVATAR, "level": "none", "inherited": false}
             ]
         }),
     }

@@ -2,7 +2,9 @@
 //! the tool its mapping names, with the arguments renamed and the constants
 //! added, as the person who asks, with that person's token; the source's
 //! refusals, an unmapped operation, the grants, and what the REST routes and
-//! the `brain` tools answer.
+//! the `brain` tools answer. The metadata comes back as the source gives it,
+//! but for an author's or an editor's avatar no client may load, which is
+//! `false`.
 
 use axum::http::{Method, StatusCode};
 use dynbrain::brain::Brain;
@@ -13,7 +15,7 @@ use dynbrain::ids::{ArticleId, SpaceId};
 use serde_json::json;
 
 use crate::http_support::desktop_token;
-use crate::proxy_support::{Source, call, person, router, user};
+use crate::proxy_support::{ANA_AVATAR, DEE_AVATAR, Source, call, person, router, user};
 
 #[tokio::test]
 async fn every_operation_reaches_the_tool_its_mapping_names() {
@@ -358,4 +360,32 @@ async fn this_instance_takes_no_upload_bytes_and_serves_no_signed_file() {
     let raw = call(&app, Method::GET, "/assets/41/raw?exp=1&sig=00", "", None).await;
     assert_eq!(raw.status, StatusCode::NOT_FOUND);
     assert!(source.journal.all().is_empty());
+}
+
+#[tokio::test]
+async fn the_metadata_passes_the_source_avatars_a_client_may_load() {
+    let source = Source::start().await;
+    let app = router(source.full());
+    let read = call(
+        &app,
+        Method::GET,
+        "/articles/7/metadata",
+        &desktop_token("alice"),
+        None,
+    )
+    .await;
+    assert_eq!(read.status, StatusCode::OK, "{:?}", read.body);
+    assert_eq!(
+        read.body["documents"],
+        json!([
+            {"id": 7, "author": "Ana", "author_avatar": ANA_AVATAR,
+             "last_editor": "Cy", "editor_avatar": false},
+            {"id": 8, "author": "Ben", "author_avatar": false,
+             "last_editor": "Dee", "editor_avatar": false},
+            {"id": 9, "author": "Dee", "author_avatar": DEE_AVATAR}
+        ]),
+        "an inline image and an `https:` link as they came; `javascript:` and `http:` are `false`"
+    );
+    assert_eq!(read.body["tool"], "docs_metadata", "the rest as it came");
+    assert_eq!(source.journal.last().arguments, json!({"article_id": 7}));
 }

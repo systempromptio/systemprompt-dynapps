@@ -24,6 +24,7 @@
 
 pub mod args;
 pub mod assets;
+pub mod avatar;
 pub mod fault;
 pub mod found;
 pub mod native;

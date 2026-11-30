@@ -4,6 +4,8 @@
 //! account or a service account, at most `limit`), to anyone signed in; the
 //! `access` operations answer the grants the routes answer, with no
 //! `levels`, and a change switches inheritance before replacing the grants.
+//! A person, and a grant to a user, carry the avatar that person set in their
+//! settings, unless it is a link no client may load.
 
 use axum::http::{Method, StatusCode};
 use dynbrain::brain::Brain;
@@ -125,5 +127,82 @@ async fn a_native_access_change_switches_inheritance_then_replaces_the_grants() 
         refused.is_err(),
         "bob writes but does not manage: {refused:?}"
     );
+    app.finish().await;
+}
+
+#[tokio::test]
+async fn native_people_carry_the_avatar_of_their_settings() {
+    let db = dynapps_test_common::db_or_skip!();
+    let app = App::new(db).await;
+    app.fixture
+        .picture("carol", "https://brain.test/avatars/carol.png")
+        .await;
+    app.fixture.picture("erin", "javascript:alert(1)").await;
+    let carol = app.get("/people?query=car", "bob").await;
+    assert_eq!(carol.status, StatusCode::OK, "{:?}", carol.body);
+    assert_eq!(
+        carol.body,
+        json!({"people": [{"id": "carol", "name": "carol", "email": "carol@example.test",
+                           "avatar": "https://brain.test/avatars/carol.png"}]})
+    );
+    let erin = app.get("/people?query=erin", "bob").await;
+    assert_eq!(
+        erin.body,
+        json!({"people": [{"id": "erin", "name": "erin", "email": "erin@example.test"}]}),
+        "a `javascript:` avatar is dropped"
+    );
+    let bob = app.get("/people?query=bob", "bob").await;
+    assert!(
+        bob.body["people"][0].get("avatar").is_none(),
+        "no settings, no avatar: {:?}",
+        bob.body
+    );
+    app.finish().await;
+}
+
+#[tokio::test]
+async fn a_native_grant_to_a_user_carries_their_avatar() {
+    let db = dynapps_test_common::db_or_skip!();
+    let app = App::new(db).await;
+    let space = app.fixture.space("handbook").await;
+    let article = app.fixture.article(space.id, None, "guide").await;
+    app.fixture.write(&article, "es", "Guía", "texto").await;
+    app.fixture
+        .picture("bob", "data:image/png;base64,iVBORw0KGgo=")
+        .await;
+    let put = app
+        .put(
+            &format!("/articles/{}/grants", article.id),
+            "alice",
+            &json!({"grants": [
+                {"kind": "user", "id": "bob", "level": "write"},
+                {"kind": "user", "id": "carol", "level": "read"},
+                {"kind": "role", "id": "editor", "level": "read"}
+            ]}),
+        )
+        .await;
+    assert_eq!(put.status, StatusCode::OK, "{:?}", put.body);
+    let read = app
+        .get(&format!("/articles/{}/grants", article.id), "alice")
+        .await;
+    assert_eq!(read.status, StatusCode::OK, "{:?}", read.body);
+    let avatar_of = |list: &str, id: &str| {
+        read.body[list]
+            .as_array()
+            .expect("a list of grants")
+            .iter()
+            .find(|grant| grant["id"] == id)
+            .map(|grant| grant.get("avatar").cloned())
+    };
+    assert_eq!(
+        avatar_of("grants", "bob"),
+        Some(Some(json!("data:image/png;base64,iVBORw0KGgo=")))
+    );
+    assert_eq!(
+        avatar_of("access", "bob"),
+        Some(Some(json!("data:image/png;base64,iVBORw0KGgo=")))
+    );
+    assert_eq!(avatar_of("grants", "carol"), Some(None), "carol set none");
+    assert_eq!(avatar_of("grants", "editor"), Some(None), "a role has none");
     app.finish().await;
 }

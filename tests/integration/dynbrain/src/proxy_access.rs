@@ -2,10 +2,11 @@
 //! the fake source over real MCP: the REST routes reach the source's
 //! `docs_people`, `docs_access` and `docs_access_set` as the person who asks,
 //! with that person's token, and answer in the native Brain's shapes, with
-//! the source's ids as text, the names it gives, the levels it has and what
-//! everyone gets. A replacement sends only what changes, with `remove` for an
-//! own grant left out. A group or role grant, or `manage`, never reaches the
-//! source; a space's grants stay `managed_at_source`.
+//! the source's ids as text, the names and avatars it gives, the levels it has
+//! and what everyone gets. An avatar no client may load is dropped. A
+//! replacement sends only what changes, with `remove` for an own grant left
+//! out. A group or role grant, or `manage`, never reaches the source; a
+//! space's grants stay `managed_at_source`.
 
 use axum::http::{Method, StatusCode};
 use dynbrain::brain::Brain;
@@ -13,7 +14,7 @@ use dynbrain::brain::operation::Operation;
 use serde_json::{Value, json};
 
 use crate::http_support::desktop_token;
-use crate::proxy_support::{Source, call, person, router, user};
+use crate::proxy_support::{ANA_AVATAR, Source, call, person, router, user};
 
 fn ids(grants: &Value) -> Vec<&str> {
     grants
@@ -34,7 +35,7 @@ async fn people_come_from_the_source_with_its_ids_as_text() {
     assert_eq!(
         found.body,
         json!({"people": [
-            {"id": "12", "name": "Ana", "email": "ana@source.test"},
+            {"id": "12", "name": "Ana", "email": "ana@source.test", "avatar": ANA_AVATAR},
             {"id": "13", "name": "Ben"}
         ]})
     );
@@ -70,7 +71,8 @@ async fn the_access_of_an_article_comes_from_the_source_as_grants() {
     assert_eq!(
         read.body["grants"],
         json!([
-            {"kind": "user", "id": "12", "level": "write", "name": "Ana", "email": "ana@source.test"},
+            {"kind": "user", "id": "12", "level": "write", "name": "Ana", "email": "ana@source.test",
+             "avatar": ANA_AVATAR},
             {"kind": "user", "id": "14", "level": "none", "name": "Cy", "email": "cy@source.test"}
         ]),
         "own grants, `none` included, with the source's names"
@@ -315,4 +317,66 @@ async fn a_revoked_token_reaches_no_access_tool() {
         StatusCode::FORBIDDEN
     );
     assert!(source.journal.all().is_empty());
+}
+
+#[tokio::test]
+async fn people_carry_the_avatar_the_source_gives() {
+    let source = Source::start().await;
+    let app = router(source.with_access());
+    let found = call(
+        &app,
+        Method::GET,
+        "/people?query=a",
+        &desktop_token("alice"),
+        None,
+    )
+    .await;
+    assert_eq!(found.status, StatusCode::OK, "{:?}", found.body);
+    let people = &found.body["people"];
+    assert_eq!(
+        people[0]["avatar"],
+        json!(ANA_AVATAR),
+        "the inline image as it came"
+    );
+    assert!(
+        people[1].get("avatar").is_none(),
+        "the source's `false` is no avatar: {people}"
+    );
+}
+
+#[tokio::test]
+async fn a_grant_carries_the_avatar_the_source_gives_and_never_one_a_client_may_not_load() {
+    let source = Source::start().await;
+    let app = router(source.with_access());
+    let read = call(
+        &app,
+        Method::GET,
+        "/articles/7/grants",
+        &desktop_token("alice"),
+        None,
+    )
+    .await;
+    assert_eq!(read.status, StatusCode::OK, "{:?}", read.body);
+    let avatars: Vec<(&str, Option<&str>)> = read.body["access"]
+        .as_array()
+        .expect("the access")
+        .iter()
+        .chain(read.body["grants"].as_array().expect("the own grants"))
+        .map(|grant| {
+            (
+                grant["id"].as_str().expect("an id"),
+                grant.get("avatar").and_then(Value::as_str),
+            )
+        })
+        .collect();
+    assert_eq!(
+        avatars,
+        vec![
+            ("12", Some(ANA_AVATAR)),
+            ("13", None),
+            ("12", Some(ANA_AVATAR)),
+            ("14", None)
+        ],
+        "Cy's `javascript:` link is dropped"
+    );
 }

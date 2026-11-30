@@ -2,11 +2,13 @@
 //! translation of arguments, the operation names (the three access ones keys
 //! of the mapping, never tools), the source's answers and refusals as faults,
 //! the file references of a source's Markdown, the shapes of people and
-//! grants, and the links key both processes share.
+//! grants (an avatar only when known, and only one a client may load), and the
+//! links key both processes share.
 
 use chrono::{Duration, Utc};
 use dynbrain::access::{Level, SubjectKind};
 use dynbrain::assets::link::{LinkPurpose, LinkSigner};
+use dynbrain::brain::avatar;
 use dynbrain::brain::fault::{BrainFault, SourceFault};
 use dynbrain::brain::operation::Operation;
 use dynbrain::brain::proxy::files::{link_targets, rewrite, source_files};
@@ -187,11 +189,13 @@ fn a_person_and_a_grant_carry_a_name_only_when_one_is_known() {
                 id: "12".to_owned(),
                 name: "Ana".to_owned(),
                 email: Some("ana@source.test".to_owned()),
+                avatar: None,
             },
             Person {
                 id: "13".to_owned(),
                 name: "Ben".to_owned(),
                 email: None,
+                avatar: None,
             },
         ],
     };
@@ -208,6 +212,7 @@ fn a_person_and_a_grant_carry_a_name_only_when_one_is_known() {
         level: Level::Write,
         name: Some("Ana".to_owned()),
         email: None,
+        avatar: None,
     };
     assert_eq!(
         serde_json::to_value(&named).expect("serialize"),
@@ -227,6 +232,64 @@ fn a_person_and_a_grant_carry_a_name_only_when_one_is_known() {
         "a source offers no `manage`"
     );
     assert_eq!(at_source["everyone"], json!("read"));
+}
+
+#[test]
+fn an_avatar_is_shown_only_as_an_https_link_or_an_inline_image() {
+    for shown in [
+        "https://source.test/avatars/ana.png",
+        "HTTPS://source.test/avatars/ana.png",
+        "data:image/png;base64,iVBORw0KGgo=",
+        "data:image/svg+xml;base64,PHN2Zy8+",
+    ] {
+        assert!(avatar::shown(shown), "{shown}");
+    }
+    for dropped in [
+        "http://source.test/avatars/ana.png",
+        "javascript:alert(1)",
+        "data:text/html;base64,PGI+",
+        "/web/image/res.users/12/avatar_128",
+        "//source.test/avatars/ana.png",
+        "https:",
+        "",
+    ] {
+        assert!(!avatar::shown(dropped), "{dropped}");
+    }
+}
+
+#[test]
+fn a_person_and_a_grant_carry_an_avatar_only_when_one_is_known() {
+    let pictured = Person {
+        id: "12".to_owned(),
+        name: "Ana".to_owned(),
+        email: None,
+        avatar: Some("data:image/png;base64,iVBORw0KGgo=".to_owned()),
+    };
+    assert_eq!(
+        serde_json::to_value(pictured).expect("serialize"),
+        json!({"id": "12", "name": "Ana", "avatar": "data:image/png;base64,iVBORw0KGgo="})
+    );
+    let grant = GrantView {
+        kind: SubjectKind::User,
+        id: "12".to_owned(),
+        level: Level::Read,
+        name: None,
+        email: None,
+        avatar: Some("https://brain.test/ana.png".to_owned()),
+    };
+    assert_eq!(
+        serde_json::to_value(&grant).expect("serialize"),
+        json!({"kind": "user", "id": "12", "level": "read", "avatar": "https://brain.test/ana.png"})
+    );
+    let unpictured = GrantView {
+        avatar: None,
+        ..grant
+    };
+    assert_eq!(
+        serde_json::to_value(unpictured).expect("serialize"),
+        json!({"kind": "user", "id": "12", "level": "read"}),
+        "without an avatar the field is left out"
+    );
 }
 
 #[test]

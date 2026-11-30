@@ -113,6 +113,13 @@ An article is also found by `path` (`<space slug>/<article slug>/...`) through t
 only, never tools of the `brain` server. A grant may carry `name` and `email`, and the grants may carry `levels`, only in
 proxy mode (see below).
 
+**Avatars.** A person an answer names carries their avatar when one is known: `avatar` on each of `people` and on each
+grant to a user, and `author_avatar` and `editor_avatar` on each item of `metadata`. In a native instance it is the
+`avatar_url` the person set in their settings (`user_settings`, the admin's profile page); without one the field is left
+out. In proxy mode it is the source's (see below). Only an `https:` link or an inline image (`data:image/…`) is passed on
+(`brain/avatar.rs`); anything else (`http:`, `javascript:`, a relative path) is dropped, so a client shows the person's
+initials. Example: `{"people":[{"id":"carol","name":"Carol","email":"carol@example.test","avatar":"https://…/carol.png"}]}`.
+
 Who may do what: reading needs `read` on the article (or on its space); `create`, `update`, `move` and `trash` need
 `write` on the article or its parent, and a top-level article needs `write` on the space; grants and the inheritance
 switch need `manage`. A space's level is its owner and the `admin` role (always `manage`), or the space-level grants
@@ -288,11 +295,11 @@ dynbrain:
   unavailable`.
 - **Permissions** are the source's. With the operations `people`, `access` and `access_set` mapped, `GET people`, an
   article's `GET/PUT grants` and `PUT inherit` go to the source's tools as the person, and answer in the native shapes:
-  - the source's `people` answers `{"people":[{"id","name","email"}]}`; its ids come back as text, and an `email`
-    that is not a string is left out;
-  - its `access` answers an article's `{"inherit","everyone","grants":[{"kind","id","name","email","level",
+  - the source's `people` answers `{"people":[{"id","name","email","avatar"}]}`; its ids come back as text, and an
+    `email` or `avatar` that is not a string is left out;
+  - its `access` answers an article's `{"inherit","everyone","grants":[{"kind","id","name","email","avatar","level",
     "inherited"}],"can_manage"}`, which becomes `grants` (the non-inherited ones, `none` included), `access` (every
-    one but `none`), `inherit_access`, each grant's `name` and `email`, `everyone` (the level of whoever has no grant
+    one but `none`), `inherit_access`, each grant's `name`, `email` and `avatar`, `everyone` (the level of whoever has no grant
     of their own) and `"levels":["read","write","none"]`, the levels a source has; someone it does not let manage the
     article is `403 forbidden`, and so is an answer that carries an `error`;
   - its `access_set` takes `{"grants":[{"kind","id","level"}],"inherit"}`, where a level is `read`, `write`, `none`
@@ -301,7 +308,9 @@ dynbrain:
     own grant the new list leaves out, ids as text; a list that changes nothing calls nothing. `PUT inherit` sends
     `inherit` only: `copy_inherited` has no counterpart, since a source keeps what an article inherited when it stops
     inheriting;
-  - only people hold access at a source: a `group` or `role` grant, or `manage`, is `400 invalid` and never sent.
+  - only people hold access at a source: a `group` or `role` grant, or `manage`, is `400 invalid` and never sent;
+  - `metadata` is the source's answer as it came (`author_avatar` and `editor_avatar` are a data URI or `false`), but an
+    avatar no client may load becomes `false`. A source without avatars passes nothing, and nothing is added.
 
   The article travels as `article_id`; the mapping renames it to what the source calls it. Without `access` and
   `access_set` in the mapping an article's grants answer `409 managed_at_source`, and without `people`, `GET people`
