@@ -1,0 +1,28 @@
+# MCP Events (SEP-3415): a hosted server with no hand-written code. Core's
+# toolset host serves the toolsets listed below; those that declare event types
+# answer `events/list` and push their events over `events/stream`, to each
+# caller only what its access admits. `demo-events` is core's and publishes a
+# `tick` a minute, for a client to exercise the stream end to end before any
+# business event exists. A business toolset (Odoo, Microsoft 365) registers
+# with `submit_toolset!` in its crate, is linked into this binary and is listed
+# here. Production (`services: base: replace`) lists what it hosts in its own
+# copy.
+mcp_servers:
+  events:
+    server_type: internal
+    binary: systemprompt-mcp-events
+    package: events
+    port: 5016
+    enabled: true
+    tool_policy: allow
+    display_in_web: true
+    removable: false
+    description: Events your tasks can start on — a demo tick a minute for now
+    oauth:
+      required: true
+      scopes:
+      - user
+      audience: mcp
+      client_id: null
+    toolsets:
+    - id: demo-events

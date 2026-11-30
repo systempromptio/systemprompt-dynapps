@@ -1,0 +1,31 @@
+[package]
+name = "systemprompt-mcp-events"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+description = "The events MCP server for the Dynapps instance: core's toolset host serving the toolsets its deployment lists, the MCP Events (SEP-3415) ones among them, to signed-in users as themselves."
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[[bin]]
+name = "systemprompt-mcp-events"
+path = "src/main.rs"
+
+[dependencies]
+systemprompt = { workspace = true, features = ["full"] }
+
+anyhow.workspace = true
+rustls.workspace = true
+tokio.workspace = true
+
+tracing.workspace = true
+
+systemprompt-secrets-onepassword.workspace = true
+systemprompt-web-admin-governance.workspace = true
+systemprompt-web-admin-identity.workspace = true
+systemprompt-web-admin-platform.workspace = true
+systemprompt-web-shared.workspace = true
+
+[lints]
+workspace = true
