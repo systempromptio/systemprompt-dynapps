@@ -1,6 +1,6 @@
 //! Which callers may spend a service account's credential.
 //!
-//! Core forwards the run's declared purpose as `x-systemprompt-caller`. A
+//! The caller is the signed `purpose` claim of the bearer core forwards. A
 //! service account exists to serve workflow write-backs
 //! (`workflow:<definition_id>:write`) and agent farms (`farm:<id>`); any other
 //! purpose, or none, is refused so an interactive path cannot borrow it.
