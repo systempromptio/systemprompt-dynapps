@@ -1,0 +1,8 @@
+extension:
+  type: mcp
+  name: events
+  binary: systemprompt-mcp-events
+  description: Events your tasks can start on — core's toolset host serving MCP Events
+  port: 5016
+  build_type: workspace
+  enabled: true
