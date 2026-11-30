@@ -1,10 +1,15 @@
-//! The eighteen operations a transport runs by name, with their arguments
-//! and reply as JSON.
+//! The operations a transport runs by name, with their arguments and reply as
+//! JSON.
 //!
 //! The REST routes and the `brain` MCP server both call [`super::Brain::run`]
 //! with one of these. The native Brain answers through [`dispatch`], which
 //! reads the arguments into the typed ones and serializes the typed reply;
 //! a proxy Brain passes them to the source's tool and returns its answer.
+//!
+//! [`Operation::ALL`] are the eighteen tool operations, the tools of the
+//! `brain` server. [`Operation::ACCESS`] are the three of the access dialog
+//! (`people`, `access` and `access_set`): REST routes only, never tools, and
+//! like the others a key of a proxy instance's mapping.
 
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -13,7 +18,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use systemprompt::identifiers::UserId;
 
+use super::args::{AccessArgs, AccessSetArgs, GrantTarget, InheritArgs};
 use super::fault::BrainFault;
+use super::views::Grants;
 use super::{Brain, Reply};
 use crate::ids::ArticleId;
 
@@ -38,6 +45,9 @@ pub enum Operation {
     AssetUpload,
     AssetList,
     AssetLink,
+    People,
+    Access,
+    AccessSet,
 }
 
 impl Operation {
@@ -62,6 +72,8 @@ impl Operation {
         Self::AssetLink,
     ];
 
+    pub const ACCESS: [Self; 3] = [Self::People, Self::Access, Self::AccessSet];
+
     pub const fn name(self) -> &'static str {
         match self {
             Self::Search => "search",
@@ -82,6 +94,9 @@ impl Operation {
             Self::AssetUpload => "asset_upload",
             Self::AssetList => "asset_list",
             Self::AssetLink => "asset_link",
+            Self::People => "people",
+            Self::Access => "access",
+            Self::AccessSet => "access_set",
         }
     }
 
@@ -127,7 +142,38 @@ pub async fn dispatch<B: Brain + ?Sized>(
         Operation::AssetUpload => encode(brain.asset_upload(caller, &parse(args)?).await),
         Operation::AssetList => encode(brain.asset_list(caller, &parse(args)?).await),
         Operation::AssetLink => encode(brain.asset_link(caller, &parse(args)?).await),
+        Operation::People => encode(brain.people(caller, &parse(args)?).await),
+        Operation::Access => {
+            let target: AccessArgs = parse(args)?;
+            encode(
+                brain
+                    .list_grants(caller, GrantTarget::Article(target.article_id))
+                    .await,
+            )
+        },
+        Operation::AccessSet => encode(change_access(brain, caller, parse(args)?).await),
     }
+}
+
+// Why: the inheritance switch goes first, so grants given with it replace
+// what `copy_inherited` copied instead of being overwritten by it.
+async fn change_access<B: Brain + ?Sized>(
+    brain: &B,
+    caller: &UserId,
+    args: AccessSetArgs,
+) -> Reply<Grants> {
+    let target = GrantTarget::Article(args.article_id);
+    if let Some(inherit) = args.inherit {
+        let switch = InheritArgs {
+            inherit,
+            copy_inherited: args.copy_inherited,
+        };
+        brain.set_inherit(caller, args.article_id, switch).await?;
+    }
+    if let Some(grants) = &args.grants {
+        return brain.set_grants(caller, target, grants).await;
+    }
+    brain.list_grants(caller, target).await
 }
 
 fn parse<A: DeserializeOwned>(args: Value) -> Reply<A> {

@@ -13,8 +13,8 @@ use super::relay::relay;
 use super::state::BrainState;
 use crate::auth::Caller;
 use crate::brain::args::{
-    AnswerArgs, ExportArgs, GetArgs, GrantTarget, ListArgs, ListSpacesArgs, MetadataArgs,
-    MetadataSchemaArgs, OutlineArgs, SearchArgs,
+    AccessArgs, AnswerArgs, ExportArgs, GetArgs, GrantTarget, ListArgs, ListSpacesArgs,
+    MetadataArgs, MetadataSchemaArgs, OutlineArgs, PeopleArgs, SearchArgs,
 };
 use crate::brain::operation::Operation;
 use crate::brain::views::Grants;
@@ -106,9 +106,19 @@ pub async fn article_grants(
     caller: Caller,
     State(state): State<BrainState>,
     Id(id): Id,
-) -> Result<Json<Grants>, HttpFault> {
-    let target = GrantTarget::Article(ArticleId(id));
-    Ok(Json(state.brain.list_grants(&caller.0, target).await?))
+) -> Result<Json<Value>, HttpFault> {
+    let args = AccessArgs {
+        article_id: ArticleId(id),
+    };
+    relay(&state, &caller, Operation::Access, &args).await
+}
+
+pub async fn people(
+    caller: Caller,
+    State(state): State<BrainState>,
+    Params(args): Params<PeopleArgs>,
+) -> Result<Json<Value>, HttpFault> {
+    relay(&state, &caller, Operation::People, &args).await
 }
 
 pub async fn search(

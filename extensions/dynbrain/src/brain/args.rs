@@ -169,7 +169,7 @@ pub enum GrantTarget {
     Article(ArticleId),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GrantInput {
     pub kind: SubjectKind,
     pub id: String,
@@ -186,5 +186,35 @@ pub struct SetGrantsArgs {
 #[serde(default)]
 pub struct InheritArgs {
     pub inherit: bool,
+    pub copy_inherited: bool,
+}
+
+/// Who may be given access: a name or an email to look for, as the access
+/// dialog asks while someone types.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PeopleArgs {
+    pub query: String,
+    pub limit: Option<u32>,
+}
+
+/// The access of one article: its grants and whether it inherits.
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AccessArgs {
+    pub article_id: ArticleId,
+}
+
+/// A change to the access of one article.
+///
+/// Its own grants are replaced by `grants` when given, and the inheritance
+/// switch set when `inherit` is given. It answers the article's access after
+/// the change.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AccessSetArgs {
+    pub article_id: ArticleId,
+    pub grants: Option<Vec<GrantInput>>,
+    pub inherit: Option<bool>,
     pub copy_inherited: bool,
 }

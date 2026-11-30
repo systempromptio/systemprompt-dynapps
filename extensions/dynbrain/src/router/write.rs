@@ -13,8 +13,10 @@ use super::relay::relay;
 use super::state::BrainState;
 use crate::auth::Caller;
 use crate::brain::args::{
-    CreateArgs, GrantTarget, InheritArgs, MoveArgs, SetGrantsArgs, TreeArgs, UpdateArgs,
+    AccessSetArgs, CreateArgs, GrantTarget, InheritArgs, MoveArgs, SetGrantsArgs, TreeArgs,
+    UpdateArgs,
 };
+use crate::brain::fault::BrainFault;
 use crate::brain::operation::Operation;
 use crate::brain::views::{Grants, InheritChanged};
 use crate::ids::{ArticleId, SpaceId};
@@ -86,14 +88,13 @@ pub async fn set_article_grants(
     State(state): State<BrainState>,
     Id(id): Id,
     Payload(args): Payload<SetGrantsArgs>,
-) -> Result<Json<Grants>, HttpFault> {
-    let target = GrantTarget::Article(ArticleId(id));
-    Ok(Json(
-        state
-            .brain
-            .set_grants(&caller.0, target, &args.grants)
-            .await?,
-    ))
+) -> Result<Json<Value>, HttpFault> {
+    let change = AccessSetArgs {
+        article_id: ArticleId(id),
+        grants: Some(args.grants),
+        ..AccessSetArgs::default()
+    };
+    relay(&state, &caller, Operation::AccessSet, &change).await
 }
 
 pub async fn set_inherit(
@@ -102,9 +103,21 @@ pub async fn set_inherit(
     Id(id): Id,
     Payload(args): Payload<InheritArgs>,
 ) -> Result<Json<InheritChanged>, HttpFault> {
-    let changed = state
-        .brain
-        .set_inherit(&caller.0, ArticleId(id), args)
-        .await?;
-    Ok(Json(changed))
+    let change = AccessSetArgs {
+        article_id: ArticleId(id),
+        grants: None,
+        inherit: Some(args.inherit),
+        copy_inherited: args.copy_inherited,
+    };
+    let Json(access) = relay(&state, &caller, Operation::AccessSet, &change).await?;
+    let inherit_access = access
+        .get("inherit_access")
+        .and_then(Value::as_bool)
+        .ok_or(BrainFault::Unavailable(
+            "the article's inheritance could not be read back",
+        ))?;
+    Ok(Json(InheritChanged {
+        article_id: ArticleId(id),
+        inherit_access,
+    }))
 }

@@ -34,6 +34,9 @@
 //!   does not accept and leave nothing behind
 //! - grants: space and article grants and `inherit_access` need `manage`;
 //!   `none` is written and listed as a grant, never as access
+//! - people: `GET people` lists the active people (no suspended or service
+//!   account) by the words their name or email starts with, capped, to anyone
+//!   signed in; an access change switches inheritance before the grants
 //! - search and answer answer for the person of the token (`401` without one);
 //!   a path hides the ancestors its reader cannot read, collapsed to one `…`; a
 //!   list's `where` names declared properties and `false` means not set
@@ -100,6 +103,12 @@
 //!   call without the person's token never reaches it, an unmapped operation is
 //!   `unavailable`, and grants are `managed_at_source`
 //! - the REST routes and the `brain` tools answer what the source answers
+//! - access: people and an article's grants come from the source's tools as the
+//!   person, with its ids as text, its names, its three levels and what
+//!   everyone gets; a replacement sends what changes and `remove` for an own
+//!   grant left out, and nothing for no change; inheritance is switched there;
+//!   a group, role or `manage` grant never reaches it; a space's grants stay
+//!   `managed_at_source`
 //! - files: `get` names the source's files `asset://<id>` with the source's
 //!   links in `asset_urls`, `GET assets/{id}` redirects to the source's link
 //!   (`404` where the source refuses), file writes go to the source as the
@@ -118,6 +127,8 @@ mod http_assets;
 #[cfg(test)]
 mod http_auth;
 #[cfg(test)]
+mod http_people;
+#[cfg(test)]
 mod http_read;
 #[cfg(test)]
 mod http_search;
@@ -135,6 +146,8 @@ mod moves;
 mod permissions;
 #[cfg(test)]
 mod proxy;
+#[cfg(test)]
+mod proxy_access;
 #[cfg(test)]
 mod proxy_files;
 #[cfg(test)]

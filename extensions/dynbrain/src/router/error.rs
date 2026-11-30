@@ -54,7 +54,7 @@ impl HttpFault {
                 | BrainFault::Refused(_)
                 | BrainFault::Property(_)
                 | BrainFault::Arguments(_)
-                | BrainFault::Source(SourceFault::Invalid(_)),
+                | BrainFault::Source(SourceFault::Invalid(_) | SourceFault::Shape(_)),
             ) => "invalid",
             Self::Brain(
                 BrainFault::Unavailable(_) | BrainFault::Source(SourceFault::Unavailable(_)),
@@ -77,7 +77,7 @@ impl HttpFault {
                 | BrainFault::Refused(_)
                 | BrainFault::Property(_)
                 | BrainFault::Arguments(_)
-                | BrainFault::Source(SourceFault::Invalid(_)),
+                | BrainFault::Source(SourceFault::Invalid(_) | SourceFault::Shape(_)),
             ) => StatusCode::BAD_REQUEST,
             Self::NotFound
             | Self::Brain(BrainFault::NotFound | BrainFault::Source(SourceFault::NotFound(_))) => {
