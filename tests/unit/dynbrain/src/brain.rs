@@ -132,6 +132,7 @@ fn the_answers_use_the_field_names_of_the_docs_tools() {
             level: Level::NoAccess,
             name: None,
             email: None,
+            avatar: None,
         }],
         access: Vec::new(),
         inherit_access: Some(true),

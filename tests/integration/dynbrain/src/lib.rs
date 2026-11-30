@@ -36,7 +36,9 @@
 //!   `none` is written and listed as a grant, never as access
 //! - people: `GET people` lists the active people (no suspended or service
 //!   account) by the words their name or email starts with, capped, to anyone
-//!   signed in; an access change switches inheritance before the grants
+//!   signed in; an access change switches inheritance before the grants;
+//!   people, user grants and the metadata's author and editor carry the avatar
+//!   set in the person's settings, unless no client may load it
 //! - search and answer answer for the person of the token (`401` without one);
 //!   a path hides the ancestors its reader cannot read, collapsed to one `…`; a
 //!   list's `where` names declared properties and `false` means not set
@@ -108,7 +110,8 @@
 //!   everyone gets; a replacement sends what changes and `remove` for an own
 //!   grant left out, and nothing for no change; inheritance is switched there;
 //!   a group, role or `manage` grant never reaches it; a space's grants stay
-//!   `managed_at_source`
+//!   `managed_at_source`; people, grants and the metadata carry the source's
+//!   avatars, and one no client may load is dropped (`false` in the metadata)
 //! - files: `get` names the source's files `asset://<id>` with the source's
 //!   links in `asset_urls`, `GET assets/{id}` redirects to the source's link
 //!   (`404` where the source refuses), file writes go to the source as the

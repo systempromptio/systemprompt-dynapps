@@ -106,7 +106,8 @@ const METADATA: &str = "Return internal metadata for one or more articles - the 
     front_matter, metadata, description}`. Pass `lang` to read the metadata of THAT \
     variant: `title`, `description`, `front_matter` and `lang` are that variant's. \
     `metadata` (the TYPED fields) stays the ARTICLE's in every language: it is one record, \
-    not one per translation.";
+    not one per translation. `author_avatar` and `editor_avatar`, when present, are images \
+    of those people for a UI to show; you can ignore them.";
 
 const METADATA_SCHEMA: &str = "Describe the TYPED metadata fields of a space - what exists, \
     of what type, and EXACTLY WHAT TO WRITE into each one. Call this BEFORE setting \

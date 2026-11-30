@@ -1,28 +1,34 @@
-//! An article's access and the people to give it to, at the source.
+//! An article's access and the people to give it to, at the source, and the
+//! avatars of the people its metadata names.
 //!
 //! The source's tools are generic: `people` answers `{"people": [{id, name,
-//! email}]}`, `access` answers an article's `{inherit, everyone, grants:
-//! [{kind, id, name, email, level, inherited}], can_manage}`, and `access_set`
-//! takes `{grants: [{kind, id, level}], inherit}` for an article, where a
-//! level is `read`, `write`, `none` (denied) or `remove` (the own grant
-//! dropped), and answers like `access`. The article travels under the name
-//! the mapping gives `article_id`. What a person is at the source is the
+//! email, avatar}]}`, `access` answers an article's `{inherit, everyone,
+//! grants: [{kind, id, name, email, avatar, level, inherited}], can_manage}`,
+//! and `access_set` takes `{grants: [{kind, id, level}], inherit}` for an
+//! article, where a level is `read`, `write`, `none` (denied) or `remove` (the
+//! own grant dropped), and answers like `access`. The article travels under the
+//! name the mapping gives `article_id`. What a person is at the source is the
 //! source's business: its ids are text here, and go back as text.
 //!
 //! The answers are the native Brain's: people with text ids, and [`Grants`]
-//! (the own grants, the resolved access without `none`, `inherit_access`),
-//! with each grant's `name` and `email` as the source gives them, `levels`
+//! (the own grants, the resolved access without `none`, `inherit_access`), with
+//! each grant's `name`, `email` and `avatar` as the source gives them (an
+//! avatar only when a client may show it, [`crate::brain::avatar`]), `levels`
 //! saying a source has `read`, `write` and `none` only, and `everyone`, the
-//! level the source gives whoever has no grant of their own. Someone the
-//! source does not let manage the article's access is `forbidden`, as in a
-//! native instance, and so is an answer that carries an `error`. Only people
-//! hold access at a source: a group or role grant, or `manage`, is refused
-//! before anything is sent. Replacing the grants reads the access first and
-//! sends only what changes: the grants asked for that differ from the own
-//! ones, and `remove` for each own grant the new list leaves out; nothing
-//! changed is no call. `copy_inherited` has no counterpart: a source keeps
-//! what an article inherited when it stops inheriting. Without a tool for
-//! `access` and `access_set` the grants stay `managed_at_source`.
+//! level the source gives whoever has no grant of their own. Someone the source
+//! does not let manage the article's access is `forbidden`, as in a native
+//! instance, and so is an answer that carries an `error`. Only people hold
+//! access at a source: a group or role grant, or `manage`, is refused before
+//! anything is sent. Replacing the grants reads the access first and sends only
+//! what changes: the grants asked for that differ from the own ones, and
+//! `remove` for each own grant the new list leaves out; nothing changed is no
+//! call. `copy_inherited` has no counterpart: a source keeps what an article
+//! inherited when it stops inheriting. Without a tool for `access` and
+//! `access_set` the grants stay `managed_at_source`.
+//!
+//! The metadata is the source's answer as it came, but for an
+//! `author_avatar` or `editor_avatar` a client may not show, which becomes
+//! `false`, the source's own "no avatar".
 
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -33,20 +39,22 @@ use systemprompt::models::execution::context::RequestContext;
 
 use super::ProxyBrain;
 use crate::access::{Level, SubjectKind};
-use crate::brain::Reply;
 use crate::brain::args::{AccessSetArgs, GrantInput};
 use crate::brain::fault::{BrainFault, SourceFault};
 use crate::brain::operation::Operation;
 use crate::brain::views::{GrantView, Grants, People, Person};
+use crate::brain::{Reply, avatar};
 use crate::ids::ArticleId;
 
-// JSON: a person as the source names them; `email` may be `false`.
+// JSON: a person as the source names them; `email` and `avatar` may be
+// `false`.
 #[derive(Debug, Default, Deserialize)]
 #[serde(default)]
 struct SourcePerson {
     id: Value,
     name: Value,
     email: Value,
+    avatar: Value,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -64,6 +72,8 @@ struct SourceGrant {
     name: Value,
     #[serde(default)]
     email: Value,
+    #[serde(default)]
+    avatar: Value,
     level: Level,
     #[serde(default)]
     inherited: bool,
@@ -94,6 +104,7 @@ impl ProxyBrain {
                     id: text_id(&person.id)?,
                     name: name(person.name),
                     email: text(person.email),
+                    avatar: shown(person.avatar),
                 })
             })
             .collect::<Reply<Vec<Person>>>()?;
@@ -200,6 +211,7 @@ fn grants(access: SourceAccess) -> Reply<Grants> {
                     level: grant.level,
                     name: text(grant.name),
                     email: text(grant.email),
+                    avatar: shown(grant.avatar),
                 },
             ))
         })
@@ -251,6 +263,30 @@ fn text(value: Value) -> Option<String> {
         Value::String(text) if !text.is_empty() => Some(text),
         _ => None,
     }
+}
+
+// JSON: an avatar of the source, when a client may show it.
+fn shown(value: Value) -> Option<String> {
+    text(value).filter(|url| avatar::shown(url))
+}
+
+// JSON: the source's metadata, its authors' and editors' avatars checked.
+pub(super) fn with_shown_avatars(mut answer: Value) -> Value {
+    let documents = answer
+        .get_mut("documents")
+        .and_then(Value::as_array_mut)
+        .into_iter()
+        .flatten();
+    for document in documents {
+        for key in ["author_avatar", "editor_avatar"] {
+            if let Some(found) = document.get_mut(key)
+                && !found.as_str().is_some_and(avatar::shown)
+            {
+                *found = Value::Bool(false);
+            }
+        }
+    }
+    answer
 }
 
 // JSON: a person's name as the source gives it; anything but a string is an

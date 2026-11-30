@@ -30,7 +30,8 @@
 //!   mode or key, no source, an empty tool, an undeclared server), arguments
 //!   renamed with constants added, the eighteen operation names, the source's
 //!   answers and refusals as faults, the source's file references turned into
-//!   `asset://`, and the links key the API and the `brain` server share
+//!   `asset://`, the links key the API and the `brain` server share, and the
+//!   avatars an answer may carry (an `https:` link or an inline image only)
 //!
 //! The repository runs against Postgres in the integration suite.
 

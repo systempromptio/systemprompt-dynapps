@@ -1,7 +1,8 @@
 //! The reading operations: spaces, one article, flat lists, the outline, the
 //! Markdown export and the metadata. They show only what the person reaches,
 //! and a list's `where` follows the search's rule (declared properties only;
-//! `false` means not set).
+//! `false` means not set). The metadata names the author's and the last
+//! editor's avatars.
 
 use std::collections::BTreeSet;
 
@@ -189,6 +190,17 @@ impl NativeBrain {
             .filter(|child| child.parent == Some(id) && child.trashed_at.is_none())
             .count();
         let parent_id = self.visible_parent(user, &article).await?;
+        let people: Vec<String> = article
+            .created_by
+            .iter()
+            .chain(&variant.updated_by)
+            .map(|person| person.as_str().to_owned())
+            .collect();
+        let avatars = self.avatars(&people).await?;
+        let avatar_of =
+            |person: Option<&UserId>| person.and_then(|id| avatars.get(id.as_str()).cloned());
+        let author_avatar = avatar_of(article.created_by.as_ref());
+        let editor_avatar = avatar_of(variant.updated_by.as_ref());
         Ok(MetadataItem {
             id,
             path: path_of(&space, &article, &all, &seen),
@@ -200,8 +212,10 @@ impl NativeBrain {
             can_write: level >= Level::Write,
             inherit_access: article.inherit_access,
             author: article.created_by,
+            author_avatar,
             created: article.created_at,
             last_editor: variant.updated_by,
+            editor_avatar,
             updated: variant.updated_at,
             parent_id,
             child_count,

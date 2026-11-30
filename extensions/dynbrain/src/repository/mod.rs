@@ -5,7 +5,8 @@
 //! against the real schema.
 //!
 //! The people access can be given to are core's users, searched through
-//! core's own user repository ([`people`]), never through a query of ours.
+//! core's own user repository ([`people`]), never through a query of ours;
+//! only their avatars are read here, from the settings people keep.
 //!
 //! Every write that changes a space's tree or its grants first locks the
 //! space row (`FOR UPDATE`), so two such writes on one space run one after

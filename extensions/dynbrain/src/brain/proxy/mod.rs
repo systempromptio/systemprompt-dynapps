@@ -14,6 +14,9 @@
 //! through the source's tools (`access`) when the mapping has them, and a
 //! space's grants answer `managed_at_source`.
 //!
+//! The people a source names carry its avatars, when a client may show them
+//! ([`super::avatar`]); one it may not is dropped.
+//!
 //! `get` names the source's files the way the native Brain names its own:
 //! [`files`] turns them into `asset://<id>` and adds a short-lived source
 //! link per file in `asset_urls`. The file bytes never pass through here.
@@ -66,7 +69,8 @@ impl ProxyBrain {
     }
 
     // JSON: our arguments in, the source's answer out; `get` with its file
-    // references as `asset://`, and the access operations in our shapes.
+    // references as `asset://`, the metadata with its avatars checked, and
+    // the access operations in our shapes.
     pub async fn relay(
         &self,
         context: &RequestContext,
@@ -77,6 +81,10 @@ impl ProxyBrain {
             Operation::Get => {
                 let answer = self.call(context, operation, args).await?;
                 Ok(files::with_assets(self, context, answer).await)
+            },
+            Operation::Metadata => {
+                let answer = self.call(context, operation, args).await?;
+                Ok(access::with_shown_avatars(answer))
             },
             Operation::People => self.source_people(context, args).await,
             Operation::Access => self.source_access(context, args).await,

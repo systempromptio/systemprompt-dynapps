@@ -1,5 +1,6 @@
 //! The reading routes: what each shows is what the person reaches, and
-//! what they do not reach is `404`.
+//! what they do not reach is `404`. The metadata names the avatars the author
+//! and the last editor set in their settings.
 
 use axum::http::StatusCode;
 use dynbrain::access::{Level, Subject};
@@ -288,6 +289,42 @@ async fn metadata_and_schema_show_what_the_person_may_do() {
         app.get(&schema_path, "carol").await.status,
         StatusCode::NOT_FOUND
     );
+    app.finish().await;
+}
+
+#[tokio::test]
+async fn metadata_names_the_avatars_of_the_author_and_the_editor() {
+    let db = dynapps_test_common::db_or_skip!();
+    let app = App::new(db).await;
+    let (_, root, _) = handbook(&app).await;
+    app.fixture
+        .repo
+        .write_variant(root.id, "es", &content("Guía", "Editada"), &user("bob"))
+        .await
+        .expect("bob edits the guide");
+    app.fixture
+        .picture("alice", "https://brain.test/avatars/alice.png")
+        .await;
+    app.fixture
+        .picture("bob", "http://brain.test/avatars/bob.png")
+        .await;
+    let path = format!("/articles/{}/metadata", root.id);
+    let item = app.get(&path, "alice").await.body["documents"][0].clone();
+    assert_eq!(item["author"], "alice");
+    assert_eq!(
+        item["author_avatar"],
+        "https://brain.test/avatars/alice.png"
+    );
+    assert_eq!(item["last_editor"], "bob");
+    assert!(
+        item.get("editor_avatar").is_none(),
+        "an `http:` avatar is dropped: {item}"
+    );
+    app.fixture
+        .picture("bob", "data:image/png;base64,iVBORw0KGgo=")
+        .await;
+    let item = app.get(&path, "alice").await.body["documents"][0].clone();
+    assert_eq!(item["editor_avatar"], "data:image/png;base64,iVBORw0KGgo=");
     app.finish().await;
 }
 
