@@ -166,7 +166,8 @@
       "default": {
         "heartbeat_secs": 30,
         "max_stream_lifetime_secs": 3600,
-        "max_streams_per_user": 32
+        "max_streams_per_user": 32,
+        "max_streams_per_service_account": 256
       }
     },
     "brain": {
@@ -2168,6 +2169,12 @@
           "format": "uint32",
           "minimum": 0,
           "default": 32
+        },
+        "max_streams_per_service_account": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 256
         }
       },
       "additionalProperties": false

@@ -462,6 +462,7 @@ impl Stack {
                 purpose: None,
                 interaction: Some(TokenInteraction::Interactive),
                 mcp_session: None,
+                credential_exp: None,
             },
         };
         McpClient::connect(&self.documents_mcp, caller).await

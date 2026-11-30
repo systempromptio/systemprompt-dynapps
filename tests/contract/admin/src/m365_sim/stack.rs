@@ -380,6 +380,7 @@ impl Stack {
                 purpose: None,
                 interaction: Some(TokenInteraction::Interactive),
                 mcp_session: None,
+                credential_exp: None,
             },
         }
     }
