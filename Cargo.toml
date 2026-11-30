@@ -134,7 +134,7 @@ flate2 = "1.1"
 futures-util = "0.3"
 hex = "0.4"
 # RS256 signing for the Salesforce RFC 7523 JWT-bearer assertion.
-jsonwebtoken = { version = "11", features = ["rust_crypto"] }
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 base64 = "0.22"
 # Holds the 1Password service-account / Connect token; wiped on drop.
 zeroize = "1"
