@@ -9,7 +9,7 @@ use systemprompt_web_admin_platform::repositories::connectors::connector_credent
 use crate::app::{App, Call};
 use crate::principal::Principal;
 use crate::tempdb::TempDb;
-use crate::{globals, principal};
+use crate::{globals, principal, seed};
 
 #[tokio::test(flavor = "multi_thread")]
 async fn connector_token_never_exposes_credentials_without_broker_authentication() {
@@ -89,6 +89,19 @@ async fn connector_consent_callbacks_enforce_owner_binding_and_single_use() {
         .execute(db.pool.as_ref())
         .await
         .expect("insert other live connector session");
+    // The callback takes the `mcp_server/dynbrain` access decision first;
+    // open the server to both callers so each reaches the state checks.
+    for user in [&admin_user, &non_admin_user] {
+        seed::insert_acl_rule(
+            &db.pool,
+            "mcp_server",
+            "dynbrain",
+            "user",
+            user.as_str(),
+            "allow",
+        )
+        .await;
+    }
     let state = "contract-consent-state";
     let grant = Grant {
         user: admin_user.as_str().to_owned(),

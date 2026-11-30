@@ -1,12 +1,20 @@
 //! The connection snapshot source: browser accounts and every enrolled bridge,
 //! described against the caller's entitlement.
+//!
+//! Entitlement is the account being active, the connector's own scopes, and
+//! the same `mcp_server/<id>` access-control decision the bridge manifest and
+//! the gateway apply. It is resolved without the `connector` subject
+//! dimension: that dimension's provider reads this snapshot.
 
 use super::connector_oauth::Provider;
 use crate::repositories::connectors::connector_accounts as repo;
 use chrono::Utc;
 use sqlx::PgPool;
+use std::collections::HashSet;
+use systemprompt::governance::authz::EntityKind;
 use systemprompt::identifiers::UserId;
 use systemprompt::models::auth::Permission;
+use systemprompt_web_admin_core::authz::catalog::CatalogAccess;
 use systemprompt_web_admin_core::connections::source::{
     ConnectionSnapshotSource, ConnectionSourceRegistration,
 };
@@ -18,6 +26,7 @@ pub(crate) use super::connector_readiness::probe_session_connection;
 pub(super) struct Entitlement {
     pub(super) active: bool,
     pub(super) roles: Vec<String>,
+    admitted: HashSet<String>,
 }
 
 pub(super) fn scopes_granted(roles: &[String], scopes: &[Permission]) -> bool {
@@ -28,7 +37,9 @@ pub(super) fn scopes_granted(roles: &[String], scopes: &[Permission]) -> bool {
     })
 }
 
-pub(super) async fn load_entitlement(pool: &PgPool, user: &UserId) -> AdminResult<Entitlement> {
+// Why: the session probe runs after `require_entitlement` consulted access
+// control, so it reads only the account's status and roles.
+pub(super) async fn load_standing(pool: &PgPool, user: &UserId) -> AdminResult<Entitlement> {
     let identity =
         systemprompt_web_admin_core::repositories::principal::identity::find_identity_envelope(
             pool, user,
@@ -38,7 +49,25 @@ pub(super) async fn load_entitlement(pool: &PgPool, user: &UserId) -> AdminResul
     Ok(Entitlement {
         active: identity.status == "active",
         roles: identity.roles,
+        admitted: HashSet::new(),
     })
+}
+
+async fn load_entitlement(
+    pool: &PgPool,
+    services: &systemprompt_web_admin_core::extension_services::ExtensionServices,
+    user: &UserId,
+    servers: &[String],
+) -> AdminResult<Entitlement> {
+    let mut entitlement = load_standing(pool, user).await?;
+    if entitlement.active {
+        entitlement.admitted =
+            CatalogAccess::for_connections(pool, services, user, entitlement.roles.clone())
+                .await?
+                .allowed(EntityKind::McpServer, servers)
+                .await?;
+    }
+    Ok(entitlement)
 }
 
 impl Entitlement {
@@ -48,20 +77,10 @@ impl Entitlement {
         provider: &Provider,
     ) -> bool {
         self.active
+            && self.admitted.contains(provider.slug())
             && provider
                 .session_scopes(&services.config())
                 .is_none_or(|scopes| scopes_granted(&self.roles, scopes))
-    }
-}
-
-fn not_entitled_message(
-    services: &systemprompt_web_admin_core::extension_services::ExtensionServices,
-    provider: &Provider,
-) -> &'static str {
-    if provider.is_session_attested(&services.config()) {
-        "This connector is not open to your account"
-    } else {
-        "An active account is required to connect providers"
     }
 }
 
@@ -71,7 +90,7 @@ pub(crate) async fn require_entitlement(
     user: &UserId,
     provider: Provider,
 ) -> AdminResult<()> {
-    let entitlement = load_entitlement(pool, user).await?;
+    let entitlement = load_entitlement(pool, services, user, &[provider.slug().to_owned()]).await?;
     if !entitlement.active {
         return Err(AdminError::Forbidden(
             "An active account is required to connect providers".into(),
@@ -79,7 +98,7 @@ pub(crate) async fn require_entitlement(
     }
     if !entitlement.permits(services, &provider) {
         return Err(AdminError::Forbidden(
-            not_entitled_message(services, &provider).into(),
+            "This connector is not open to your account".into(),
         ));
     }
     Ok(())
@@ -215,7 +234,6 @@ async fn build_snapshot(
     user: &UserId,
 ) -> AdminResult<ConnectionSnapshot> {
     let rows = repo::list_accounts(pool, user).await?;
-    let entitlement = load_entitlement(pool, user).await?;
     let mut ids = services
         .config()
         .mcp_servers
@@ -228,6 +246,8 @@ async fn build_snapshot(
             .filter(|r| r.auth_method.is_some())
             .map(|r| r.provider.clone()),
     );
+    let servers = ids.iter().cloned().collect::<Vec<_>>();
+    let entitlement = load_entitlement(pool, services, user, &servers).await?;
     let mut connections = Vec::new();
     for id in ids {
         let provider = Provider::try_from(id).map_err(AdminError::BadRequest)?;

@@ -29,7 +29,11 @@ pub(crate) async fn list(
     let user = live_user(&pool, &boot, &headers, false).await?;
     Ok((
         [(CACHE_CONTROL, "no-store")],
-        Json(get_connections(&pool, &services, &user.user_id).await?),
+        Json(
+            get_connections(&pool, &services, &user.user_id)
+                .await?
+                .entitled_only(),
+        ),
     )
         .into_response())
 }
@@ -62,7 +66,11 @@ pub(crate) async fn disconnect(
     tracing::info!(user_id = %user.user_id, provider = provider.slug(), "connector_disconnected");
     Ok((
         [(CACHE_CONTROL, "no-store")],
-        Json(get_connections(&pool, &services, &user.user_id).await?),
+        Json(
+            get_connections(&pool, &services, &user.user_id)
+                .await?
+                .entitled_only(),
+        ),
     )
         .into_response())
 }
@@ -93,7 +101,9 @@ pub(crate) async fn test(
         .await?
     };
     tracing::info!(user_id = %user.user_id, provider = provider.slug(), ok = report.ok, "connector_probed");
-    let mut snapshot = get_connections(&pool, &services, &user.user_id).await?;
+    let mut snapshot = get_connections(&pool, &services, &user.user_id)
+        .await?
+        .entitled_only();
     snapshot.verification = Some(report);
     Ok(([(CACHE_CONTROL, "no-store")], Json(snapshot)).into_response())
 }

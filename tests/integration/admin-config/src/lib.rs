@@ -61,6 +61,9 @@ mod connector_credentials;
 mod connector_readiness;
 
 #[cfg(test)]
+mod connector_entitlement;
+
+#[cfg(test)]
 #[cfg(test)]
 #[cfg(test)]
 mod executive_marketplace;

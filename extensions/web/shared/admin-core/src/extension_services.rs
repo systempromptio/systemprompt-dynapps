@@ -16,7 +16,7 @@ use systemprompt::identifiers::UserId;
 use systemprompt::manifest::services::ServicesView;
 use systemprompt::marketplace::MarketplaceFactoryContext;
 use systemprompt::models::authz::{
-    SubjectAttributeSource, SubjectAttributes, SubjectDimension, SubjectSourceError,
+    RuleType, SubjectAttributeSource, SubjectAttributes, SubjectDimension, SubjectSourceError,
 };
 
 use crate::repositories::connector_discovery::ConnectorDiscoveryPolicy;
@@ -88,6 +88,25 @@ impl ExtensionServices {
         user: &UserId,
     ) -> Result<SubjectAttributes, SubjectSourceError> {
         self.subjects.resolve_all(user).await
+    }
+
+    // Why: a reader that a dimension's own provider calls back into must leave
+    // that dimension out or recurse; left out, its rules match no one.
+    pub async fn subject_attributes_without(
+        &self,
+        user: &UserId,
+        excluded: &RuleType,
+    ) -> Result<SubjectAttributes, SubjectSourceError> {
+        let mut attributes = SubjectAttributes::new();
+        for dimension in self
+            .dimensions()
+            .iter()
+            .filter(|d| &d.rule_type != excluded)
+        {
+            let values = self.subjects.values_for(user, dimension).await?;
+            attributes.insert(dimension.rule_type.clone(), values);
+        }
+        Ok(attributes)
     }
 }
 
