@@ -205,9 +205,11 @@ pub struct AccessArgs {
     pub article_id: ArticleId,
 }
 
-/// A change to the access of one article: its own grants, replaced by
-/// `grants` when given, and the inheritance switch when `inherit` is given.
-/// It answers the article's access after the change.
+/// A change to the access of one article.
+///
+/// Its own grants are replaced by `grants` when given, and the inheritance
+/// switch set when `inherit` is given. It answers the article's access after
+/// the change.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AccessSetArgs {

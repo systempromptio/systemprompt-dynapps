@@ -1,6 +1,8 @@
-//! The people access can be given to: the active people of core's user
-//! directory whose name, email or id starts with the words asked for, as the
-//! Drive's sharing dialog finds them. Service accounts are never listed.
+//! The people access can be given to.
+//!
+//! The active people of core's user directory whose name, email or id starts
+//! with the words asked for, as the Drive's sharing dialog finds them. Service
+//! accounts are never listed.
 
 use systemprompt::users::User;
 

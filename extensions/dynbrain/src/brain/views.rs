@@ -209,8 +209,10 @@ pub struct Trashed {
     pub applied: bool,
 }
 
-/// One grant. `name` and `email` come only from a proxy instance's source,
-/// which names the people it lists; a native grant names its subject by id.
+/// One grant.
+///
+/// `name` and `email` come only from a proxy instance's source, which names
+/// the people it lists; a native grant names its subject by id.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct GrantView {
     pub kind: SubjectKind,
@@ -246,9 +248,11 @@ impl From<AccessEntry> for GrantView {
     }
 }
 
-/// An article's or a space's grants. `levels` and `everyone` come only from a
-/// proxy instance's source: the levels it can give, fewer than the native
-/// four, and the level it gives whoever has no grant of their own.
+/// An article's or a space's grants.
+///
+/// `levels` and `everyone` come only from a proxy instance's source: the
+/// levels it can give, fewer than the native four, and the level it gives
+/// whoever has no grant of their own.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Grants {
     #[serde(rename = "grants")]
@@ -267,8 +271,10 @@ pub struct InheritChanged {
     pub inherit_access: bool,
 }
 
-/// Someone access can be given to: a user of this instance, or a person of a
-/// proxy instance's source, with the source's id as text.
+/// Someone access can be given to.
+///
+/// A user of this instance, or a person of a proxy instance's source, with the
+/// source's id as text.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Person {
     pub id: String,

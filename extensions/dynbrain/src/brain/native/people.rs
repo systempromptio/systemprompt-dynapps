@@ -1,7 +1,8 @@
-//! The people access can be given to: this instance's own active people,
-//! found by the words their name, email or id starts with, as the Drive's
-//! sharing dialog finds them. Any signed-in person may ask, as they may in
-//! the Drive; it names at most 50 a call.
+//! The people access can be given to.
+//!
+//! This instance's own active people, found by the words their name, email or
+//! id starts with, as the Drive's sharing dialog finds them. Any signed-in
+//! person may ask, as they may in the Drive; it names at most 50 a call.
 
 use super::NativeBrain;
 use crate::brain::Reply;
