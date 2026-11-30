@@ -92,7 +92,7 @@ impl ProxyBrain {
             .map(|person| {
                 Ok(Person {
                     id: text_id(&person.id)?,
-                    name: text(person.name).unwrap_or_default(),
+                    name: name(person.name),
                     email: text(person.email),
                 })
             })
@@ -229,12 +229,7 @@ fn shape<T: DeserializeOwned>(answer: Value) -> Reply<T> {
     if let Some(error) = answer.get("error").and_then(Value::as_str) {
         return Err(SourceFault::Refused(error.to_owned()).into());
     }
-    serde_json::from_value(answer).map_err(|error| {
-        SourceFault::Invalid(format!(
-            "the source answered in an unexpected shape: {error}"
-        ))
-        .into()
-    })
+    serde_json::from_value(answer).map_err(|error| SourceFault::Shape(error).into())
 }
 
 fn encode<T: Serialize>(reply: &T) -> Reply<Value> {
@@ -255,6 +250,15 @@ fn text(value: Value) -> Option<String> {
     match value {
         Value::String(text) if !text.is_empty() => Some(text),
         _ => None,
+    }
+}
+
+// JSON: a person's name as the source gives it; anything but a string is an
+// empty name.
+fn name(value: Value) -> String {
+    match value {
+        Value::String(name) => name,
+        _ => String::new(),
     }
 }
 

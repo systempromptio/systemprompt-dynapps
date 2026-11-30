@@ -11,7 +11,7 @@
 //! short-lived token of that person and sends it, so the source decides what
 //! the person may read or write. Permissions are therefore the source's own:
 //! an article's access, and the people to give it to, are read and changed
-//! through the source's tools ([`access`]) when the mapping has them, and a
+//! through the source's tools (`access`) when the mapping has them, and a
 //! space's grants answer `managed_at_source`.
 //!
 //! `get` names the source's files the way the native Brain names its own:
