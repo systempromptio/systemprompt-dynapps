@@ -166,10 +166,13 @@ entities:
       The events MCP server: core's toolset host serving MCP Events. Each
       event type is granted to the callers its toolset's access admits, judged
       again on every heartbeat, so this band only decides who sees the server
-      at all. Every signed-in user reaches it; oauth.scopes (user) in
-      services/mcp/events.yaml gates it a second time.
+      at all. While it hosts only core's demo-events (a tick a minute), it is
+      open to platform admins alone, so nobody else meets a demo event among
+      their tasks' triggers; open it to every signed-in role when it hosts the
+      first business toolset. oauth.scopes (user) in services/mcp/events.yaml
+      gates it a second time.
     allow:
-      role: [user, developer, project_manager, admin, platform_admin, super_admin]
+      role: [platform_admin, super_admin]
 
   - entity: plugin/dynapps-super-admin
     default: closed
