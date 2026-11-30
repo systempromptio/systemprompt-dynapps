@@ -9,13 +9,16 @@
 //! identity travels the way core sends it to any external MCP server: when the
 //! source's declaration has `external_auth`, core asks the instance for a
 //! short-lived token of that person and sends it, so the source decides what
-//! the person may read or write. Permissions are therefore the source's own,
-//! and the grant operations answer `managed_at_source`.
+//! the person may read or write. Permissions are therefore the source's own:
+//! an article's access, and the people to give it to, are read and changed
+//! through the source's tools ([`access`]) when the mapping has them, and a
+//! space's grants answer `managed_at_source`.
 //!
 //! `get` names the source's files the way the native Brain names its own:
 //! [`files`] turns them into `asset://<id>` and adds a short-lived source
 //! link per file in `asset_urls`. The file bytes never pass through here.
 
+mod access;
 mod brain;
 pub mod files;
 pub mod source;
@@ -63,18 +66,23 @@ impl ProxyBrain {
     }
 
     // JSON: our arguments in, the source's answer out; `get` with its file
-    // references as `asset://`.
+    // references as `asset://`, and the access operations in our shapes.
     pub async fn relay(
         &self,
         context: &RequestContext,
         operation: Operation,
         args: Value,
     ) -> Reply<Value> {
-        let answer = self.call(context, operation, args).await?;
-        if operation == Operation::Get {
-            return Ok(files::with_assets(self, context, answer).await);
+        match operation {
+            Operation::Get => {
+                let answer = self.call(context, operation, args).await?;
+                Ok(files::with_assets(self, context, answer).await)
+            },
+            Operation::People => self.source_people(context, args).await,
+            Operation::Access => self.source_access(context, args).await,
+            Operation::AccessSet => self.source_access_set(context, args).await,
+            _ => self.call(context, operation, args).await,
         }
-        Ok(answer)
     }
 
     // JSON: one tool call of the source, its answer as it came.

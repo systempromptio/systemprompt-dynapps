@@ -102,10 +102,16 @@ A path's id overwrites the same field of the body. `limit` and `offset` page the
 | `GET /articles/{id}/grants` | Its own `grants` (with `none`), the resolved `access` (never `none`) and `inherit_access`; needs `manage`. | `{"grants":[],"access":[{"kind":"user","id":"alice","level":"manage"}],"inherit_access":true}` |
 | `PUT /articles/{id}/grants` | Replaces its own grants, as the space route does. | `{"grants":[{"kind":"role","id":"editor","level":"write"}]}` |
 | `PUT /articles/{id}/inherit` | `{"inherit","copy_inherited"}`: cut from its parent, optionally keeping what it inherited as its own grants. | `{"article_id":7,"inherit_access":false}` |
+| `GET /people?query=&limit=` | The people access can be given to: the instance's active people (never a suspended or service account) whose name, email or id starts with the words of `query`, as the Drive's sharing dialog finds them; `limit` 20 by default, at most 50. Anyone signed in may ask. | `{"people":[{"id":"carol","name":"Carol","email":"carol@example.test"}]}` |
 | `POST /search` | `{query, limit?, lang?, space?, where?}`: the hybrid search (see Search). | `{"query":"backups","mode":"hybrid","results":[{"article_id":4,"space":1,"path":"handbook/…/backups","title":"Backups","description":"","lang":"en","snippet":"…","score":0.93}],"total":1,"confidence":"high","top_score":0.93}` |
 | `POST /answer` | `{question, lang?, space?, max_sources?}`: the assembled context, no model called. | `{"context":"[1] Backups (handbook/backups, lang=en)\n…","citations":[{"path":"handbook/backups","title":"Backups","lang":"en","snippet":"…"}],"mode":"context","confidence":"unrated","top_score":null,"confidence_note":"…"}` |
 
 An article is also found by `path` (`<space slug>/<article slug>/...`) through the trait, which the MCP server uses.
+
+`GET people` and an article's grants and inheritance run as operations (`people`, `access`, `access_set`) through
+`Brain::run`, as the eighteen tool operations do, so a proxy instance answers them from its source. They are REST routes
+only, never tools of the `brain` server. A grant may carry `name` and `email`, and the grants may carry `levels`, only in
+proxy mode (see below).
 
 Who may do what: reading needs `read` on the article (or on its space); `create`, `update`, `move` and `trash` need
 `write` on the article or its parent, and a top-level article needs `write` on the space; grants and the inheritance
@@ -259,6 +265,14 @@ dynbrain:
         fixed: { synthesize: false }   # constants added to every call
       get:
         tool: docs_get
+      people:
+        tool: docs_people
+      access:
+        tool: docs_access
+        args: { article_id: article }
+      access_set:
+        tool: docs_access_set
+        args: { article_id: article }
       # one entry per operation; an operation with no entry answers `503 unavailable`
 ```
 
@@ -272,7 +286,24 @@ dynbrain:
 - **Errors.** A 401 or 403 of the source, or a refused token, is `403 forbidden`; a protocol "not found" is `404`; other
   protocol errors `400 invalid`, each with the source's message; a source that cannot be reached is `503
   unavailable`.
-- **Permissions** are the source's: the grant and inheritance routes answer `409 managed_at_source`.
+- **Permissions** are the source's. With the operations `people`, `access` and `access_set` mapped, `GET people`, an
+  article's `GET/PUT grants` and `PUT inherit` go to the source's tools as the person, and answer in the native shapes:
+  - the source's `people` answers `{"people":[{"id","name","email"}]}`; its ids come back as text, and an `email`
+    that is not a string is left out;
+  - its `access` answers an article's `{"inherit","grants":[{"kind","id","name","email","level","inherited"}],
+    "can_manage"}`, which becomes `grants` (the non-inherited ones, `none` included), `access` (every one but `none`),
+    `inherit_access`, each grant's `name` and `email`, and `"levels":["read","write","none"]`, the levels a source has;
+    someone it does not let manage the article is `403 forbidden`, and so is an answer that carries an `error`;
+  - its `access_set` takes `{"grants":[{"kind","id","level"}],"inherit"}` and answers like `access`. `PUT grants`
+    replaces as natively: it reads `access` first and sends `none` for each own grant the new list leaves out, with
+    the ids as the source wrote them (digits as a number). `PUT inherit` sends `inherit` only: `copy_inherited` has no
+    counterpart at a source;
+  - only people hold access at a source: a `group` or `role` grant, or `manage`, is `400 invalid` and never sent.
+
+  The article travels as `article_id`; the mapping renames it to what the source calls it. Without `access` and
+  `access_set` in the mapping an article's grants answer `409 managed_at_source`, and without `people`, `GET people`
+  answers `503 unavailable`. A space's grants always answer `409 managed_at_source`: a proxy instance's spaces are
+  root articles, whose access is read and changed as an article's.
 - **Files.** `request_upload`, `asset_upload`, `asset_list` and `asset_link` go to the source as the person; the upload
   URL is the source's, and the client sends the bytes there. `get` leaves the Markdown as a native `get` does: every
   reference whose URL path matches `file_urls` (`{id}` for the id, host ignored), or whose relative path the source's

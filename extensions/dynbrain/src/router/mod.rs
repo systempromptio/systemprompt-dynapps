@@ -7,6 +7,9 @@
 //!
 //! The routes know nothing about where the documentation lives: each one
 //! calls the [`crate::brain::Brain`] in the state and returns what it answers.
+//! `GET people` and an article's grants and inheritance run as operations
+//! (`people`, `access`, `access_set`), so a proxy instance answers them from
+//! its source as the person who asks.
 //!
 //! Two routes take no bearer token, because their URL is the permission:
 //! `POST uploads/{id}` (the one-time upload URL) and `GET assets/{id}/raw`
@@ -61,6 +64,7 @@ pub fn brain_router(state: BrainState) -> Router {
         .route("/assets/{id}", get(assets::content))
         .route("/assets/{id}/link", get(assets::link))
         .route("/assets/{id}/raw", get(assets::raw))
+        .route("/people", get(read::people))
         .route("/search", post(read::search))
         .route("/answer", post(read::answer))
         .fallback(|| async { HttpFault::NotFound })

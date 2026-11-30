@@ -2,7 +2,8 @@
 //!
 //! Every operation runs as the person who asks and checks the access of what
 //! it touches before it reads or writes: `read` for anything it shows, `write`
-//! for anything it changes and `manage` for grants. The checks live in
+//! for anything it changes and `manage` for grants. `people` lists this
+//! instance's active people to anyone signed in. The checks live in
 //! `guard`; reading operations are in `read` and writing ones in `write`.
 //! `search` and `answer` (`find`) run the [`Retriever`]: without an embedder
 //! they search by keywords, and `answer` never calls a model.
@@ -16,6 +17,7 @@ mod find;
 mod grants;
 mod guard;
 mod outline;
+mod people;
 mod read;
 mod serve;
 mod shape;
@@ -27,8 +29,8 @@ use systemprompt::identifiers::UserId;
 
 use super::args::{
     AnswerArgs, CreateArgs, ExportArgs, GetArgs, GrantInput, GrantTarget, InheritArgs, ListArgs,
-    ListSpacesArgs, MetadataArgs, MetadataSchemaArgs, MoveArgs, OutlineArgs, SearchArgs, TreeArgs,
-    UpdateArgs,
+    ListSpacesArgs, MetadataArgs, MetadataSchemaArgs, MoveArgs, OutlineArgs, PeopleArgs,
+    SearchArgs, TreeArgs, UpdateArgs,
 };
 use super::assets::{
     AssetAttached, AssetFile, AssetLink, AssetLinkArgs, AssetList, AssetListArgs, AssetUploadArgs,
@@ -38,7 +40,7 @@ use super::fault::BrainFault;
 use super::found::{Answer, SearchResults};
 use super::views::{
     ArticleList, ArticleView, Created, Export, Grants, InheritChanged, MetadataList,
-    MetadataSchema, Moved, Outline, SpaceList, Trashed, TreeCreated, Updated,
+    MetadataSchema, Moved, Outline, People, SpaceList, Trashed, TreeCreated, Updated,
 };
 use super::{Brain, Reply};
 use crate::assets::AssetFiles;
@@ -175,6 +177,10 @@ impl Brain for NativeBrain {
         args: InheritArgs,
     ) -> Reply<InheritChanged> {
         self.switch_inherit(caller, article, args).await
+    }
+
+    async fn people(&self, _caller: &UserId, args: &PeopleArgs) -> Reply<People> {
+        self.find_people(args).await
     }
 
     async fn request_upload(

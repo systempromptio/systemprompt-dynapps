@@ -63,7 +63,9 @@ impl From<BrainError> for BrainFault {
     fn from(error: BrainError) -> Self {
         match error {
             BrainError::SpaceNotFound(_) | BrainError::ArticleNotFound(_) => Self::NotFound,
-            BrainError::Database(_) | BrainError::Storage(_) => Self::Internal(error),
+            BrainError::Database(_) | BrainError::Storage(_) | BrainError::Directory(_) => {
+                Self::Internal(error)
+            },
             BrainError::Property(source) => Self::Property(source),
             other => Self::Refused(other),
         }

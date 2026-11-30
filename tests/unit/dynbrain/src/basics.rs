@@ -136,9 +136,11 @@ fn no_file_of_the_brain_names_the_proxy_source() {
     let offending: Vec<&PathBuf> = files
         .iter()
         .filter(|path| {
-            String::from_utf8_lossy(&fs::read(path).expect("read a file"))
-                .to_lowercase()
-                .contains("odoo")
+            let text =
+                String::from_utf8_lossy(&fs::read(path).expect("read a file")).to_lowercase();
+            ["odoo", "partner", "knowledge"]
+                .iter()
+                .any(|word| text.contains(word))
         })
         .collect();
     assert!(offending.is_empty(), "{offending:?}");

@@ -155,9 +155,63 @@ fn answer(tool: &str, arguments: &Value) -> Value {
         "docs_request_upload" => {
             out["upload_url"] = json!("https://source.test/upload/abc");
         },
+        "docs_people" => {
+            out["people"] = json!([
+                {"id": 12, "name": "Ana", "email": "ana@source.test"},
+                {"id": 13, "name": "Ben", "email": false}
+            ]);
+        },
+        "docs_access" => return access(arguments),
+        "docs_access_set" => {
+            let mut grants: Vec<Value> = arguments["grants"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .map(|grant| {
+                    json!({"kind": grant["kind"], "id": grant["id"], "name": "Someone",
+                           "email": false, "level": grant["level"], "inherited": false})
+                })
+                .collect();
+            grants.push(ben());
+            out["article"] = arguments["article"].clone();
+            out["inherit"] = arguments
+                .get("inherit")
+                .cloned()
+                .unwrap_or_else(|| json!(true));
+            out["grants"] = Value::Array(grants);
+            out["can_manage"] = json!(true);
+        },
         _ => {},
     }
     out
+}
+
+// An inherited reader of every article of the fake source.
+fn ben() -> Value {
+    json!({"kind": "user", "id": 13, "name": "Ben", "email": false,
+           "level": "read", "inherited": true})
+}
+
+// The access of an article at the fake source: article 7 has an own writer
+// (Ana, 12), an inherited reader (Ben, 13) and an own `none` (Cy, 14); its
+// caller may not manage article 8, and article 9 answers a refusal.
+fn access(arguments: &Value) -> Value {
+    match arguments["article"].as_i64() {
+        Some(9) => json!({"error": "You cannot read this document."}),
+        article => json!({
+            "article": article,
+            "inherit": true,
+            "can_manage": article != Some(8),
+            "grants": [
+                {"kind": "user", "id": 12, "name": "Ana", "email": "ana@source.test",
+                 "level": "write", "inherited": false},
+                ben(),
+                {"kind": "user", "id": 14, "name": "Cy", "email": "cy@source.test",
+                 "level": "none", "inherited": false}
+            ]
+        }),
+    }
 }
 
 async fn refuse_revoked(request: Request, next: Next) -> Response {
@@ -282,7 +336,8 @@ impl Source {
     }
 
     // A proxy Brain with a mapping for `operations`: tool `docs_<name>`,
-    // `query` sent as `q` and `synthesize: false` on `answer`.
+    // `query` sent as `q`, `synthesize: false` on `answer` and `article_id`
+    // sent as `article` on `access` and `access_set`.
     pub(crate) fn brain(&self, operations: &[Operation]) -> ProxyBrain {
         let operations: BTreeMap<Operation, ToolMapping> = operations
             .iter()
@@ -296,6 +351,11 @@ impl Source {
                 }
                 if *operation == Operation::Answer {
                     mapping.fixed.insert("synthesize".to_owned(), json!(false));
+                }
+                if matches!(operation, Operation::Access | Operation::AccessSet) {
+                    mapping
+                        .args
+                        .insert("article_id".to_owned(), "article".to_owned());
                 }
                 (*operation, mapping)
             })
@@ -315,6 +375,15 @@ impl Source {
 
     pub(crate) fn full(&self) -> ProxyBrain {
         self.brain(&Operation::ALL)
+    }
+
+    // The eighteen tools and the three access operations.
+    pub(crate) fn with_access(&self) -> ProxyBrain {
+        let operations: Vec<Operation> = Operation::ALL
+            .into_iter()
+            .chain(Operation::ACCESS)
+            .collect();
+        self.brain(&operations)
     }
 }
 
