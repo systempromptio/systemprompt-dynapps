@@ -291,8 +291,9 @@ dynbrain:
   endpoint the `aud` names (with the server's slug in it), and find its user by `email`. The process that calls must
   hold the secret `mcp_credential_broker_secret`; the `brain` server needs it granted in proxy mode.
 - **Errors.** A 401 or 403 of the source, or a refused token, is `403 forbidden`; a protocol "not found" is `404`; other
-  protocol errors `400 invalid`, each with the source's message; a source that cannot be reached is `503
-  unavailable`.
+  protocol errors `400 invalid`, each with the source's message; a source that cannot be reached, or an identity
+  accessor that fails on the server (a 5xx, as while the instance's database restarts), is `503 unavailable`, which
+  a client may ask again.
 - **Permissions** are the source's. With the operations `people`, `access` and `access_set` mapped, `GET people`, an
   article's `GET/PUT grants` and `PUT inherit` go to the source's tools as the person, and answer in the native shapes:
   - the source's `people` answers `{"people":[{"id","name","email","avatar"}]}`; its ids come back as text, and an

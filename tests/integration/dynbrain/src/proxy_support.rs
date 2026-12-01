@@ -1,7 +1,8 @@
 //! A fake source for proxy mode: an MCP server on rmcp's streamable HTTP
 //! transport that records every tool call with the bearer it came with, and
 //! the token accessor core asks for the person's source token. A bearer that
-//! names a revoked token gets a 401, as a source refuses an expired one.
+//! names a revoked token gets a 401, as a source refuses an expired one, and
+//! the accessor can be told to answer an error status instead of a token.
 //!
 //! The proxy Brain under test calls it through core's real MCP client, with
 //! a config from the contract boot fixture pointed at the fake server, so the
@@ -9,11 +10,12 @@
 
 use std::collections::BTreeMap;
 use std::future::Future;
+use std::sync::atomic::{AtomicU16, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use axum::Router;
 use axum::body::Body;
-use axum::extract::Request;
+use axum::extract::{Request, State};
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, Method, StatusCode, header};
 use axum::middleware::{self, Next};
@@ -253,8 +255,18 @@ async fn refuse_revoked(request: Request, next: Next) -> Response {
 }
 
 // The instance's token accessor, as core calls it: the person's JWT in, a
-// source token for that person out.
-async fn accessor(headers: HeaderMap) -> Response {
+// source token for that person out. While `failing` holds a status, it answers
+// that status and an `error`, as the accessor of a Governance whose database is
+// restarting does.
+async fn accessor(State(failing): State<Arc<AtomicU16>>, headers: HeaderMap) -> Response {
+    let status = failing.load(Ordering::Relaxed);
+    if status != 0 {
+        return (
+            StatusCode::from_u16(status).expect("a status the accessor can answer"),
+            axum::Json(json!({ "error": "the accessor has no token to give" })),
+        )
+            .into_response();
+    }
     let jwt = headers
         .get(header::AUTHORIZATION)
         .and_then(|value| value.to_str().ok())
@@ -276,6 +288,7 @@ impl SecretLookup for Broker {
 
 pub(crate) struct Source {
     pub(crate) journal: Journal,
+    failing: Arc<AtomicU16>,
     client: McpClient,
     server: McpServerConfig,
     _dir: tempfile::TempDir,
@@ -295,10 +308,11 @@ impl Source {
             Arc::new(LocalSessionManager::default()),
             StreamableHttpServerConfig::default(),
         );
+        let failing = Arc::new(AtomicU16::new(0));
         let routes = Router::new()
             .route_service("/mcp", service)
             .route_layer(middleware::from_fn(refuse_revoked))
-            .route(ACCESSOR, get(accessor));
+            .route(ACCESSOR, get(accessor).with_state(Arc::clone(&failing)));
         let listener = TcpListener::bind("127.0.0.1:0")
             .await
             .expect("bind the source");
@@ -348,10 +362,21 @@ impl Source {
         .expect("the source's server config");
         Self {
             journal,
+            failing,
             client,
             server,
             _dir: dir,
         }
+    }
+
+    // From now on the token accessor answers `status` instead of a token.
+    pub(crate) fn accessor_answers(&self, status: StatusCode) {
+        self.failing.store(status.as_u16(), Ordering::Relaxed);
+    }
+
+    // From now on the token accessor gives tokens again.
+    pub(crate) fn accessor_recovers(&self) {
+        self.failing.store(0, Ordering::Relaxed);
     }
 
     // A proxy Brain with a mapping for `operations`: tool `docs_<name>`,

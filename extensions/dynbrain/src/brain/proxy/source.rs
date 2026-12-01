@@ -6,7 +6,9 @@
 //! (`external_auth`); this crate signs nothing. A failure becomes a
 //! [`SourceFault`]: a 401 or 403 of the source, or of the token accessor, is
 //! `Refused`; a protocol error `NotFound` or `Invalid` with the source's
-//! message; anything else `Unavailable`.
+//! message; anything else `Unavailable`, which includes a 5xx of the token
+//! accessor: the person's token could not be read, which says nothing about
+//! their access, and asking again may work.
 
 use std::error::Error;
 use std::sync::Arc;
@@ -28,6 +30,14 @@ use super::Source;
 use crate::brain::fault::SourceFault;
 
 const MAX_CAUSES: usize = 16;
+
+// Why: core raises `ExternalAuthUnavailable` for every answer of the token
+// accessor that is not a 200 or a 404, and for a few other causes, with only
+// the text `token accessor returned status <code> <reason>[: <detail>]` to tell
+// them apart; it carries no status field. A status in the 500s is the accessor
+// failing (its database restarting, for one), not the accessor saying the
+// person has no token, so that prefix is the one conservative match.
+const ACCESSOR_SERVER_ERROR: &str = "token accessor returned status 5";
 
 /// The source: core's MCP client and the declared server it calls.
 #[derive(Debug, Clone)]
@@ -109,10 +119,7 @@ pub fn classify(error: McpDomainError) -> SourceFault {
         McpDomainError::AuthRequired(_) => {
             SourceFault::Refused("the call carries no signed-in person".to_owned())
         },
-        McpDomainError::ExternalAuthUnavailable { message, .. } => {
-            tracing::warn!(reason = %message, "dynbrain: no source token for the person");
-            SourceFault::Refused(message)
-        },
+        McpDomainError::ExternalAuthUnavailable { server, message } => token_fault(server, message),
         McpDomainError::ExternalAccountNotConnected { .. } => {
             SourceFault::Refused("the person has no account at the source".to_owned())
         },
@@ -121,6 +128,18 @@ pub fn classify(error: McpDomainError) -> SourceFault {
             SourceFault::Unavailable(Box::new(other))
         },
     }
+}
+
+fn token_fault(server: String, message: String) -> SourceFault {
+    if message.starts_with(ACCESSOR_SERVER_ERROR) {
+        tracing::warn!(reason = %message, "dynbrain: the token accessor failed");
+        return SourceFault::Unavailable(Box::new(McpDomainError::ExternalAuthUnavailable {
+            server,
+            message,
+        }));
+    }
+    tracing::warn!(reason = %message, "dynbrain: no source token for the person");
+    SourceFault::Refused(message)
 }
 
 fn causes(error: &McpDomainError) -> Vec<&(dyn Error + 'static)> {
