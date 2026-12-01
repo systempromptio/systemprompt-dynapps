@@ -115,18 +115,11 @@ pub fn classify(error: McpDomainError) -> SourceFault {
     if let Some(fault) = causes(&error).into_iter().find_map(protocol_fault) {
         return fault;
     }
-    if accessor_failed(&error) {
-        tracing::warn!(%error, "dynbrain: the token accessor failed");
-        return SourceFault::Unavailable(Box::new(error));
-    }
     match error {
         McpDomainError::AuthRequired(_) => {
             SourceFault::Refused("the call carries no signed-in person".to_owned())
         },
-        McpDomainError::ExternalAuthUnavailable { message, .. } => {
-            tracing::warn!(reason = %message, "dynbrain: no source token for the person");
-            SourceFault::Refused(message)
-        },
+        McpDomainError::ExternalAuthUnavailable { server, message } => token_fault(server, message),
         McpDomainError::ExternalAccountNotConnected { .. } => {
             SourceFault::Refused("the person has no account at the source".to_owned())
         },
@@ -137,11 +130,16 @@ pub fn classify(error: McpDomainError) -> SourceFault {
     }
 }
 
-fn accessor_failed(error: &McpDomainError) -> bool {
-    let McpDomainError::ExternalAuthUnavailable { message, .. } = error else {
-        return false;
-    };
-    message.starts_with(ACCESSOR_SERVER_ERROR)
+fn token_fault(server: String, message: String) -> SourceFault {
+    if message.starts_with(ACCESSOR_SERVER_ERROR) {
+        tracing::warn!(reason = %message, "dynbrain: the token accessor failed");
+        return SourceFault::Unavailable(Box::new(McpDomainError::ExternalAuthUnavailable {
+            server,
+            message,
+        }));
+    }
+    tracing::warn!(reason = %message, "dynbrain: no source token for the person");
+    SourceFault::Refused(message)
 }
 
 fn causes(error: &McpDomainError) -> Vec<&(dyn Error + 'static)> {
