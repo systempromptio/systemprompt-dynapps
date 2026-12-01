@@ -4,7 +4,7 @@
 //! refusals, an unmapped operation, the grants, and what the REST routes and
 //! the `brain` tools answer. The metadata comes back as the source gives it,
 //! but for an author's or an editor's avatar no client may load, which is
-//! `false`.
+//! `false`. A tree reaches the source with only the fields its nodes carry.
 
 use axum::http::{Method, StatusCode};
 use dynbrain::brain::Brain;
@@ -388,4 +388,29 @@ async fn the_metadata_passes_the_source_avatars_a_client_may_load() {
     );
     assert_eq!(read.body["tool"], "docs_metadata", "the rest as it came");
     assert_eq!(source.journal.last().arguments, json!({"article_id": 7}));
+}
+
+#[tokio::test]
+async fn a_tree_reaches_the_source_with_only_the_fields_the_nodes_carry() {
+    let source = Source::start().await;
+    let app = router(source.full());
+    let made = call(
+        &app,
+        Method::POST,
+        "/articles/tree",
+        &desktop_token("alice"),
+        Some(&json!({"space": 3, "nodes": [
+            {"title": "Alpha", "markdown": "a", "children": [
+                {"title": "Alpha one", "markdown": "one"}]}]})),
+    )
+    .await;
+    assert_eq!(made.status, StatusCode::CREATED, "{:?}", made.body);
+    assert_eq!(made.body["tool"], "docs_create_tree");
+    assert_eq!(
+        source.journal.last().arguments,
+        json!({"space": 3, "nodes": [
+            {"title": "Alpha", "markdown": "a", "children": [
+                {"title": "Alpha one", "markdown": "one", "children": []}]}]}),
+        "no `front_matter` or `metadata` as `null`: the source wants objects"
+    );
 }

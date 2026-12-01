@@ -1,6 +1,7 @@
 //! Proxy mode without a source: the config file and what it refuses, the
-//! translation of arguments, the operation names (the three access ones keys
-//! of the mapping, never tools), the source's answers and refusals as faults,
+//! translation of arguments (a tree's nodes carry no empty field), the
+//! operation names (the three access ones keys of the mapping, never tools),
+//! the source's answers and refusals as faults,
 //! the file references of a source's Markdown, the shapes of people and
 //! grants (an avatar only when known, and only one a client may load), and the
 //! links key both processes share.
@@ -8,6 +9,7 @@
 use chrono::{Duration, Utc};
 use dynbrain::access::{Level, SubjectKind};
 use dynbrain::assets::link::{LinkPurpose, LinkSigner};
+use dynbrain::brain::args::TreeArgs;
 use dynbrain::brain::avatar;
 use dynbrain::brain::fault::{BrainFault, SourceFault};
 use dynbrain::brain::operation::Operation;
@@ -141,6 +143,36 @@ fn arguments_are_renamed_nulls_dropped_and_constants_added() {
     assert_eq!(
         mapping.translate(json!(null)),
         json!({"synthesize": false, "limit": 3})
+    );
+}
+
+// A node the person gave without front matter or metadata must not reach the
+// source with those fields as `null`: the source's schema wants objects. A
+// `null` inside `metadata` is a value on purpose (it clears a property), so
+// only the fields the person left out are dropped.
+#[test]
+fn a_tree_sends_no_empty_field_inside_its_nodes() {
+    let mapping: ToolMapping =
+        serde_json::from_value(json!({"tool": "docs_create_tree"})).expect("a mapping");
+    let tree: TreeArgs = serde_json::from_value(json!({
+        "space": 3,
+        "nodes": [
+            {"title": "Alpha", "markdown": "a", "children": [{"title": "Alpha one"}]},
+            {"title": "Beta", "metadata": {"status": null}}
+        ]
+    }))
+    .expect("a tree body");
+    let sent = mapping.translate(serde_json::to_value(&tree).expect("serializes"));
+    assert_eq!(
+        sent,
+        json!({
+            "space": 3,
+            "nodes": [
+                {"title": "Alpha", "markdown": "a",
+                 "children": [{"title": "Alpha one", "children": []}]},
+                {"title": "Beta", "metadata": {"status": null}, "children": []}
+            ]
+        })
     );
 }
 

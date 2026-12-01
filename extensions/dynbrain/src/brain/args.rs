@@ -129,8 +129,15 @@ pub struct CreateArgs {
 #[serde(default)]
 pub struct NewNode {
     pub title: String,
+    // Why: the proxy sends a node to the source as it serializes, and
+    // `translate` drops only the top-level nulls. A `null` here would reach the
+    // source as `front_matter: null`, which its schema refuses (it wants an
+    // object). A `null` inside `metadata` is a value on purpose, so it stays.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub markdown: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub front_matter: Option<Object>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<Object>,
     pub children: Vec<Self>,
 }

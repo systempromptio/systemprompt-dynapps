@@ -63,6 +63,8 @@ Conventions (strict — hold every entry to them):
 
 ### Fixed
 
+- **A proxied `POST /api/dynbrain/v1/articles/tree` no longer fails at the source.** In proxy mode the nodes of a tree were forwarded with `"front_matter": null` and `"metadata": null` (and `"markdown": null`) for every field the person left out, and the source's `create_tree` tool refuses a `null` where it wants an object (`Invalid arguments for tool 'docs_create_tree'`), so DynWork's tree creation and the agent's `brain_create_tree` failed while `POST /articles` worked. `NewNode` (`extensions/dynbrain/src/brain/args.rs`) now leaves out the optional fields a node does not carry, so the source gets only `title`, `markdown` and `children`. A `null` inside a node's `metadata` still goes through, because it clears a property on purpose. Native mode is unchanged. No migration and nothing to configure; tests `tests/unit/dynbrain/src/proxy.rs` (`a_tree_sends_no_empty_field_inside_its_nodes`) and `tests/integration/dynbrain/src/proxy.rs` (`a_tree_reaches_the_source_with_only_the_fields_the_nodes_carry`).
+
 - **The Connectors page no longer offers servers access control closes to the person.** A connection's
   `entitled` used to mean only an active account whose roles cover the connector's session scopes, so a person saw
   «Connect» (or «Connected») for an MCP server whose `mcp_server/<id>` rules in `services/access-control/rules.yaml`
