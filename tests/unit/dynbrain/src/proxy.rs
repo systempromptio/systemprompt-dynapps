@@ -14,12 +14,13 @@ use dynbrain::brain::avatar;
 use dynbrain::brain::fault::{BrainFault, SourceFault};
 use dynbrain::brain::operation::Operation;
 use dynbrain::brain::proxy::files::{link_targets, rewrite, source_files};
-use dynbrain::brain::proxy::source::decode;
+use dynbrain::brain::proxy::source::{classify, decode};
 use dynbrain::brain::views::{GrantView, Grants, People, Person};
 use dynbrain::config::{BrainConfig, ConfigError, Mode, ToolMapping, check_server};
 use dynbrain::router::error::HttpFault;
 use serde_json::json;
 use systemprompt::manifest::ServicesConfig;
+use systemprompt::mcp::McpDomainError;
 use systemprompt::models::CallToolResult;
 
 const PROXY: &str = r"
@@ -345,6 +346,55 @@ fn the_answer_of_the_source_is_its_structured_content_or_its_json_text() {
         matches!(refused, Err(SourceFault::Invalid(_))),
         "{refused:?}"
     );
+}
+
+// What core writes when the token accessor does not give a token: its status
+// and reason, and the accessor's own words after a colon when it has some.
+fn accessor_answer(text: &str) -> McpDomainError {
+    McpDomainError::ExternalAuthUnavailable {
+        server: "brain-source".to_owned(),
+        message: format!("token accessor returned status {text}"),
+    }
+}
+
+#[test]
+fn an_accessor_that_fails_is_unavailable_and_one_without_a_token_is_refused() {
+    for failing in [
+        "500 Internal Server Error",
+        "502 Bad Gateway: the database is restarting",
+        "503 Service Unavailable",
+    ] {
+        let fault = classify(accessor_answer(failing));
+        assert!(
+            matches!(fault, SourceFault::Unavailable(_)),
+            "{failing}: {fault:?}"
+        );
+        assert_eq!(
+            HttpFault::from(BrainFault::from(fault)).status().as_u16(),
+            503,
+            "{failing} can be asked again"
+        );
+    }
+    for no_token in [
+        "401 Unauthorized",
+        "403 Forbidden: the person has no token for this source",
+        "400 Bad Request",
+    ] {
+        let fault = classify(accessor_answer(no_token));
+        assert!(
+            matches!(fault, SourceFault::Refused(_)),
+            "{no_token}: {fault:?}"
+        );
+    }
+    let empty = classify(McpDomainError::ExternalAuthUnavailable {
+        server: "brain-source".to_owned(),
+        message: "token accessor returned an empty access_token".to_owned(),
+    });
+    assert!(matches!(empty, SourceFault::Refused(_)), "{empty:?}");
+    let gone = classify(McpDomainError::ExternalAccountNotConnected {
+        server: "brain-source".to_owned(),
+    });
+    assert!(matches!(gone, SourceFault::Refused(_)), "{gone:?}");
 }
 
 #[test]

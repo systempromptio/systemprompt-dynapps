@@ -4,7 +4,9 @@
 //! refusals, an unmapped operation, the grants, and what the REST routes and
 //! the `brain` tools answer. The metadata comes back as the source gives it,
 //! but for an author's or an editor's avatar no client may load, which is
-//! `false`. A tree reaches the source with only the fields its nodes carry.
+//! `false`. A tree reaches the source with only the fields its nodes carry. A
+//! token accessor that fails is `unavailable`, one that has no token
+//! `forbidden`.
 
 use axum::http::{Method, StatusCode};
 use dynbrain::brain::Brain;
@@ -413,4 +415,59 @@ async fn a_tree_reaches_the_source_with_only_the_fields_the_nodes_carry() {
                 {"title": "Alpha one", "markdown": "one", "children": []}]}]}),
         "no `front_matter` or `metadata` as `null`: the source wants objects"
     );
+}
+
+#[tokio::test]
+async fn an_accessor_that_fails_makes_the_source_unavailable_not_forbidden() {
+    let source = Source::start().await;
+    let app = router(source.full());
+    let token = desktop_token("alice");
+    source.accessor_answers(StatusCode::INTERNAL_SERVER_ERROR);
+    let failed = call(
+        &app,
+        Method::POST,
+        "/answer",
+        &token,
+        Some(&json!({"question": "how?"})),
+    )
+    .await;
+    assert_eq!(
+        failed.status,
+        StatusCode::SERVICE_UNAVAILABLE,
+        "{:?}",
+        failed.body
+    );
+    assert_eq!(failed.body["error"]["key"], "unavailable");
+    assert!(
+        source.journal.all().is_empty(),
+        "no tool ran without the person's token"
+    );
+    source.accessor_recovers();
+    let again = call(
+        &app,
+        Method::POST,
+        "/answer",
+        &token,
+        Some(&json!({"question": "how?"})),
+    )
+    .await;
+    assert_eq!(again.status, StatusCode::OK, "asking again works");
+}
+
+#[tokio::test]
+async fn an_accessor_that_has_no_token_for_the_person_is_forbidden() {
+    let source = Source::start().await;
+    let app = router(source.full());
+    source.accessor_answers(StatusCode::FORBIDDEN);
+    let refused = call(
+        &app,
+        Method::POST,
+        "/answer",
+        &desktop_token("alice"),
+        Some(&json!({"question": "how?"})),
+    )
+    .await;
+    assert_eq!(refused.status, StatusCode::FORBIDDEN, "{:?}", refused.body);
+    assert_eq!(refused.body["error"]["key"], "forbidden");
+    assert!(source.journal.all().is_empty());
 }
