@@ -63,7 +63,8 @@ struct PasswordLoginDoc {
     default_expiry_days: Option<u32>,
 }
 
-/// Whether the email and password sign-in is on, and how it behaves:
+/// Whether the email and password sign-in is on, and how it behaves.
+///
 /// `max_failures` failures in a row lock an account for `lock_minutes`, an
 /// administrator may give a password account only `allowed_roles`, and a new
 /// account joins `default_group` and lives `default_expiry_days` (`None`:

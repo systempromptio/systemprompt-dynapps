@@ -82,7 +82,7 @@ fn require_platform_admin(shell: &Page) -> Result<(), AdminError> {
     }
 }
 
-fn refusal_status(err: &PasswordAccountError) -> Option<StatusCode> {
+const fn refusal_status(err: &PasswordAccountError) -> Option<StatusCode> {
     match err {
         PasswordAccountError::InvalidEmail
         | PasswordAccountError::InvalidName
@@ -101,7 +101,7 @@ fn parse_days(raw: &str) -> Result<Option<u32>, PasswordAccountError> {
     }
     raw.parse::<u32>()
         .map(Some)
-        .map_err(|_| PasswordAccountError::InvalidExpiry)
+        .map_err(|_not_a_number| PasswordAccountError::InvalidExpiry)
 }
 
 pub(crate) async fn password_accounts_page(

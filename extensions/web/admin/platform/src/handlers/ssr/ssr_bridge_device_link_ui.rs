@@ -44,11 +44,13 @@ const LOGIN_PAGE: &str = "/admin/login";
 type PasswordSignInCheck =
     Arc<dyn Fn(UserId) -> BoxFuture<'static, Result<bool, sqlx::Error>> + Send + Sync>;
 
-/// Where the device link sends a person whose browser sign-in is too old to
-/// approve a UI session, decided per person: one who signs in with email and
-/// password goes to the login page, anyone else to Entra when it is enabled
-/// and to the login page when it is not. The composition root builds it with
-/// the lookup that tells whether a person signs in with a password.
+/// Where the device link sends a person whose browser sign-in is too old.
+///
+/// It is decided per person when they approve a UI session: one who signs in
+/// with email and password goes to the login page, anyone else to Entra when
+/// it is enabled and to the login page when it is not. The composition root
+/// builds it with the lookup that tells whether a person signs in with a
+/// password.
 #[derive(Clone)]
 pub struct FreshSignIn {
     entra_enabled: bool,
