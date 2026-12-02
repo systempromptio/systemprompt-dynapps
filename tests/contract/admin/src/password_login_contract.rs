@@ -28,7 +28,7 @@ use crate::{globals, principal};
 
 const SUBMIT: &str = "/admin/auth/password/login";
 const INVALID: &str = "/admin/login?password=invalid";
-const PASSWORD: &str = "Kx7mPq2wZr9tHv4nBc3d";
+pub(crate) const PASSWORD: &str = "Kx7mPq2wZr9tHv4nBc3d";
 const FORM: &str = "application/x-www-form-urlencoded";
 
 pub(crate) fn enabled() -> PasswordLoginConfig {
@@ -38,7 +38,7 @@ pub(crate) fn enabled() -> PasswordLoginConfig {
     }
 }
 
-fn origin() -> String {
+pub(crate) fn origin() -> String {
     url::Url::parse(&globals::boot().config().api_external_url)
         .expect("fixture origin")
         .origin()
@@ -53,7 +53,11 @@ fn body(fields: &[(&str, &str)]) -> String {
     form.finish()
 }
 
-async fn post(app: &App, fields: &[(&str, &str)], origin: Option<&str>) -> (u16, ResponseHeaders) {
+pub(crate) async fn post(
+    app: &App,
+    fields: &[(&str, &str)],
+    origin: Option<&str>,
+) -> (u16, ResponseHeaders) {
     let body = body(fields);
     let call = Call {
         method: "post",
@@ -77,13 +81,13 @@ async fn sign_in(app: &App, email: &str, password: &str) -> (u16, ResponseHeader
     .await
 }
 
-fn session_cookie(cookies: &[String]) -> Option<&String> {
+pub(crate) fn session_cookie(cookies: &[String]) -> Option<&String> {
     cookies
         .iter()
         .find(|c| c.starts_with("access_token=") && c.contains("HttpOnly"))
 }
 
-fn claims(cookie: &str) -> serde_json::Value {
+pub(crate) fn claims(cookie: &str) -> serde_json::Value {
     let token = cookie
         .split(';')
         .next()
@@ -94,7 +98,11 @@ fn claims(cookie: &str) -> serde_json::Value {
         .expect("JSON claims")
 }
 
-async fn account(pool: &PgPool, email: &str, expires_at: Option<DateTime<Utc>>) -> UserId {
+pub(crate) async fn account(
+    pool: &PgPool,
+    email: &str,
+    expires_at: Option<DateTime<Utc>>,
+) -> UserId {
     let user_id = UserId::new(uuid::Uuid::new_v4().to_string());
     sqlx::query(
         "INSERT INTO users (id, name, email, roles, status)

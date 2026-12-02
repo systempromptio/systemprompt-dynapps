@@ -207,12 +207,16 @@ pub fn drive_ssr_router(
     )
 }
 
-pub fn bridge_auth_ssr_router(pool: Arc<PgPool>, engine: AdminTemplateEngine) -> Router {
+pub fn bridge_auth_ssr_router(
+    pool: Arc<PgPool>,
+    engine: AdminTemplateEngine,
+    fresh_sign_in: ssr_bridge::FreshSignInRoute,
+) -> Router {
     let db = Arc::new(systemprompt::database::Database::from_pools(
         Arc::clone(&pool),
         Some(Arc::clone(&pool)),
     ));
-    let inner = ssr_bridge::routes()
+    let inner = ssr_bridge::routes(fresh_sign_in)
         .layer(Extension(engine))
         .layer(Extension(
             systemprompt::oauth::repository::ClientRepository::new(&db),

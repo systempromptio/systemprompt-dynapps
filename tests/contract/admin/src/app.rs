@@ -54,7 +54,7 @@ fn session_service(pool: &Arc<PgPool>) -> Arc<SessionCreationService> {
     ))
 }
 
-fn sso_deps(pool: &Arc<PgPool>, database: &Arc<Database>) -> identity::SsoDeps {
+fn sso_deps(pool: &Arc<PgPool>, database: &Arc<Database>, sso: Sso) -> identity::SsoDeps {
     let sessions = session_service(pool);
     let boot = globals::boot();
     let ctx = systemprompt::sso::SsoHookContext {
@@ -68,11 +68,15 @@ fn sso_deps(pool: &Arc<PgPool>, database: &Arc<Database>) -> identity::SsoDeps {
         database,
         Arc::from(globals::OAUTH_PEPPER),
     );
-    identity::SsoDeps {
-        driver: Some(
+    let driver = match sso {
+        Sso::Fixture => Some(
             systemprompt::sso::SsoDriver::discover(&ctx, oauth, Arc::clone(&sessions))
                 .expect("SSO provider discovery"),
         ),
+        Sso::Off => None,
+    };
+    identity::SsoDeps {
+        driver,
         cookie: systemprompt::api::services::session_cookie::SessionCookie::from_config(
             boot.config_arc(),
         ),
@@ -103,9 +107,23 @@ fn core_planes(
     )
 }
 
+// Whether the instance under test has the fixture's SSO provider (Entra) or
+// none at all.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Sso {
+    Fixture,
+    Off,
+}
+
 impl App {
     pub(crate) fn new(pool: &Arc<PgPool>, credentials: Credentials) -> Self {
-        Self::build(pool, credentials, None, PasswordLoginConfig::default())
+        Self::build(
+            pool,
+            credentials,
+            None,
+            PasswordLoginConfig::default(),
+            Sso::Fixture,
+        )
     }
 
     // The admin plane as an instance whose `password-login.yaml` reads as
@@ -116,7 +134,18 @@ impl App {
         credentials: Credentials,
         password_login: PasswordLoginConfig,
     ) -> Self {
-        Self::build(pool, credentials, None, password_login)
+        Self::build(pool, credentials, None, password_login, Sso::Fixture)
+    }
+
+    // An instance with no SSO provider at all, as one that signs people in
+    // only with email and password: the login page shows no Entra button and
+    // the device link sends a stale sign-in to `/admin/login`.
+    pub(crate) fn without_sso(
+        pool: &Arc<PgPool>,
+        credentials: Credentials,
+        password_login: PasswordLoginConfig,
+    ) -> Self {
+        Self::build(pool, credentials, None, password_login, Sso::Off)
     }
 
     // The document store's routes beside the admin plane: the user-facing
@@ -132,6 +161,7 @@ impl App {
             credentials,
             Some(documents),
             PasswordLoginConfig::default(),
+            Sso::Fixture,
         )
     }
 
@@ -140,6 +170,7 @@ impl App {
         credentials: Credentials,
         documents: Option<DocumentsMount>,
         password_login: PasswordLoginConfig,
+        sso: Sso,
     ) -> Self {
         let database = Arc::new(Database::from_pools(
             Arc::clone(pool),
@@ -179,7 +210,11 @@ impl App {
                 admin::service_accounts(pool, pool, Arc::clone(globals::boot().secrets())),
             ))
             .merge(platform::bridge_identity_router(Arc::clone(pool)));
-        let sso_deps = sso_deps(pool, &database);
+        let sso_deps = sso_deps(pool, &database, sso);
+        let fresh_sign_in = match sso {
+            Sso::Fixture => platform::routes::ssr_bridge::FreshSignInRoute::Entra,
+            Sso::Off => platform::routes::ssr_bridge::FreshSignInRoute::LoginPage,
+        };
         // Core layers `Option<Arc<AiService>>` onto every extension router;
         // `None` is an instance without inference configured.
         let ssr = admin::admin_ssr_router(
@@ -201,7 +236,8 @@ impl App {
             },
         )
         .layer(axum::Extension(None::<Arc<systemprompt::ai::AiService>>));
-        let bridge_auth = admin::bridge_auth_ssr_router(Arc::clone(pool), engine.clone());
+        let bridge_auth =
+            admin::bridge_auth_ssr_router(Arc::clone(pool), engine.clone(), fresh_sign_in);
 
         // Core layers the governance engine and artifact ingest onto every
         // extension router; hooks, secrets and share sit outside the route

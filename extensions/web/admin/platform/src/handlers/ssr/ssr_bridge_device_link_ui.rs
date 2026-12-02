@@ -13,8 +13,10 @@
 //! at-rest pepper. Only a browser sign-in approves one, and only a recent one:
 //! past a day the page first sends the person through Entra with `max_age`, so
 //! the UI session starts from a fresh sign-in and its step-up does not fire
-//! while it lasts. A refused request is an error page that says why; nothing
-//! is issued.
+//! while it lasts. An instance without an SSO provider sends the person to
+//! its own login page instead, with `reauth=1` so the page signs them in again
+//! over the stale session. A refused request is an error page that says why;
+//! nothing is issued.
 
 use axum::response::{IntoResponse, Redirect, Response};
 use chrono::{DateTime, Utc};
@@ -31,6 +33,16 @@ const PAGE_PATH: &str = "/bridge-auth/device-link";
 const ENTRA_START: &str = "/admin/auth/entra/start";
 const FRESH_SIGN_IN_SECS: i64 = 86_400;
 const ENTRA_MAX_AGE_SECS: &str = "86399";
+const LOGIN_PAGE: &str = "/admin/login";
+
+/// Where the device link sends a person whose browser sign-in is too old to
+/// approve a UI session. The composition root picks it once: `Entra` when
+/// the Entra provider is enabled, `LoginPage` otherwise.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FreshSignInRoute {
+    Entra,
+    LoginPage,
+}
 
 #[derive(Debug, Deserialize, Serialize)]
 pub(crate) struct UiSessionParams {
@@ -183,10 +195,12 @@ async fn check_request(
     Ok(redirect_uri)
 }
 
-// Why: core's SSO start keeps `redirect` only as a same-origin path
-// (`sanitize_return_to`), so the page and its request are re-encoded here
-// rather than echoed from the raw query.
+// Why: core's SSO start and the login page keep `redirect` only as a
+// same-origin path (`sanitize_return_to`, `sanitize_login_redirect`, which
+// drops anything but visible ASCII), so the page and its request are
+// re-encoded here rather than echoed from the raw query.
 pub(super) fn fresh_sign_in(
+    route: FreshSignInRoute,
     redirect: Option<&str>,
     ui: &UiSessionParams,
     replaces: Option<&str>,
@@ -206,9 +220,21 @@ pub(super) fn fresh_sign_in(
         }
     }
     let return_to = format!("{PAGE_PATH}?{}", page.finish());
-    let start = form_urlencoded::Serializer::new(String::new())
-        .append_pair("max_age", ENTRA_MAX_AGE_SECS)
-        .append_pair("redirect", &return_to)
-        .finish();
-    Redirect::to(&format!("{ENTRA_START}?{start}")).into_response()
+    let location = match route {
+        FreshSignInRoute::Entra => {
+            let start = form_urlencoded::Serializer::new(String::new())
+                .append_pair("max_age", ENTRA_MAX_AGE_SECS)
+                .append_pair("redirect", &return_to)
+                .finish();
+            format!("{ENTRA_START}?{start}")
+        },
+        FreshSignInRoute::LoginPage => {
+            let login = form_urlencoded::Serializer::new(String::new())
+                .append_pair("redirect", &return_to)
+                .append_pair("reauth", "1")
+                .finish();
+            format!("{LOGIN_PAGE}?{login}")
+        },
+    };
+    Redirect::to(&location).into_response()
 }

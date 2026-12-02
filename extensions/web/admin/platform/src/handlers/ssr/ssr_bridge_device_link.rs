@@ -86,6 +86,7 @@ pub(crate) async fn device_link_page(
     Extension(user_ctx): Extension<UserContext>,
     Extension(engine): Extension<AdminTemplateEngine>,
     Extension(clients): Extension<ClientRepository>,
+    Extension(route): Extension<super::ssr_bridge_device_link_ui::FreshSignInRoute>,
     Query(query): Query<DeviceLinkQuery>,
 ) -> AdminHtmlResult<Response> {
     let redirect_host = match query.redirect.as_deref() {
@@ -103,6 +104,7 @@ pub(crate) async fn device_link_page(
         )
     {
         return Ok(fresh_sign_in(
+            route,
             query.redirect.as_deref(),
             &query.ui,
             query.replaces.as_deref(),
@@ -135,6 +137,7 @@ pub(crate) async fn device_link_approve(
     Extension(engine): Extension<AdminTemplateEngine>,
     Extension(boot): Extension<ExtensionBoot>,
     Extension(clients): Extension<ClientRepository>,
+    Extension(route): Extension<super::ssr_bridge_device_link_ui::FreshSignInRoute>,
     State(pool): State<Arc<PgPool>>,
     Form(form): Form<DeviceLinkApproveForm>,
 ) -> AdminHtmlResult<Response> {
@@ -162,6 +165,7 @@ pub(crate) async fn device_link_approve(
             },
             Gate::StaleSignIn => {
                 return Ok(fresh_sign_in(
+                    route,
                     form.redirect.as_deref(),
                     &form.ui,
                     form.replaces.as_deref(),
