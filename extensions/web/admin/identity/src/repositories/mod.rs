@@ -4,6 +4,7 @@
 //! federated identities, manual roles, settings, revocation), groups and
 //! projects with their members and AD mappings, the role holder and
 //! entitlement reads, the people-usage rollups, developer login codes, the
+//! password credentials of the email and password sign-in, the
 //! `groups.yaml` declaration (`config`) and the `groups` sync plane that
 //! projects it (`sync_planes`).
 //!
@@ -13,6 +14,8 @@
 pub mod config;
 pub mod dev_login;
 pub mod groups;
+pub mod password_accounts;
+pub mod password_login;
 pub mod people_usage;
 pub mod projects;
 pub mod provider_credentials;

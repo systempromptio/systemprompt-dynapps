@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE password_credentials\n              SET password_hash = $2::text, failed_attempts = 0, locked_until = NULL,\n                  updated_at = CURRENT_TIMESTAMP\n            WHERE user_id = $1::text",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5b73f9c27ab0c26ae4676bd149448cc6f27547f362ab6e758e37cbb0a3b6876b"
+}

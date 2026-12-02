@@ -13,7 +13,8 @@ use systemprompt_web_admin_identity::password_login_config::{
     PASSWORD_LOGIN_FILE, PasswordLoginConfig, PasswordLoginConfigError,
 };
 use systemprompt_web_admin_identity::password_secret::{
-    GENERATED_PASSWORD_LEN, PASSWORD_ALPHABET, generate_password, hash_password, password_matches,
+    DUMMY_PASSWORD_HASH, GENERATED_PASSWORD_LEN, PASSWORD_ALPHABET, generate_password,
+    hash_password, password_matches,
 };
 
 fn services_dir_with(contents: Option<&str>) -> tempfile::TempDir {
@@ -181,4 +182,16 @@ fn password_login_hashes_are_salted() {
     assert_ne!(a, b, "each hash carries its own salt");
     assert!(password_matches("same", &a));
     assert!(password_matches("same", &b));
+}
+
+#[test]
+fn password_login_dummy_hash_costs_what_a_real_one_does() {
+    let real = hash_password("anything").expect("hash");
+    let algorithm_and_cost = |hash: &str| hash.rsplitn(3, '$').nth(2).map(str::to_owned);
+    assert_eq!(
+        algorithm_and_cost(DUMMY_PASSWORD_HASH),
+        algorithm_and_cost(&real),
+        "an unknown email must cost the same argon2 work as a known one"
+    );
+    assert!(!password_matches("", DUMMY_PASSWORD_HASH));
 }

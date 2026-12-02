@@ -1,0 +1,119 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.id AS \"user_id!: UserId\",\n                  u.email AS \"email!\",\n                  COALESCE(u.display_name, u.name) AS \"display_name!\",\n                  u.roles AS \"roles!: Vec<String>\",\n                  u.status AS \"status!\",\n                  c.password_hash AS \"password_hash!\",\n                  c.expires_at AS \"expires_at?\",\n                  c.locked_until AS \"locked_until?\",\n                  c.disabled_at AS \"disabled_at?\"\n             FROM password_credentials c\n             JOIN users u ON u.id = c.user_id\n            WHERE u.email = $1::text",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id!: UserId",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "email!",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "display_name!",
+        "type_info": "Varchar",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "roles!: Vec<String>",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "roles"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "password_hash!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "password_credentials",
+            "name": "password_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "expires_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "password_credentials",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "locked_until?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "password_credentials",
+            "name": "locked_until"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "disabled_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "password_credentials",
+            "name": "disabled_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "c689a4228db9a20b0e21b1ef9b45eb65701fc76a8b60b05da480ca69e6b04ac3"
+}
