@@ -159,6 +159,25 @@ impl PasswordLoginConfig {
         })
     }
 
+    // Why: core links an SSO sign-in to the account owning its email before
+    // any extension hook runs (`resolve_federated`), so a password account
+    // beside a linking provider could end up with two sign-in methods.
+    #[must_use]
+    pub fn beside_sso(self, sso_links_by_email: bool) -> Self {
+        if self.enabled && sso_links_by_email {
+            tracing::error!(
+                file = PASSWORD_LOGIN_FILE,
+                "password sign-in stays off: an SSO provider links accounts by email \
+                 (link_by_email: true), and one email has one sign-in method"
+            );
+            return Self {
+                enabled: false,
+                ..self
+            };
+        }
+        self
+    }
+
     #[must_use]
     pub fn lock_duration(&self) -> chrono::Duration {
         chrono::Duration::minutes(i64::from(self.lock_minutes))

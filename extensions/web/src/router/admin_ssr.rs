@@ -31,6 +31,8 @@ pub(crate) fn build(
 ) -> Option<SsrRouters> {
     let documents_enabled = documents.enabled;
     let fresh_sign_in = fresh_sign_in_route(&sso_deps);
+    let password_login = PasswordLoginConfig::load_password_login_or_off(db.boot.services_root())
+        .beside_sso(sso_deps.links_by_email());
     let paths = super::pools::app_paths(&db.boot)?;
     let admin_dir = paths.storage().files().join("admin");
     let engine = systemprompt_web_admin_core::templates::AdminTemplateEngine::new(
@@ -51,9 +53,7 @@ pub(crate) fn build(
             files: Arc::clone(&db.files),
             boot: db.boot.clone(),
             ai: Arc::clone(&db.ai),
-            password_login: Arc::new(PasswordLoginConfig::load_password_login_or_off(
-                db.boot.services_root(),
-            )),
+            password_login: Arc::new(password_login),
         },
     );
     Some(SsrRouters {

@@ -7,5 +7,6 @@
 pub mod account_ssr;
 mod admin_groups;
 pub mod api;
+pub mod password_accounts_ssr;
 pub mod people_ssr;
 pub mod public;

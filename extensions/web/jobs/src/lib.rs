@@ -14,6 +14,9 @@
 //!   consumed by the SSR layer.
 //! - **Analytics / housekeeping** ([`ContentAnalyticsAggregationJob`],
 //!   [`SecretMigrationJob`]) — periodic rollups and one-shot migrations.
+//! - **Access lifecycle** ([`AccessExpiryJob`], [`PasswordLoginExpiryJob`]) —
+//!   the hourly sweeps that make validity windows and password account expiries
+//!   bind on credentials already handed out.
 //! - **Data lifecycle** ([`RetentionDailyReportJob`], [`AuditChainVerifyJob`],
 //!   [`RetentionExportWeeklyJob`], [`RetentionExportMonthlyJob`]) — measures,
 //!   archives and health-checks the retention-managed tables; see
@@ -37,6 +40,7 @@ mod gateway_overhead;
 mod governance_bootstrap;
 mod ingestion;
 mod llms_txt;
+mod password_login_expiry;
 mod prerender;
 mod publish;
 mod retention;
@@ -64,6 +68,7 @@ pub use gateway_overhead::GatewayOverheadRollupJob;
 pub use governance_bootstrap::GovernanceBootstrapJob;
 pub use ingestion::{ContentIngestionJob, release_key};
 pub use llms_txt::LlmsTxtGenerationJob;
+pub use password_login_expiry::{PasswordExpirySweep, PasswordLoginExpiryJob};
 pub use prerender::SiteContentPrerenderJob;
 pub use publish::{PublishPipelineJob, SiteRenderJob};
 pub use retention::{

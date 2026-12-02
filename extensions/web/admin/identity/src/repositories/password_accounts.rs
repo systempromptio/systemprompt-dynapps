@@ -4,6 +4,11 @@
 //! The list is every password account, by email. The expired list is every
 //! account past its expiry that is still active or not yet disabled: what
 //! the expiry job has left to close.
+//!
+//! One email has one sign-in method, so an email any `users` row holds,
+//! whatever its status, is in use. Deactivating a person touches only one
+//! who holds a password credential, so the password accounts page can never
+//! close an SSO account.
 
 use chrono::{DateTime, Utc};
 use sqlx::PgPool;
@@ -64,4 +69,31 @@ pub async fn list_expired_password_users(
     )
     .fetch_all(pool)
     .await
+}
+
+pub async fn email_in_use(pool: &PgPool, email: &str) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT EXISTS (SELECT 1 FROM users WHERE email = $1::text) AS "in_use!""#,
+        email,
+    )
+    .fetch_one(pool)
+    .await
+}
+
+pub async fn deactivate_password_user(
+    pool: &PgPool,
+    user_id: &UserId,
+    now: DateTime<Utc>,
+) -> Result<bool, sqlx::Error> {
+    let updated = sqlx::query!(
+        r#"UPDATE users SET status = 'inactive', updated_at = $2::timestamptz
+            WHERE id = $1::text
+              AND status = 'active'
+              AND EXISTS (SELECT 1 FROM password_credentials c WHERE c.user_id = $1::text)"#,
+        user_id.as_str(),
+        now,
+    )
+    .execute(pool)
+    .await?;
+    Ok(updated.rows_affected() == 1)
 }

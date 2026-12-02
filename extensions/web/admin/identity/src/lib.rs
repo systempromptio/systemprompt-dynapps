@@ -10,8 +10,8 @@
 //!   with the `groups.yaml` declaration it projects.
 //! - [`routes`] — the route fragments the admin composition root merges: the
 //!   users, groups, projects, roles and access-control pages and API, the
-//!   profile page, and the Entra ID, developer and email and password sign-in
-//!   routes.
+//!   profile page, the password accounts page, and the Entra ID, developer and
+//!   email and password sign-in routes.
 //! - [`sso`] — the Entra ID OIDC provider of core's SSO driver and the event
 //!   sink that records their sign-ins.
 //! - [`password_login_config`] — the `password-login.yaml` switch of the email
@@ -19,7 +19,8 @@
 //! - [`password_secret`] — generating, hashing (argon2id) and checking a
 //!   password.
 //! - [`authz`] — the group, project and role subject-attribute providers.
-//! - [`services`] — the bridge profile the profile page renders.
+//! - [`services`] — the bridge profile the profile page renders, and creating,
+//!   resetting and closing password accounts.
 //! - [`sign_out`] — ending the browser session a sign-out request carries.
 //! - [`notifications`] — the `group:<id>` notification audience resolver.
 //!
@@ -43,5 +44,6 @@ pub mod sso;
 pub use handlers::dev_login::{
     DEV_LOGIN_PATH, dev_login_allowed, dev_login_enabled, dev_login_url,
 };
+pub use handlers::password_accounts::PASSWORD_ACCOUNTS_PATH;
 pub use handlers::password_login::{PASSWORD_LOGIN_PATH, sanitize_login_redirect};
 pub use handlers::sso_alias::SsoDeps;

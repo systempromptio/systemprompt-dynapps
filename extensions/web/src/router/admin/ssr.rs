@@ -4,8 +4,9 @@
 //! Account routes are identity-scoped rather than admin-gated: each handler
 //! resolves per request what the viewer may see, and 404s a conversation they
 //! do not own. The Entra ID, developer and email and password sign-in routes
-//! answer before any session exists, beside the login page; the password one
-//! is mounted only when `password-login.yaml` turns it on. The platform section
+//! answer before any session exists, beside the login page; the password one,
+//! and the platform admins' password accounts page, are mounted only when
+//! `password-login.yaml` turns it on. The platform section
 //! holds the installable units declared in `services/*.yaml`, the gateway that
 //! routes model traffic to their providers, and the configuration, lifecycle,
 //! sync and observability pages; the gateway policy editor writes
@@ -32,7 +33,9 @@ use systemprompt_web_admin_core::templates::AdminTemplateEngine;
 use systemprompt_web_admin_governance::routes::ssr_governance;
 use systemprompt_web_admin_identity::SsoDeps;
 use systemprompt_web_admin_identity::password_login_config::PasswordLoginConfig;
-use systemprompt_web_admin_identity::routes::{account_ssr, people_ssr, public as sign_in};
+use systemprompt_web_admin_identity::routes::{
+    account_ssr, password_accounts_ssr, people_ssr, public as sign_in,
+};
 use systemprompt_web_admin_platform::document_class::DeclaredClasses;
 use systemprompt_web_admin_platform::routes::{drive_user, platform_ssr, ssr_bridge};
 use systemprompt_web_admin_platform::service_accounts::ServiceAccounts;
@@ -63,8 +66,10 @@ pub fn admin_ssr_router(db: &DbPool, pool: Arc<PgPool>, deps: AdminSsrDeps) -> R
         ai,
         password_login,
     } = deps;
+    let engine = engine.with_password_accounts_enabled(password_login.enabled);
     let inner = overview::routes()
         .merge(people_routes())
+        .merge(password_accounts_routes(db, &password_login))
         .merge(ai_activity_routes())
         .merge(analysis_routes())
         .merge(governance_routes())
@@ -128,6 +133,17 @@ fn public_routes(
         axum_middleware::from_fn_with_state(pool, middleware::user_context_middleware),
     );
     login.merge(sign_in::sign_in_routes(profile, password_login))
+}
+
+fn password_accounts_routes(
+    db: &DbPool,
+    password_login: &Arc<PasswordLoginConfig>,
+) -> Router<Arc<PgPool>> {
+    password_accounts_ssr::routes(password_accounts_ssr::PasswordAccountsDeps {
+        config: Arc::clone(password_login),
+        users: UserRepository::new(db),
+        db: Arc::clone(db),
+    })
 }
 
 fn ai_activity_routes() -> Router<Arc<PgPool>> {

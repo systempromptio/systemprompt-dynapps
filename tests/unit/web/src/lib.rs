@@ -34,7 +34,7 @@
 //!   delta
 //! - the developer login link's gate, code hash, and printed URL
 //! - the email and password sign-in's switch file, generated password and
-//!   argon2id hash
+//!   argon2id hash, and the password accounts' email, expiry and role rules
 //! - the console tier: which role sets reach the admin dashboard unscoped, the
 //!   AD group glob that grants roles, and the history scope that widens for it
 //! - the two front-end gates that used to be shell scripts and then in-crate
@@ -178,6 +178,8 @@ mod overview;
 mod page_window;
 #[cfg(test)]
 mod paper_metadata;
+#[cfg(test)]
+mod password_accounts_pure;
 #[cfg(test)]
 mod password_login_pure;
 

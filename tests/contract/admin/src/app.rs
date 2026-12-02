@@ -85,6 +85,16 @@ fn sso_deps(pool: &Arc<PgPool>, database: &Arc<Database>, sso: Sso) -> identity:
     }
 }
 
+// The SSO dependencies of an instance with the fixture's provider (Entra, as
+// `services/web/config/entra-oidc.yaml` configures it).
+pub(crate) fn fixture_sso_deps(pool: &Arc<PgPool>) -> identity::SsoDeps {
+    let database = Arc::new(Database::from_pools(
+        Arc::clone(pool),
+        Some(Arc::clone(pool)),
+    ));
+    sso_deps(pool, &database, Sso::Fixture)
+}
+
 // Core's three planes over the fixture services tree, as the runtime builds
 // them for the extension router.
 fn core_planes(
@@ -410,11 +420,16 @@ impl App {
             .filter_map(|v| v.to_str().ok())
             .map(ToOwned::to_owned)
             .collect();
+        let cache_control = headers
+            .get("cache-control")
+            .and_then(|v| v.to_str().ok())
+            .map(ToOwned::to_owned);
         (
             status,
             ResponseHeaders {
                 location,
                 set_cookie,
+                cache_control,
             },
         )
     }
@@ -477,6 +492,7 @@ impl App {
 pub(crate) struct ResponseHeaders {
     pub location: Option<String>,
     pub set_cookie: Vec<String>,
+    pub cache_control: Option<String>,
 }
 
 #[derive(Clone, Copy)]

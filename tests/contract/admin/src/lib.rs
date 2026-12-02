@@ -92,6 +92,10 @@ mod m365_sim;
 #[cfg(test)]
 mod mcp_detail_contract;
 #[cfg(test)]
+mod password_accounts_contract;
+#[cfg(test)]
+mod password_accounts_lifecycle_contract;
+#[cfg(test)]
 mod password_login_contract;
 #[cfg(test)]
 mod password_login_store_contract;
