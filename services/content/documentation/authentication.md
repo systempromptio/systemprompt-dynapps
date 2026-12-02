@@ -260,8 +260,9 @@ An instance can also sign people in with an **email and a password**. It is one 
 
 ```yaml
 enabled: true            # without the file, or false, nothing below exists
-max_failures: 5          # wrong passwords before the account locks
-lock_minutes: 15
+lockout:
+  max_failures: 5        # wrong passwords before the account locks
+  lock_minutes: 15
 allowed_roles: []        # roles every password account gets besides `user`; never admin or a manage role
 default_group: demo      # group every password account joins
 default_expiry_days: 30  # prefilled expiry; empty = never expires
@@ -269,7 +270,7 @@ default_expiry_days: 30  # prefilled expiry; empty = never expires
 
 - **Who creates accounts.** Nobody signs up. A `platform_admin` creates, resets and disables them at `/admin/password-accounts` (an `admin` without `platform_admin` gets 403; a user without the console is sent to their profile). The generated password is shown once, in the response to that action, and is never stored, logged or put in a URL: the table `password_credentials` keeps only its argon2id hash.
 - **Signing in.** `/admin/login` shows the form; `POST /admin/auth/password/login` mints the same browser session as an SSO sign-in, with `auth_time` the moment of the sign-in, so permissions, groups, the device link and DynWork behave the same. A wrong password, an unknown email and a locked account give the same answer (`?password=invalid`); `expired` and `disabled` are told only to the right password.
-- **Lockout and expiry.** `max_failures` wrong passwords lock the account for `lock_minutes`. The hourly job `password_login_expiry` deactivates accounts past their expiry and revokes their sessions and credentials; disabling does it at once.
+- **Lockout and expiry.** `lockout.max_failures` wrong passwords lock the account for `lockout.lock_minutes`. Unknown keys make the file invalid, and an invalid file keeps the sign-in off (logged). The hourly job `password_login_expiry` deactivates accounts past their expiry and revokes their sessions and credentials; disabling does it at once.
 - **One email, one sign-in method.** An email that already has an account (from SSO or not) cannot get a password, and core refuses an SSO sign-in with the email of a password account (`email_in_use`). Because core would let an SSO provider with `link_by_email: true` claim such an account, password sign-in **stays off**, with the reason in the log, while any SSO provider has `link_by_email: true`. The shipped `entra-oidc.yaml` has it on, so an instance that wants both must set it to `false`.
 - **When it is off.** The route and the admin page are not mounted: a signed-in caller gets 404 and an anonymous one is sent to the login page like any other protected path, and the login page is unchanged. Production instances that only use Entra do not ship the file.
 - **DynWork.** The device link needs a browser sign-in from the last 24 hours. Without an SSO provider, an older one sends the person to `/admin/login?redirect=…&reauth=1`, and after the password sign-in they return to the same link. Set `security.ui_session.step_up_max_age_secs` equal to `absolute_secs` on such an instance, or Drive actions that need a recent sign-in will ask for the link again.
