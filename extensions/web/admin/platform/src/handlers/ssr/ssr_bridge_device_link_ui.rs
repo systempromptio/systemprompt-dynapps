@@ -255,7 +255,9 @@ async fn check_request(
 // Why: core's SSO start and the login page keep `redirect` only as a
 // same-origin path (`sanitize_return_to`, `sanitize_login_redirect`, which
 // drops anything but visible ASCII), so the page and its request are
-// re-encoded here rather than echoed from the raw query.
+// re-encoded here rather than echoed from the raw query. The route is
+// settled before any encoding starts: `form_urlencoded::Serializer` is not
+// `Send`, so it must not live across the lookup's await.
 pub(super) async fn fresh_sign_in(
     fresh: &FreshSignIn,
     user_id: &UserId,
@@ -263,6 +265,16 @@ pub(super) async fn fresh_sign_in(
     ui: &UiSessionParams,
     replaces: Option<&str>,
 ) -> AdminHtmlResult<Response> {
+    let route = fresh.route(user_id).await?;
+    Ok(fresh_sign_in_redirect(route, redirect, ui, replaces))
+}
+
+fn fresh_sign_in_redirect(
+    route: FreshSignInRoute,
+    redirect: Option<&str>,
+    ui: &UiSessionParams,
+    replaces: Option<&str>,
+) -> Response {
     let mut page = form_urlencoded::Serializer::new(String::new());
     for (name, value) in [
         ("redirect", redirect),
@@ -278,7 +290,7 @@ pub(super) async fn fresh_sign_in(
         }
     }
     let return_to = format!("{PAGE_PATH}?{}", page.finish());
-    let location = match fresh.route(user_id).await? {
+    let location = match route {
         FreshSignInRoute::Entra => {
             let start = form_urlencoded::Serializer::new(String::new())
                 .append_pair("max_age", ENTRA_MAX_AGE_SECS)
@@ -294,5 +306,5 @@ pub(super) async fn fresh_sign_in(
             format!("{LOGIN_PAGE}?{login}")
         },
     };
-    Ok(Redirect::to(&location).into_response())
+    Redirect::to(&location).into_response()
 }
