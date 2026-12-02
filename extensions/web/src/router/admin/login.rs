@@ -37,6 +37,10 @@ struct LoginContext<'a> {
     reauth: bool,
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "each argument is one axum extractor the sign-in page needs; bundling them would add a state type used by this handler alone"
+)]
 pub(super) async fn login_page(
     user_ctx: Option<Extension<UserContext>>,
     Extension(engine): Extension<AdminTemplateEngine>,
