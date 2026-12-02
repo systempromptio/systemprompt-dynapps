@@ -17,11 +17,19 @@
             <div>
                 <div class="sp-auth-badge">Dynapps &middot; Internal AI Gateway</div>
                 <h2 class="sp-section__title">Welcome</h2>
+                {{#if password_login_enabled}}
+                <p>
+                    This is Dynapps' AI gateway. Sign in with the email and password
+                    your administrator gave you{{#if sso_oidc_enabled}}, or with your
+                    Dynapps work account through single sign-on{{/if}}.
+                </p>
+                {{else}}
                 <p>
                     This is Dynapps' internal AI gateway. Sign in with your
                     Dynapps work account through single sign-on. No passwords are created
                     or stored here.
                 </p>
+                {{/if}}
 
                 <details class="sp-auth-more">
                 <summary>How sign-in works, recovery, and enterprise options</summary>
@@ -73,10 +81,32 @@
                             <a id="sso-oidc-btn" class="sp-btn sp-btn--primary sp-u-w-full" href="/admin/auth/entra/start{{#if redirect_encoded}}?redirect={{redirect_encoded}}{{/if}}">Sign in with Microsoft</a>
                         </div>
                         {{/if}}
+                        {{#if password_login_enabled}}
+                        <form id="password-login-form" class="sp-form-grid" method="post" action="/admin/auth/password/login">
+                            <div class="sp-form-field">
+                                <label class="sp-form-label" for="password-login-email">Email</label>
+                                <input class="sp-field-input" id="password-login-email" type="email" name="email" required maxlength="320" autocomplete="username">
+                            </div>
+                            <div class="sp-form-field">
+                                <label class="sp-form-label" for="password-login-password">Password</label>
+                                <input class="sp-field-input" id="password-login-password" type="password" name="password" required maxlength="1024" autocomplete="current-password">
+                            </div>
+                            {{#if redirect}}
+                            <input type="hidden" name="redirect" value="{{redirect}}">
+                            {{/if}}
+                            {{#if reauth}}
+                            <input type="hidden" name="reauth" value="1">
+                            {{/if}}
+                            <div class="sp-form-actions">
+                                <button type="submit" class="sp-btn {{#if sso_oidc_enabled}}sp-btn--secondary{{else}}sp-btn--primary{{/if}} sp-u-w-full">Sign in with email</button>
+                            </div>
+                        </form>
+                        {{else}}
                         {{#if sso_oidc_enabled}}
                         <p class="sp-login-switch">Your Dynapps Entra ID account is the only sign-in.</p>
                         {{else}}
                         <p class="sp-login-switch">Single sign-on is not configured on this instance. Contact the platform team.</p>
+                        {{/if}}
                         {{/if}}
                         {{#if dev_login_enabled}}
                         <p class="sp-login-switch">Development instance: run <code>just dev-login &lt;user&gt;</code> and open the printed link.</p>

@@ -33,7 +33,7 @@ use systemprompt_web_admin_core::types::UserContext;
 use systemprompt_web_admin_core::ssr::helpers::branding_context;
 use systemprompt_web_shared::BrandingConfig;
 
-use super::ssr_bridge_device_link_ui::{Gate, UiSessionParams, fresh_sign_in, gate};
+use super::ssr_bridge_device_link_ui::{FreshSignIn, Gate, UiSessionParams, fresh_sign_in, gate};
 
 #[derive(Debug, Deserialize)]
 pub(crate) struct DeviceLinkQuery {
@@ -86,6 +86,7 @@ pub(crate) async fn device_link_page(
     Extension(user_ctx): Extension<UserContext>,
     Extension(engine): Extension<AdminTemplateEngine>,
     Extension(clients): Extension<ClientRepository>,
+    Extension(fresh): Extension<FreshSignIn>,
     Query(query): Query<DeviceLinkQuery>,
 ) -> AdminHtmlResult<Response> {
     let redirect_host = match query.redirect.as_deref() {
@@ -102,11 +103,14 @@ pub(crate) async fn device_link_page(
             Gate::StaleSignIn
         )
     {
-        return Ok(fresh_sign_in(
+        return fresh_sign_in(
+            &fresh,
+            &user_ctx.user_id,
             query.redirect.as_deref(),
             &query.ui,
             query.replaces.as_deref(),
-        ));
+        )
+        .await;
     }
 
     let branding = branding_context(&engine).branding;
@@ -135,6 +139,7 @@ pub(crate) async fn device_link_approve(
     Extension(engine): Extension<AdminTemplateEngine>,
     Extension(boot): Extension<ExtensionBoot>,
     Extension(clients): Extension<ClientRepository>,
+    Extension(fresh): Extension<FreshSignIn>,
     State(pool): State<Arc<PgPool>>,
     Form(form): Form<DeviceLinkApproveForm>,
 ) -> AdminHtmlResult<Response> {
@@ -161,11 +166,14 @@ pub(crate) async fn device_link_approve(
                 bridge::issue_device_link_code(&pool, &user_ctx.user_id, grant).await?
             },
             Gate::StaleSignIn => {
-                return Ok(fresh_sign_in(
+                return fresh_sign_in(
+                    &fresh,
+                    &user_ctx.user_id,
                     form.redirect.as_deref(),
                     &form.ui,
                     form.replaces.as_deref(),
-                ));
+                )
+                .await;
             },
         },
     };

@@ -33,6 +33,8 @@ const IDENTITY_ACCOUNT_SRC: &str =
     include_str!("../../../../extensions/web/admin/identity/src/routes/account_ssr.rs");
 const IDENTITY_PUBLIC_SRC: &str =
     include_str!("../../../../extensions/web/admin/identity/src/routes/public.rs");
+const IDENTITY_PASSWORD_ACCOUNTS_SRC: &str =
+    include_str!("../../../../extensions/web/admin/identity/src/routes/password_accounts_ssr.rs");
 const MANAGED_SRC: &str =
     include_str!("../../../../extensions/web/admin/catalog/src/routes/managed_resources.rs");
 const CATALOG_API_SRC: &str =
@@ -119,6 +121,7 @@ pub(crate) fn mounted_routes() -> Vec<MountedRoute> {
         (IDENTITY_PEOPLE_SRC, SSR_PREFIX),
         (IDENTITY_ACCOUNT_SRC, SSR_PREFIX),
         (IDENTITY_PUBLIC_SRC, SSR_PREFIX),
+        (IDENTITY_PASSWORD_ACCOUNTS_SRC, SSR_PREFIX),
         (SSR_SRC, SSR_PREFIX),
         (ANALYTICS_OVERVIEW_SRC, SSR_PREFIX),
         (ANALYTICS_ACTIVITY_SRC, SSR_PREFIX),

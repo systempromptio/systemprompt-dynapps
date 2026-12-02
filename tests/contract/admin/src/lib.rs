@@ -41,6 +41,8 @@ mod baseline;
 #[cfg(test)]
 mod bridge_device_link_contract;
 #[cfg(test)]
+mod bridge_device_link_password_contract;
+#[cfg(test)]
 mod bridge_device_link_person_contract;
 #[cfg(test)]
 mod bridge_whoami_contract;
@@ -89,6 +91,14 @@ mod login_contract;
 mod m365_sim;
 #[cfg(test)]
 mod mcp_detail_contract;
+#[cfg(test)]
+mod password_accounts_contract;
+#[cfg(test)]
+mod password_accounts_lifecycle_contract;
+#[cfg(test)]
+mod password_login_contract;
+#[cfg(test)]
+mod password_login_store_contract;
 #[cfg(test)]
 mod pat_export_contract;
 #[cfg(test)]

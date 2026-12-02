@@ -112,7 +112,7 @@ pub(crate) async fn dev_login_redeem(
     Ok((out, Redirect::to("/admin")).into_response())
 }
 
-fn session_cookie(jwt: &str, max_age: i64, secure: bool) -> String {
+pub(super) fn session_cookie(jwt: &str, max_age: i64, secure: bool) -> String {
     let secure = if secure { "; Secure" } else { "" };
     format!("access_token={jwt}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}{secure}")
 }

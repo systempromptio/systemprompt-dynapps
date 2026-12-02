@@ -56,7 +56,10 @@ allowed_email_domains:
   - systemprompt.io
 
 # Attach a first sign-in to the active local account that owns the asserted
-# (verified) address, instead of provisioning a duplicate.
+# (verified) address, instead of provisioning a duplicate. While this is
+# true the email and password sign-in (password-login.yaml) stays off: one
+# email has one sign-in method, and linking would let SSO claim a password
+# account.
 link_by_email: true
 
 # Demo only: a guest account (ed@systemprompt.io is a guest in the Dynapps

@@ -16,6 +16,11 @@ const FILES: &[&str] = &[
     "extensions/web/admin/identity/src/sso/roles.rs",
     "extensions/web/jobs/src/access_expiry.rs",
     "extensions/cli/dev-login/src/main.rs",
+    "extensions/web/admin/identity/src/handlers/password_login.rs",
+    "extensions/web/admin/identity/src/handlers/password_accounts/mod.rs",
+    "extensions/web/admin/identity/src/services/password_accounts.rs",
+    "extensions/web/jobs/src/password_login_expiry.rs",
+    "extensions/web/src/router/admin/ssr.rs",
 ];
 
 fn fixture() -> GateFixture {

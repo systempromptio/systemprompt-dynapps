@@ -67,6 +67,7 @@ pub fn schema_definitions() -> Vec<SchemaDefinition> {
         SchemaDefinition::sql_only(include_str!("../schema/57_artifact_tool_calls.sql")),
         SchemaDefinition::sql_only(include_str!("../schema/58_artifact_manifests.sql")),
         SchemaDefinition::sql_only(include_str!("../schema/59_drive_handoffs.sql")),
+        SchemaDefinition::sql_only(include_str!("../schema/60_password_credentials.sql")),
     ]
 }
 

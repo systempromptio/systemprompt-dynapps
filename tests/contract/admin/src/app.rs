@@ -18,6 +18,7 @@ use axum::http::{Request, StatusCode};
 use http_body_util::BodyExt as _;
 use sqlx::PgPool;
 use systemprompt_web_admin_identity as identity;
+use systemprompt_web_admin_identity::password_login_config::PasswordLoginConfig;
 use systemprompt_web_admin_platform as platform;
 use systemprompt_web_extension::admin;
 use tower::ServiceExt;
@@ -53,7 +54,7 @@ fn session_service(pool: &Arc<PgPool>) -> Arc<SessionCreationService> {
     ))
 }
 
-fn sso_deps(pool: &Arc<PgPool>, database: &Arc<Database>) -> identity::SsoDeps {
+fn sso_deps(pool: &Arc<PgPool>, database: &Arc<Database>, sso: Sso) -> identity::SsoDeps {
     let sessions = session_service(pool);
     let boot = globals::boot();
     let ctx = systemprompt::sso::SsoHookContext {
@@ -67,17 +68,31 @@ fn sso_deps(pool: &Arc<PgPool>, database: &Arc<Database>) -> identity::SsoDeps {
         database,
         Arc::from(globals::OAUTH_PEPPER),
     );
-    identity::SsoDeps {
-        driver: Some(
+    let driver = match sso {
+        Sso::Fixture => Some(
             systemprompt::sso::SsoDriver::discover(&ctx, oauth, Arc::clone(&sessions))
                 .expect("SSO provider discovery"),
         ),
+        Sso::Off => None,
+    };
+    identity::SsoDeps {
+        driver,
         cookie: systemprompt::api::services::session_cookie::SessionCookie::from_config(
             boot.config_arc(),
         ),
         write_pool: Arc::clone(pool),
         session_service: sessions,
     }
+}
+
+// The SSO dependencies of an instance with the fixture's provider (Entra, as
+// `services/web/config/entra-oidc.yaml` configures it).
+pub(crate) fn fixture_sso_deps(pool: &Arc<PgPool>) -> identity::SsoDeps {
+    let database = Arc::new(Database::from_pools(
+        Arc::clone(pool),
+        Some(Arc::clone(pool)),
+    ));
+    sso_deps(pool, &database, Sso::Fixture)
 }
 
 // Core's three planes over the fixture services tree, as the runtime builds
@@ -102,9 +117,45 @@ fn core_planes(
     )
 }
 
+// Whether the instance under test has the fixture's SSO provider (Entra) or
+// none at all.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Sso {
+    Fixture,
+    Off,
+}
+
 impl App {
     pub(crate) fn new(pool: &Arc<PgPool>, credentials: Credentials) -> Self {
-        Self::build(pool, credentials, None)
+        Self::build(
+            pool,
+            credentials,
+            None,
+            PasswordLoginConfig::default(),
+            Sso::Fixture,
+        )
+    }
+
+    // The admin plane as an instance whose `password-login.yaml` reads as
+    // `password_login`; every other constructor has the sign-in off, as an
+    // instance without the file does.
+    pub(crate) fn with_password_login(
+        pool: &Arc<PgPool>,
+        credentials: Credentials,
+        password_login: PasswordLoginConfig,
+    ) -> Self {
+        Self::build(pool, credentials, None, password_login, Sso::Fixture)
+    }
+
+    // An instance with no SSO provider at all, as one that signs people in
+    // only with email and password: the login page shows no Entra button and
+    // the device link sends a stale sign-in to `/admin/login`.
+    pub(crate) fn without_sso(
+        pool: &Arc<PgPool>,
+        credentials: Credentials,
+        password_login: PasswordLoginConfig,
+    ) -> Self {
+        Self::build(pool, credentials, None, password_login, Sso::Off)
     }
 
     // The document store's routes beside the admin plane: the user-facing
@@ -115,13 +166,21 @@ impl App {
         credentials: Credentials,
         documents: DocumentsMount,
     ) -> Self {
-        Self::build(pool, credentials, Some(documents))
+        Self::build(
+            pool,
+            credentials,
+            Some(documents),
+            PasswordLoginConfig::default(),
+            Sso::Fixture,
+        )
     }
 
     fn build(
         pool: &Arc<PgPool>,
         credentials: Credentials,
         documents: Option<DocumentsMount>,
+        password_login: PasswordLoginConfig,
+        sso: Sso,
     ) -> Self {
         let database = Arc::new(Database::from_pools(
             Arc::clone(pool),
@@ -161,7 +220,8 @@ impl App {
                 admin::service_accounts(pool, pool, Arc::clone(globals::boot().secrets())),
             ))
             .merge(platform::bridge_identity_router(Arc::clone(pool)));
-        let sso_deps = sso_deps(pool, &database);
+        let sso_deps = sso_deps(pool, &database, sso);
+        let fresh_sign_in = admin::bridge_fresh_sign_in(sso == Sso::Fixture, Arc::clone(pool));
         // Core layers `Option<Arc<AiService>>` onto every extension router;
         // `None` is an instance without inference configured.
         let ssr = admin::admin_ssr_router(
@@ -179,10 +239,12 @@ impl App {
                     &database,
                     globals::at_rest_cipher().clone(),
                 )),
+                password_login: Arc::new(password_login),
             },
         )
         .layer(axum::Extension(None::<Arc<systemprompt::ai::AiService>>));
-        let bridge_auth = admin::bridge_auth_ssr_router(Arc::clone(pool), engine.clone());
+        let bridge_auth =
+            admin::bridge_auth_ssr_router(Arc::clone(pool), engine.clone(), fresh_sign_in);
 
         // Core layers the governance engine and artifact ingest onto every
         // extension router; hooks, secrets and share sit outside the route
@@ -355,11 +417,16 @@ impl App {
             .filter_map(|v| v.to_str().ok())
             .map(ToOwned::to_owned)
             .collect();
+        let cache_control = headers
+            .get("cache-control")
+            .and_then(|v| v.to_str().ok())
+            .map(ToOwned::to_owned);
         (
             status,
             ResponseHeaders {
                 location,
                 set_cookie,
+                cache_control,
             },
         )
     }
@@ -422,6 +489,7 @@ impl App {
 pub(crate) struct ResponseHeaders {
     pub location: Option<String>,
     pub set_cookie: Vec<String>,
+    pub cache_control: Option<String>,
 }
 
 #[derive(Clone, Copy)]

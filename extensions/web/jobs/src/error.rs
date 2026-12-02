@@ -56,6 +56,11 @@ pub enum JobError {
     #[error("Extension registry error: {0}")]
     Extensions(#[from] systemprompt::extension::LoaderError),
 
+    #[error("Password account error: {0}")]
+    PasswordAccount(
+        #[from] systemprompt_web_admin_identity::services::password_accounts::PasswordAccountError,
+    ),
+
     #[error("Count does not fit the report: {0}")]
     Count(#[from] std::num::TryFromIntError),
 

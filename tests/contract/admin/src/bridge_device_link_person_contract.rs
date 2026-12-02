@@ -33,16 +33,16 @@ use crate::principal::Principal;
 use crate::tempdb::TempDb;
 use crate::{globals, principal};
 
-const PAGE: &str = "/bridge-auth/device-link";
-const APPROVE: &str = "/bridge-auth/device-link/approve";
+pub(crate) const PAGE: &str = "/bridge-auth/device-link";
+pub(crate) const APPROVE: &str = "/bridge-auth/device-link/approve";
 const FORM: &str = "application/x-www-form-urlencoded";
 
 const CLIENT: &str = "contract-person-ui";
 const PLAIN_CLIENT: &str = "contract-not-person-ui";
-const CALLBACK: &str = "http://127.0.0.1:9876/callback";
+pub(crate) const CALLBACK: &str = "http://127.0.0.1:9876/callback";
 const UI_REDIRECT: &str = "http://127.0.0.1:9876/oauth/callback";
 const VERIFIER: &str = "contract-device-link-verifier-0123456789abcdefghijklmnop";
-const DAY: i64 = 86_400;
+pub(crate) const DAY: i64 = 86_400;
 
 // A malformed UI request: what it is, the query fields it overrides (`None`
 // drops one), and the word the refusal must name.
@@ -58,7 +58,7 @@ fn challenge() -> String {
 
 // The five PKCE fields as a client sends them, with one field replaced or
 // dropped per refusal case.
-fn ui_fields(overrides: &[(&str, Option<&str>)]) -> Vec<(String, String)> {
+pub(crate) fn ui_fields(overrides: &[(&str, Option<&str>)]) -> Vec<(String, String)> {
     let challenge = challenge();
     let base = [
         ("client_id", CLIENT),
@@ -78,7 +78,7 @@ fn ui_fields(overrides: &[(&str, Option<&str>)]) -> Vec<(String, String)> {
         .collect()
 }
 
-fn encode(pairs: &[(String, String)]) -> String {
+pub(crate) fn encode(pairs: &[(String, String)]) -> String {
     let mut out = url::form_urlencoded::Serializer::new(String::new());
     for (name, value) in pairs {
         out.append_pair(name, value);
@@ -86,12 +86,12 @@ fn encode(pairs: &[(String, String)]) -> String {
     out.finish()
 }
 
-fn with_callback(mut pairs: Vec<(String, String)>) -> Vec<(String, String)> {
+pub(crate) fn with_callback(mut pairs: Vec<(String, String)>) -> Vec<(String, String)> {
     pairs.insert(0, ("redirect".to_owned(), CALLBACK.to_owned()));
     pairs
 }
 
-fn post<'a>(path: &'a str, body: &'a str) -> Call<'a> {
+pub(crate) fn post<'a>(path: &'a str, body: &'a str) -> Call<'a> {
     Call {
         method: "post",
         path,
@@ -139,11 +139,11 @@ fn browser_cookie(people: &People, auth_time: i64) -> String {
     format!("access_token={token}")
 }
 
-fn signed_in_ago(seconds: i64) -> i64 {
+pub(crate) fn signed_in_ago(seconds: i64) -> i64 {
     chrono::Utc::now().timestamp() - seconds
 }
 
-async fn declare_clients(pool: &Arc<sqlx::PgPool>, owner: &UserId) {
+pub(crate) async fn declare_clients(pool: &Arc<sqlx::PgPool>, owner: &UserId) {
     let redirects = ["http://127.0.0.1/oauth/callback".to_owned()];
     let grants = ["authorization_code".to_owned(), "refresh_token".to_owned()];
     let scopes = ["user".to_owned()];
@@ -188,7 +188,7 @@ async fn setup_or_skip() -> Option<(TempDb, App, People)> {
     Some((db, app, people))
 }
 
-async fn codes_for(pool: &sqlx::PgPool, user: &UserId) -> i64 {
+pub(crate) async fn codes_for(pool: &sqlx::PgPool, user: &UserId) -> i64 {
     sqlx::query_scalar("SELECT COUNT(*) FROM bridge_exchange_codes WHERE user_id = $1")
         .bind(user.as_str())
         .fetch_one(pool)
@@ -196,7 +196,7 @@ async fn codes_for(pool: &sqlx::PgPool, user: &UserId) -> i64 {
         .expect("count exchange codes")
 }
 
-fn code_of(location: &str) -> String {
+pub(crate) fn code_of(location: &str) -> String {
     location
         .split("code=")
         .nth(1)

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE password_credentials\n              SET failed_attempts = CASE WHEN failed_attempts + 1 >= $2::int4\n                                         THEN 0 ELSE failed_attempts + 1 END,\n                  locked_until = CASE WHEN failed_attempts + 1 >= $2::int4\n                                      THEN $3::timestamptz ELSE locked_until END,\n                  updated_at = $4::timestamptz\n            WHERE user_id = $1::text",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cdb96dd77bcffdb1f4e8fc6997a24f5363877adb360f55c9fb9a14b457300366"
+}

@@ -9,6 +9,8 @@ pub(crate) mod dev_login;
 pub(crate) mod entity_access;
 pub(crate) mod gateway_access;
 pub(crate) mod groups;
+pub(crate) mod password_accounts;
+pub(crate) mod password_login;
 pub(crate) mod projects;
 pub(crate) mod provider_credentials;
 pub(crate) mod roles;

@@ -59,6 +59,7 @@ pub struct AdminTemplateEngine {
     hbs: Arc<Handlebars<'static>>,
     branding: Option<BrandingConfig>,
     documents_enabled: bool,
+    password_accounts_enabled: bool,
 }
 
 impl AdminTemplateEngine {
@@ -78,6 +79,7 @@ impl AdminTemplateEngine {
             hbs: Arc::new(hbs),
             branding: None,
             documents_enabled: false,
+            password_accounts_enabled: false,
         })
     }
 
@@ -96,6 +98,17 @@ impl AdminTemplateEngine {
     #[must_use]
     pub const fn documents_enabled(&self) -> bool {
         self.documents_enabled
+    }
+
+    #[must_use]
+    pub const fn with_password_accounts_enabled(mut self, enabled: bool) -> Self {
+        self.password_accounts_enabled = enabled;
+        self
+    }
+
+    #[must_use]
+    pub const fn password_accounts_enabled(&self) -> bool {
+        self.password_accounts_enabled
     }
 
     #[must_use]
