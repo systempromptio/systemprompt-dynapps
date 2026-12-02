@@ -10,7 +10,6 @@ use super::admin;
 use super::pools::DbHandles;
 use systemprompt_web_admin_identity::password_login_config::PasswordLoginConfig;
 use systemprompt_web_admin_platform::routes::drive_user::DriveDocuments;
-use systemprompt_web_admin_platform::routes::ssr_bridge::FreshSignInRoute;
 
 pub(crate) struct SsrRouters {
     pub admin: Router,
@@ -30,7 +29,10 @@ pub(crate) fn build(
     documents: DocumentsSurface,
 ) -> Option<SsrRouters> {
     let documents_enabled = documents.enabled;
-    let fresh_sign_in = fresh_sign_in_route(&sso_deps);
+    let fresh_sign_in = admin::bridge_fresh_sign_in(
+        sso_deps.provider_enabled(systemprompt_web_admin_identity::sso::entra_oidc::ID),
+        Arc::clone(&db.write),
+    );
     let password_login = PasswordLoginConfig::load_password_login_or_off(db.boot.services_root())
         .beside_sso(sso_deps.links_by_email());
     let paths = super::pools::app_paths(&db.boot)?;
@@ -71,15 +73,4 @@ pub(crate) fn build(
         bridge_auth: admin::bridge_auth_ssr_router(Arc::clone(&db.read), engine, fresh_sign_in),
         admin,
     })
-}
-
-// Why: the device link's fresh sign-in goes to Entra only where Entra is
-// configured; an instance without it signs the person in on its own login
-// page (email and password).
-fn fresh_sign_in_route(sso_deps: &systemprompt_web_admin_identity::SsoDeps) -> FreshSignInRoute {
-    if sso_deps.provider_enabled(systemprompt_web_admin_identity::sso::entra_oidc::ID) {
-        FreshSignInRoute::Entra
-    } else {
-        FreshSignInRoute::LoginPage
-    }
 }

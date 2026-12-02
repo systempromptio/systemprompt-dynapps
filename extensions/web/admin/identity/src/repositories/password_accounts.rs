@@ -8,7 +8,9 @@
 //! One email has one sign-in method, so an email any `users` row holds,
 //! whatever its status, is in use. Deactivating a person touches only one
 //! who holds a password credential, so the password accounts page can never
-//! close an SSO account.
+//! close an SSO account. Whether a person signs in with a password is whether
+//! they hold a credential, whatever its state: the device link reads it to
+//! send a stale sign-in to the login page rather than to SSO.
 
 use chrono::{DateTime, Utc};
 use sqlx::PgPool;
@@ -68,6 +70,15 @@ pub async fn list_expired_password_users(
         now,
     )
     .fetch_all(pool)
+    .await
+}
+
+pub async fn has_password_sign_in(pool: &PgPool, user_id: &UserId) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT EXISTS (SELECT 1 FROM password_credentials WHERE user_id = $1::text) AS "password!""#,
+        user_id.as_str(),
+    )
+    .fetch_one(pool)
     .await
 }
 

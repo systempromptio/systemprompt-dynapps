@@ -22,6 +22,7 @@ use tower_http::normalize_path::NormalizePathLayer;
 
 use super::{login, marketplace_context, middleware, redirects};
 use systemprompt::database::DbPool;
+use systemprompt::identifiers::UserId;
 use systemprompt::prelude::PgPool;
 use systemprompt::traits::FileStorage;
 use systemprompt::users::UserRepository;
@@ -33,6 +34,7 @@ use systemprompt_web_admin_core::templates::AdminTemplateEngine;
 use systemprompt_web_admin_governance::routes::ssr_governance;
 use systemprompt_web_admin_identity::SsoDeps;
 use systemprompt_web_admin_identity::password_login_config::PasswordLoginConfig;
+use systemprompt_web_admin_identity::repositories::password_accounts::has_password_sign_in;
 use systemprompt_web_admin_identity::routes::{
     account_ssr, password_accounts_ssr, people_ssr, public as sign_in,
 };
@@ -223,10 +225,23 @@ pub fn drive_ssr_router(
     )
 }
 
+// Why: whether a person signs in with a password decides where a stale
+// sign-in goes, so it is read on the primary: a credential created a moment
+// ago on the primary must not send its person to Entra from a lagging replica.
+pub fn bridge_fresh_sign_in(
+    entra_enabled: bool,
+    write_pool: Arc<PgPool>,
+) -> ssr_bridge::FreshSignIn {
+    ssr_bridge::FreshSignIn::new(entra_enabled, move |user_id: UserId| {
+        let pool = Arc::clone(&write_pool);
+        async move { has_password_sign_in(&pool, &user_id).await }
+    })
+}
+
 pub fn bridge_auth_ssr_router(
     pool: Arc<PgPool>,
     engine: AdminTemplateEngine,
-    fresh_sign_in: ssr_bridge::FreshSignInRoute,
+    fresh_sign_in: ssr_bridge::FreshSignIn,
 ) -> Router {
     let db = Arc::new(systemprompt::database::Database::from_pools(
         Arc::clone(&pool),

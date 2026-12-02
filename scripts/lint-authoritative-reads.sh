@@ -31,6 +31,7 @@ SENSITIVE_FNS=(
     verify_password_login
     reset_password_account
     close_password_account
+    has_password_sign_in
 )
 
 # Files whose sensitive fn only forwards the pool its caller handed it; the

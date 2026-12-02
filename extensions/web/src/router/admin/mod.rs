@@ -7,7 +7,8 @@
 //! - [`admin_router`] — the JSON API (auth-gated; admin-only and
 //!   authenticated-read routes are layered together).
 //! - [`admin_ssr_router`], [`bridge_auth_ssr_router`] — the server-rendered
-//!   dashboard and the desktop-bridge sign-in flow.
+//!   dashboard and the desktop-bridge sign-in flow; [`bridge_fresh_sign_in`]
+//!   tells the latter where a stale sign-in signs in again.
 //! - [`hooks_webhook_router`] — the governance webhooks called by gateway / MCP
 //!   / Claude Code (`/hooks/track`, `/hooks/govern`, `/govern/authz`).
 //! - [`secrets_router`], [`share_manifest_router`] — per-plugin secret
@@ -32,7 +33,9 @@ use systemprompt_web_admin_platform::service_accounts::ServiceAccounts;
 use axum::{Extension, Router, middleware as axum_middleware};
 use systemprompt::prelude::PgPool;
 
-pub use ssr::{AdminSsrDeps, admin_ssr_router, bridge_auth_ssr_router, drive_ssr_router};
+pub use ssr::{
+    AdminSsrDeps, admin_ssr_router, bridge_auth_ssr_router, bridge_fresh_sign_in, drive_ssr_router,
+};
 pub use systemprompt_web_admin_catalog::routes::share::share_manifest_router;
 pub use systemprompt_web_admin_governance::routes::secrets::secrets_router;
 

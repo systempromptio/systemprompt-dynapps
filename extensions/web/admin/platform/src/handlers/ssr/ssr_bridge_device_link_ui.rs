@@ -13,15 +13,21 @@
 //! at-rest pepper. Only a browser sign-in approves one, and only a recent one:
 //! past a day the page first sends the person through Entra with `max_age`, so
 //! the UI session starts from a fresh sign-in and its step-up does not fire
-//! while it lasts. An instance without an SSO provider sends the person to
-//! its own login page instead, with `reauth=1` so the page signs them in again
-//! over the stale session. A refused request is an error page that says why;
-//! nothing is issued.
+//! while it lasts. A person who signs in with email and password, and anyone
+//! on an instance without Entra, is sent to the instance's own login page
+//! instead, with `reauth=1` so the page signs them in again over the stale
+//! session. A refused request is an error page that says why; nothing is
+//! issued.
+
+use std::fmt;
+use std::future::Future;
+use std::sync::Arc;
 
 use axum::response::{IntoResponse, Redirect, Response};
 use chrono::{DateTime, Utc};
+use futures_util::future::BoxFuture;
 use serde::{Deserialize, Serialize};
-use systemprompt::identifiers::ClientId;
+use systemprompt::identifiers::{ClientId, UserId};
 use systemprompt::oauth::PkceMethod;
 use systemprompt::oauth::repository::{ClientRepository, OAuthRepository};
 use systemprompt::oauth::services::validation::validate_redirect_uri;
@@ -35,11 +41,62 @@ const FRESH_SIGN_IN_SECS: i64 = 86_400;
 const ENTRA_MAX_AGE_SECS: &str = "86399";
 const LOGIN_PAGE: &str = "/admin/login";
 
+type PasswordSignInCheck =
+    Arc<dyn Fn(UserId) -> BoxFuture<'static, Result<bool, sqlx::Error>> + Send + Sync>;
+
 /// Where the device link sends a person whose browser sign-in is too old to
-/// approve a UI session. The composition root picks it once: `Entra` when
-/// the Entra provider is enabled, `LoginPage` otherwise.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FreshSignInRoute {
+/// approve a UI session, decided per person: one who signs in with email and
+/// password goes to the login page, anyone else to Entra when it is enabled
+/// and to the login page when it is not. The composition root builds it with
+/// the lookup that tells whether a person signs in with a password.
+#[derive(Clone)]
+pub struct FreshSignIn {
+    entra_enabled: bool,
+    password_sign_in: PasswordSignInCheck,
+}
+
+impl FreshSignIn {
+    #[must_use]
+    pub fn new<F, Fut>(entra_enabled: bool, password_sign_in: F) -> Self
+    where
+        F: Fn(UserId) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = Result<bool, sqlx::Error>> + Send + 'static,
+    {
+        Self {
+            entra_enabled,
+            password_sign_in: Arc::new(
+                move |user_id: UserId| -> BoxFuture<'static, Result<bool, sqlx::Error>> {
+                    Box::pin(password_sign_in(user_id))
+                },
+            ),
+        }
+    }
+
+    async fn route(&self, user_id: &UserId) -> AdminHtmlResult<FreshSignInRoute> {
+        if !self.entra_enabled {
+            return Ok(FreshSignInRoute::LoginPage);
+        }
+        let password = (self.password_sign_in)(user_id.clone())
+            .await
+            .map_err(AdminHtmlError::internal)?;
+        Ok(if password {
+            FreshSignInRoute::LoginPage
+        } else {
+            FreshSignInRoute::Entra
+        })
+    }
+}
+
+impl fmt::Debug for FreshSignIn {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("FreshSignIn")
+            .field("entra_enabled", &self.entra_enabled)
+            .finish_non_exhaustive()
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+enum FreshSignInRoute {
     Entra,
     LoginPage,
 }
@@ -199,12 +256,13 @@ async fn check_request(
 // same-origin path (`sanitize_return_to`, `sanitize_login_redirect`, which
 // drops anything but visible ASCII), so the page and its request are
 // re-encoded here rather than echoed from the raw query.
-pub(super) fn fresh_sign_in(
-    route: FreshSignInRoute,
+pub(super) async fn fresh_sign_in(
+    fresh: &FreshSignIn,
+    user_id: &UserId,
     redirect: Option<&str>,
     ui: &UiSessionParams,
     replaces: Option<&str>,
-) -> Response {
+) -> AdminHtmlResult<Response> {
     let mut page = form_urlencoded::Serializer::new(String::new());
     for (name, value) in [
         ("redirect", redirect),
@@ -220,7 +278,7 @@ pub(super) fn fresh_sign_in(
         }
     }
     let return_to = format!("{PAGE_PATH}?{}", page.finish());
-    let location = match route {
+    let location = match fresh.route(user_id).await? {
         FreshSignInRoute::Entra => {
             let start = form_urlencoded::Serializer::new(String::new())
                 .append_pair("max_age", ENTRA_MAX_AGE_SECS)
@@ -236,5 +294,5 @@ pub(super) fn fresh_sign_in(
             format!("{LOGIN_PAGE}?{login}")
         },
     };
-    Redirect::to(&location).into_response()
+    Ok(Redirect::to(&location).into_response())
 }

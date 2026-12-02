@@ -221,10 +221,7 @@ impl App {
             ))
             .merge(platform::bridge_identity_router(Arc::clone(pool)));
         let sso_deps = sso_deps(pool, &database, sso);
-        let fresh_sign_in = match sso {
-            Sso::Fixture => platform::routes::ssr_bridge::FreshSignInRoute::Entra,
-            Sso::Off => platform::routes::ssr_bridge::FreshSignInRoute::LoginPage,
-        };
+        let fresh_sign_in = admin::bridge_fresh_sign_in(sso == Sso::Fixture, Arc::clone(pool));
         // Core layers `Option<Arc<AiService>>` onto every extension router;
         // `None` is an instance without inference configured.
         let ssr = admin::admin_ssr_router(

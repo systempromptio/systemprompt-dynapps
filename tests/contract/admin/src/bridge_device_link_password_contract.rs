@@ -1,19 +1,22 @@
-//! The device link on an instance with no SSO provider, where people sign in
-//! with email and password.
+//! The device link for people who sign in with email and password.
 //!
 //! A sign-in older than a day, or with no sign-in time, cannot approve a UI
-//! session. Without Entra the page sends the person to `/admin/login` with
-//! the link's whole path and query as `redirect` and `reauth=1`, so the login
-//! page signs them in again over the stale session. After the password
+//! session. Without Entra, or for a person who holds a password credential
+//! even where Entra is enabled, the page sends the person to `/admin/login`
+//! with the link's whole path and query as `redirect` and `reauth=1`, so the
+//! login page signs them in again over the stale session. After the password
 //! sign-in they come back to the same link, and the exchange code it issues
 //! carries `ui_authenticated_at` = the moment of that sign-in, never the
 //! click on Allow.
 
+use std::sync::Arc;
+
 use axum::http::StatusCode;
-use sqlx::Row;
+use sqlx::{PgPool, Row};
 use systemprompt::identifiers::{AccessTokenId, SessionId, UserId};
 use systemprompt::models::auth::{AuthenticatedUser, JwtAudience, Permission, UserJwtRequest};
 use systemprompt::oauth::services::hash_exchange_code;
+use systemprompt_web_admin_identity::password_login_config::PasswordLoginConfig;
 use systemprompt_web_admin_identity::sanitize_login_redirect;
 
 use crate::app::{App, Call};
@@ -24,7 +27,7 @@ use crate::bridge_device_link_person_contract::{
 use crate::password_login_contract::{
     PASSWORD, account, claims, enabled, origin, post as sign_in_post, session_cookie,
 };
-use crate::principal::Principal;
+use crate::principal::{Credentials, Principal};
 use crate::tempdb::TempDb;
 use crate::{globals, principal};
 
@@ -39,6 +42,14 @@ struct Person {
 // A throwaway database with the person_ui clients declared and one password
 // account, behind an instance with the switch on and no SSO provider.
 async fn setup_or_skip() -> Option<(TempDb, App, Person)> {
+    setup_with_or_skip(App::without_sso).await
+}
+
+// The same, behind an instance built by `app` from the pool, the principals
+// and the switch on.
+async fn setup_with_or_skip(
+    app: fn(&Arc<PgPool>, Credentials, PasswordLoginConfig) -> App,
+) -> Option<(TempDb, App, Person)> {
     if !globals::init() {
         return None;
     }
@@ -50,7 +61,7 @@ async fn setup_or_skip() -> Option<(TempDb, App, Person)> {
         uuid::Uuid::new_v4().simple()
     );
     let id = account(&db.pool, &email, None).await;
-    let app = App::without_sso(&db.pool, credentials, enabled());
+    let app = app(&db.pool, credentials, enabled());
     Some((db, app, Person { id, email }))
 }
 
@@ -152,6 +163,44 @@ async fn without_sso_a_stale_sign_in_goes_to_the_login_page() {
             );
             assert_back_through_login(&location, &pairs, &format!("{step}, {label}"));
         }
+    }
+    assert_eq!(
+        codes_for(&db.pool, &person.id).await,
+        before,
+        "nothing is issued before the fresh sign-in"
+    );
+
+    db.cleanup().await;
+}
+
+// An instance may have Entra and password sign-in side by side; a password
+// account cannot sign in with Entra, so its stale sign-in still goes to the
+// login page. A person without a password credential keeps going to Entra
+// (`a_sign_in_older_than_a_day_goes_through_entra_first`).
+#[tokio::test(flavor = "multi_thread")]
+async fn with_entra_a_password_account_goes_to_the_login_page() {
+    let Some((db, app, person)) = setup_with_or_skip(App::with_password_login).await else {
+        return;
+    };
+    let pairs = with_callback(ui_fields(&[]));
+    let query = encode(&pairs);
+    let before = codes_for(&db.pool, &person.id).await;
+
+    let cookie = browser_cookie(&person, signed_in_ago(DAY + 60));
+    let page = format!("{PAGE}?{query}");
+    for (step, call) in [
+        ("page", Call::get(&page, Principal::Anonymous)),
+        ("approve", post(APPROVE, &query)),
+    ] {
+        let (status, location) = app
+            .redirect_with_headers(call, &[("cookie", cookie.as_str())])
+            .await;
+        assert_eq!(status, StatusCode::SEE_OTHER, "{step}: {location}");
+        assert!(
+            !location.contains("/auth/entra/"),
+            "{step}: a password account is never sent to Entra: {location}"
+        );
+        assert_back_through_login(&location, &pairs, step);
     }
     assert_eq!(
         codes_for(&db.pool, &person.id).await,
