@@ -6,7 +6,8 @@
 //! password account hold `admin` or any other managing role is refused
 //! outright. The hash is the only thing about a password that is ever stored,
 //! so it must never equal the password, must verify it, and must not verify
-//! any other.
+//! any other. The sign-in's `redirect` is kept only when it is a path on
+//! this host that is safe to put in a `Location`.
 
 use systemprompt_web_admin_core::types::role::Role;
 use systemprompt_web_admin_identity::password_login_config::{
@@ -16,6 +17,7 @@ use systemprompt_web_admin_identity::password_secret::{
     DUMMY_PASSWORD_HASH, GENERATED_PASSWORD_LEN, PASSWORD_ALPHABET, generate_password,
     hash_password, password_matches,
 };
+use systemprompt_web_admin_identity::sanitize_login_redirect;
 
 fn services_dir_with(contents: Option<&str>) -> tempfile::TempDir {
     let dir = tempfile::tempdir().expect("temp services dir");
@@ -194,4 +196,32 @@ fn password_login_dummy_hash_costs_what_a_real_one_does() {
         "an unknown email must cost the same argon2 work as a known one"
     );
     assert!(!password_matches("", DUMMY_PASSWORD_HASH));
+}
+
+#[test]
+fn password_login_redirect_keeps_only_same_host_paths() {
+    for kept in [
+        "/admin",
+        "/admin/profile?tab=1",
+        "  /admin/bridge/device-link?user_code=AB-CD ",
+    ] {
+        assert_eq!(
+            sanitize_login_redirect(Some(kept)).as_deref(),
+            Some(kept.trim()),
+            "{kept:?}"
+        );
+    }
+    for refused in [
+        "",
+        "admin",
+        "https://evil.example/",
+        "//evil.example/",
+        "/\\evil.example/",
+        "/admin\r\nSet-Cookie: x=y",
+        "/admin path",
+        "/admin/caf\u{e9}",
+    ] {
+        assert_eq!(sanitize_login_redirect(Some(refused)), None, "{refused:?}");
+    }
+    assert_eq!(sanitize_login_redirect(None), None);
 }

@@ -8,6 +8,7 @@ use systemprompt_web_site::navigation::BrandingConfig;
 
 use super::admin;
 use super::pools::DbHandles;
+use systemprompt_web_admin_identity::password_login_config::PasswordLoginConfig;
 use systemprompt_web_admin_platform::routes::drive_user::DriveDocuments;
 
 pub(crate) struct SsrRouters {
@@ -48,6 +49,9 @@ pub(crate) fn build(
             files: Arc::clone(&db.files),
             boot: db.boot.clone(),
             ai: Arc::clone(&db.ai),
+            password_login: Arc::new(PasswordLoginConfig::load_password_login_or_off(
+                db.boot.services_root(),
+            )),
         },
     );
     Some(SsrRouters {

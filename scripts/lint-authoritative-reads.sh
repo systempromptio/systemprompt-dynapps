@@ -28,6 +28,7 @@ SENSITIVE_FNS=(
     consume_dev_login_code
     find_active_user_id_by_login
     insert_dev_login_code
+    verify_password_login
 )
 
 # Files whose sensitive fn only forwards the pool its caller handed it; the

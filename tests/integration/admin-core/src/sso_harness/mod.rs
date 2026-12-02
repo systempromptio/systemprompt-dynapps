@@ -19,6 +19,7 @@ use sqlx::PgPool;
 use systemprompt::database::Database;
 use systemprompt::oauth::SessionCreationService;
 use systemprompt::users::{SessionRepository, UserRepository, UserService};
+use systemprompt_web_admin_identity::password_login_config::PasswordLoginConfig;
 use systemprompt_web_admin_identity::sso::entra_oidc;
 use systemprompt_web_admin_identity::{SsoDeps, routes};
 use tower::ServiceExt as _;
@@ -170,7 +171,8 @@ impl SsoApp {
         let router = Router::new()
             .nest(
                 "/admin",
-                routes::public::sign_in_routes(boot.profile()).with_state(Arc::clone(pool)),
+                routes::public::sign_in_routes(boot.profile(), &PasswordLoginConfig::default())
+                    .with_state(Arc::clone(pool)),
             )
             .layer(Extension(deps));
         Self { router }

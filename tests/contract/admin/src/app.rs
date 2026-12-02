@@ -18,6 +18,7 @@ use axum::http::{Request, StatusCode};
 use http_body_util::BodyExt as _;
 use sqlx::PgPool;
 use systemprompt_web_admin_identity as identity;
+use systemprompt_web_admin_identity::password_login_config::PasswordLoginConfig;
 use systemprompt_web_admin_platform as platform;
 use systemprompt_web_extension::admin;
 use tower::ServiceExt;
@@ -104,7 +105,18 @@ fn core_planes(
 
 impl App {
     pub(crate) fn new(pool: &Arc<PgPool>, credentials: Credentials) -> Self {
-        Self::build(pool, credentials, None)
+        Self::build(pool, credentials, None, PasswordLoginConfig::default())
+    }
+
+    // The admin plane as an instance whose `password-login.yaml` reads as
+    // `password_login`; every other constructor has the sign-in off, as an
+    // instance without the file does.
+    pub(crate) fn with_password_login(
+        pool: &Arc<PgPool>,
+        credentials: Credentials,
+        password_login: PasswordLoginConfig,
+    ) -> Self {
+        Self::build(pool, credentials, None, password_login)
     }
 
     // The document store's routes beside the admin plane: the user-facing
@@ -115,13 +127,19 @@ impl App {
         credentials: Credentials,
         documents: DocumentsMount,
     ) -> Self {
-        Self::build(pool, credentials, Some(documents))
+        Self::build(
+            pool,
+            credentials,
+            Some(documents),
+            PasswordLoginConfig::default(),
+        )
     }
 
     fn build(
         pool: &Arc<PgPool>,
         credentials: Credentials,
         documents: Option<DocumentsMount>,
+        password_login: PasswordLoginConfig,
     ) -> Self {
         let database = Arc::new(Database::from_pools(
             Arc::clone(pool),
@@ -179,6 +197,7 @@ impl App {
                     &database,
                     globals::at_rest_cipher().clone(),
                 )),
+                password_login: Arc::new(password_login),
             },
         )
         .layer(axum::Extension(None::<Arc<systemprompt::ai::AiService>>));
