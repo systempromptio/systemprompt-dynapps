@@ -35,12 +35,15 @@
     gap: var(--sp-space-2);
 }
 
+/* G81. A filter's label is the mockup's `.sel` caption: 12.5px grey, sentence case, no tracking.
+   It names the control beside it and nothing more, so it is set in the label tier rather than
+   shouted in capitals. */
 .sp-toolbar__filter-label,
 .sp-toolbar__field-label {
-    font-size: var(--sp-text-2xs);
-    font-weight: var(--sp-font-semibold);
-    letter-spacing: var(--sp-tracking-wide);
-    text-transform: uppercase;
+    font-size: var(--sp-text-sm);
+    font-weight: var(--sp-font-normal);
+    letter-spacing: var(--sp-tracking-normal);
+    text-transform: none;
     color: var(--sp-text-tertiary);
 }
 

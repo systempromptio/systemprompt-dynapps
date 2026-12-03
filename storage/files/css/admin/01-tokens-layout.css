@@ -20,12 +20,18 @@
     --sp-focus-ring-width: 2px;
     --sp-focus-ring-offset: 2px;
 
-    --sp-density-row: 2rem;
-    --sp-density-cell-y: 0.375rem;
+    /* A cell is 9px down and 14px across — the mockup's `th`/`td` padding, which with the 20px line
+       box gives the 38px row Elena's tables are set on. It was 6 × 12, tuned when the header was
+       uppercase and 11.5px and the row was 32px; at that density the restyled table read as a
+       spreadsheet rather than as a list, and the three points of extra leading are what let the
+       eye find a row again after it looks away. --sp-density-row is still the number the card
+       layout and the mobile fold are tuned to. */
+    --sp-density-row: 2.375rem;
+    --sp-density-cell-y: 0.5625rem;
     /* The line box inside a data cell. Every inline control in a row is sized
        to it, so a row is padding plus one line and nothing else. */
     --sp-density-cell-line: 1.25rem;
-    --sp-density-cell-x: 0.75rem;
+    --sp-density-cell-x: 0.875rem;
     --sp-density-tile: 0.75rem;
     --sp-density-tile-h: 4.75rem;
     /* The ceiling on a text cell. Wide enough that a name or a description is

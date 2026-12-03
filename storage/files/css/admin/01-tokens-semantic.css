@@ -145,6 +145,13 @@
        mist, where 6% already reads as a pressed state. */
     --sp-hover-bg: color-mix(in oklch, var(--sp-primitive-midnight) 6%, transparent);
 
+    /* A table row under the pointer. Opaque on purpose, unlike --sp-hover-bg: a row hover is drawn
+       on the cells, and a translucent darkening stacked with the one the sticky actions column
+       repaints showed as a seam down the right edge of every table. #FAFAFC is the mockup's, two
+       points off white — enough to follow a row across twelve columns, not enough to read as a
+       selection, which is --sp-accent-dim and means something else (G71). */
+    --sp-bg-row-hover: var(--sp-primitive-row);
+
     /* The sidebar is the window ground with no fill of its own; the active item is the white card
        that the panel is made of, which is what makes it read as selected without a tint. */
     --sp-sidebar-bg: var(--sp-bg-base);

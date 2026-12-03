@@ -111,6 +111,25 @@
     margin-top: auto;
 }
 
+/* Which way the number moved, as an arrow and a figure. Good and bad are the tile's judgement, not
+   the direction's: fewer denials is good and fewer requests is not, so the page says which it is
+   and the arrow only says which way. It came from 08-chart-svg.css, where it was the one part of
+   the tile described away from the rest of it. */
+.sp-kpi__delta {
+    display: inline-block;
+    font-size: var(--sp-text-xs);
+    color: var(--sp-text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.sp-kpi__delta[data-tone="good"] { color: var(--sp-success-text); }
+
+.sp-kpi__delta[data-tone="bad"] { color: var(--sp-danger-text); }
+
+.sp-kpi__delta[data-direction="up"]::before { content: "\2191\00a0"; }
+
+.sp-kpi__delta[data-direction="down"]::before { content: "\2193\00a0"; }
+
 /* The tone bar is a real strip along the inline start, not `box-shadow: inset 2px 0 0`: an inset
    shadow follows the border radius, so on a 16px corner the 2px "bar" wrapped the whole tile and
    every toned tile read as a coloured outline. The strip is clipped by the tile's own

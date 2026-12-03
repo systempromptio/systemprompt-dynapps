@@ -1,5 +1,15 @@
 @layer components {
 
+/* G71. The table's footer, inside the same card as the rows: the range on the left, the page
+   number and two pill buttons on the right. The buttons are the kit's `sp-btn--sm sp-btn--outline`
+   and carry no styling of their own here — that is the whole point of a pill button existing — so
+   this file owns the bar, not what is in it.
+ 
+   One owner. The bar was written in three places: here, in 06-table-extras.css (which restyled the
+   controls as square bordered buttons and painted the page number violet and bold) and in
+   08-waterfall.css. Bundle order made the square version win on every listing, so a console whose
+   buttons are pills had two rectangles at the foot of every table. */
+
 .sp-pagination {
     display: flex;
     align-items: center;
@@ -7,14 +17,24 @@
     flex-wrap: wrap;
     gap: var(--sp-space-2) var(--sp-density-gap);
     padding: var(--sp-space-2) var(--sp-density-cell-x);
-    border-top: 1px solid var(--sp-border-subtle);
+    border-top: 1px solid var(--sp-border-default);
     background: var(--sp-bg-card-header);
-    font-size: var(--sp-text-2xs);
+    font-size: var(--sp-text-xs);
     color: var(--sp-text-tertiary);
     font-variant-numeric: tabular-nums;
 }
 
-.sp-pagination__info { min-width: 0; }
+/* "Showing 1–50 of 1,204 requests". Its own row's first item, so the controls can be pushed to the
+   far edge whether or not the page number is rendered. */
+.sp-pagination__info {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-space-4);
+    min-width: 0;
+    font-size: var(--sp-text-xs);
+    color: var(--sp-text-tertiary);
+    font-variant-numeric: tabular-nums;
+}
 
 .sp-pagination__controls {
     display: flex;
@@ -23,28 +43,40 @@
     margin-left: auto;
 }
 
-/* "Page 2 of 7". Tabular so the numbers do not shuffle as the page changes. It was written three
-   times — here, in 08-waterfall.css and on the requests page — each with its own size and grey; one
-   owner, one look, and the `margin-right: auto` that pushes the controls to the far end of the row
-   comes with it. */
+/* "Page 2 of 7". Tabular so the numbers do not shuffle as the page changes, and grey rather than
+   violet: it is a position, not a link, and 46 listings with a violet bold word at the foot read
+   as 46 pages offering something to click. */
 .sp-pagination__current {
-    font-size: var(--sp-text-sm);
+    padding-inline: var(--sp-space-1);
+    font-size: var(--sp-text-xs);
     color: var(--sp-text-tertiary);
     font-variant-numeric: tabular-nums;
 }
 
 .sp-pagination__current:first-child { margin-right: auto; }
 
+/* Rows per page: the pill select of the filter row (G67's neighbour), at the small height, with
+   the same chevron drawn from --sp-select-chevron. A native select cannot be given a pseudo
+   element, so the arrow is the token's data URI and the right padding is the room it needs. */
 .sp-pagination__size {
-    font-size: var(--sp-text-2xs);
-    padding: 0 var(--sp-space-1);
-    border: 1px solid var(--sp-border-default);
-    border-radius: var(--sp-corners-sm);
-    background: var(--sp-bg-input);
-    color: var(--sp-text-secondary);
+    appearance: none;
+    height: 1.75rem;
+    padding: 0 calc(var(--sp-space-5) + var(--sp-space-1)) 0 var(--sp-space-3);
+    border: 1px solid var(--sp-border-strong);
+    border-radius: var(--sp-radius-full);
+    background-color: var(--sp-bg-input);
+    background-image: var(--sp-select-chevron);
+    background-repeat: no-repeat;
+    background-position: right var(--sp-space-3) center;
+    color: var(--sp-text-primary);
+    font-family: inherit;
+    font-size: var(--sp-text-xs);
 }
 
-.sp-pagination .is-disabled {
+/* Both the disabled flag the pagination partial renders and the one a script sets. Pointer events
+   off, because an anchor without an href still takes focus and still looks pressable. */
+.sp-pagination .is-disabled,
+.sp-pagination__controls button:disabled {
     opacity: 0.45;
     pointer-events: none;
 }

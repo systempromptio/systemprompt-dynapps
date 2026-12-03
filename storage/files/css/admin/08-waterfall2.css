@@ -11,47 +11,52 @@
     color: var(--sp-accent-text);
 }
 
-.sp-pagination__info {
-    font-size: var(--sp-text-sm);
-    color: var(--sp-text-tertiary);
-    margin: 0 var(--sp-space-3);
-}
+/* `.sp-pagination__info` used to be restated here with a margin of its own. The pagination bar has
+   one owner, 06-pagination.css (G71). */
 
 .sp-waterfall {
     margin: var(--sp-space-4) 0;
 }
 
+/* G73 and G74. The waterfall's legend, in one place: it was written here and again in
+   08-chart2.css, with a 10px square at a 2px corner against a 0.625rem square at 9px, and bundle
+   order decided which. The swatch is now the round 7px dot every legend in the console uses.
+ 
+   The five phases read the ordered ramp rather than naming a hue each: a span's bar and its legend
+   dot take their colour from the same index, and the five are deliberately the ramp's first five
+   so the phase that dominates a trace is the violet one. */
 .sp-waterfall__legend {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--sp-space-3);
+    gap: var(--sp-space-1) var(--sp-space-3);
     list-style: none;
     margin: 0;
     padding: 0;
-    font-size: var(--sp-text-xs);
-    color: var(--sp-text-tertiary);
+    font-size: var(--sp-text-2xs);
+    color: var(--sp-text-secondary);
 }
 
 .sp-waterfall__legend li {
     display: flex;
     align-items: center;
-    gap: var(--sp-space-1);
+    gap: var(--sp-space-15);
+    white-space: nowrap;
 }
 
 .sp-waterfall__swatch {
     display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 2px;
-    background: var(--sp-text-tertiary);
+    width: var(--sp-chart-swatch-size);
+    height: var(--sp-chart-swatch-size);
+    border-radius: var(--sp-radius-full);
+    background: var(--sp-text-placeholder);
     flex-shrink: 0;
 }
 
-.sp-waterfall__swatch--gateway { background: var(--sp-info); }
-.sp-waterfall__swatch--governance { background: var(--sp-warning); }
-.sp-waterfall__swatch--tool { background: var(--sp-success); }
-.sp-waterfall__swatch--model { background: var(--sp-accent-fill); }
-.sp-waterfall__swatch--spawn { background: var(--sp-chart-purple); }
+.sp-waterfall__swatch--model      { background: var(--sp-chart-series-1); }
+.sp-waterfall__swatch--tool       { background: var(--sp-chart-series-2); }
+.sp-waterfall__swatch--governance { background: var(--sp-chart-series-3); }
+.sp-waterfall__swatch--gateway    { background: var(--sp-chart-series-4); }
+.sp-waterfall__swatch--spawn      { background: var(--sp-chart-series-5); }
 
 /* `.sp-notice__title` used to be restated here, in semibold, and this file bundles after
    05-notice.css, so every notice on a waterfall page wore a different weight from every other

@@ -196,18 +196,8 @@
         min-width: 0;
     }
 
-    /* A long value (a hash, a URL) beside its label squeezed the label to a sliver, so on a phone
-       the label sits above the value it names. */
-    .sp-kv-row {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--sp-space-1);
-    }
-
-    .sp-kv-row dd {
-        text-align: left;
-        max-width: 100%;
-    }
+    /* The phone fold for the key-value list moved to its own stylesheet, 05-kv.css: it was the
+       second place the list was folded, and the two disagreed about the gap. */
 }
 
 }

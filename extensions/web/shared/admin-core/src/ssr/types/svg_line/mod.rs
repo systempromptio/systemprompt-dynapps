@@ -21,14 +21,21 @@ pub use view::{
     ChartKind, SvgLegendItemView, SvgLineChartView, SvgPointView, SvgRefLineView, SvgSeriesView,
 };
 
+/// The order a chart hands colours out in, as custom-property names the templates wrap in `var()`.
+///
+/// The ramp itself is `01-tokens-data.css`: violet, carmine and tangerine first, which is the order
+/// the Governance mockup's own multi-series chart draws, then the status hues for the rare chart
+/// that plots more than three things. Naming the ramp rather than individual hues is what keeps
+/// this list from being a second opinion about the palette — a theme that rotates the chart colours
+/// now rotates them here too, without touching Rust (G73, G74).
 pub(crate) const CHART_COLOR_TOKENS: [&str; 7] = [
-    "--sp-chart-purple",
-    "--sp-chart-blue",
-    "--sp-chart-green",
-    "--sp-chart-amber",
-    "--sp-chart-red",
-    "--sp-chart-cyan",
-    "--sp-chart-indigo",
+    "--sp-chart-series-1",
+    "--sp-chart-series-2",
+    "--sp-chart-series-3",
+    "--sp-chart-series-4",
+    "--sp-chart-series-5",
+    "--sp-chart-series-6",
+    "--sp-chart-series-7",
 ];
 
 const POINT_DOTS_MAX_BUCKETS: usize = 12;

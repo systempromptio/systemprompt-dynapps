@@ -38,9 +38,7 @@ struct DesignSystemPage {
 
 pub(crate) async fn design_system_page(shell: Page) -> AdminHtmlResult<Response> {
     if !shell.user.is_admin {
-        return Err(AdminError::Forbidden(
-            "Administrator access required.".into(),
-        ));
+        return Err(AdminError::Forbidden("Administrator access required.".to_owned()).into());
     }
     let data = DesignSystemPage {
         page: "design-system",

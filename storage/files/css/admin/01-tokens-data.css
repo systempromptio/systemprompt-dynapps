@@ -15,6 +15,30 @@
     --sp-chart-red:    var(--sp-danger);
     --sp-chart-cyan:   var(--sp-online);
     --sp-chart-blue:   var(--sp-info);
+    /* The two warm hues the mockup's own multi-series chart plots beside the violet: the
+       distribution ring is #951CF3, #FF575D, #FF7E23 and its legend dots repeat them in that order.
+       They are the second and third stops of the mark's gradient, which is why three slices of one
+       chart read as one family rather than as a traffic light — and it is also why they appear
+       nowhere else: the gradient belongs to the brand, and a control may not wear it (spec §2.2).
+       3.0:1 and 2.4:1 on white: an arc, a bar and a dot, never a word. */
+    --sp-chart-carmine:   var(--sp-primitive-carmine);
+    --sp-chart-tangerine: var(--sp-primitive-tangerine);
+
+    /* The order a chart hands colours out in. Every multi-series chart in the console — the
+       distribution ring, the line chart's legend, the waterfall's phases — reads this ramp instead
+       of picking from the seven names above, so two charts on one page cannot disagree about what
+       the first series looks like, and a theme that rotates the hues rotates every chart at once.
+       Violet, carmine and tangerine first, because those are the three the mockup draws; the status
+       hues follow, for the rare chart that plots more than three things at a time. */
+    --sp-chart-series-1: var(--sp-chart-purple);
+    --sp-chart-series-2: var(--sp-chart-carmine);
+    --sp-chart-series-3: var(--sp-chart-tangerine);
+    --sp-chart-series-4: var(--sp-chart-green);
+    --sp-chart-series-5: var(--sp-chart-amber);
+    --sp-chart-series-6: var(--sp-chart-indigo);
+    --sp-chart-series-7: var(--sp-chart-cyan);
+    /* A legend's swatch and a tooltip's key: a 7px round dot, the mockup's `.leg i`. */
+    --sp-chart-swatch-size: 7px;
     /* A bar chart: pale violet at rest, lit under the pointer, and the grid and axis labels that
        sit behind it. */
     --sp-chart-bar:       var(--sp-primitive-violet-100);

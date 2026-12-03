@@ -107,11 +107,13 @@
         content: attr(data-label);
         grid-column: 1;
         grid-row: 1 / span 12;
+        /* G81. The same label the table header wears, because that is what it is: the column's
+           name, moved beside its value now that the row is a card. */
         font-size: var(--sp-text-2xs);
-        font-weight: var(--sp-font-semibold);
+        font-weight: var(--sp-font-medium);
         line-height: var(--sp-density-cell-line);
-        text-transform: uppercase;
-        letter-spacing: var(--sp-tracking-wide);
+        text-transform: none;
+        letter-spacing: var(--sp-tracking-normal);
         color: var(--sp-text-tertiary);
     }
 

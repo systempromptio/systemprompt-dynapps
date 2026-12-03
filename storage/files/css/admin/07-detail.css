@@ -12,11 +12,9 @@
     width: 100%;
 }
 
-.sp-trace-table td {
-    padding: var(--sp-density-cell-y) var(--sp-density-cell-x);
-    vertical-align: middle;
-}
-
+/* The cell padding and the middle alignment come from the shared table; what is left here is the
+   nowrap, because a trace row is read across its columns and a wrapped duration breaks the
+   waterfall's alignment with the row above it. */
 .sp-trace-table td {
     white-space: nowrap;
 }
@@ -100,24 +98,14 @@
     .sp-trace-table .sp-col-identity { display: none; }
 }
 
-.sp-table__el th .sp-table__sort {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-space-1);
-    color: inherit;
-    text-decoration: none;
-}
-
-.sp-table__el th .sp-table__sort:hover { color: var(--sp-text-primary); }
-
-.sp-table__el th:not(.is-sorted) .sp-table__sort .sp-table__sort-icon { opacity: 0.35; }
-
-.sp-table__el th:not(:has(.sp-table__sort)) { cursor: default; }
+/* The four sort rules that used to sit here are gone: they were the second definition of the
+   shared table's sort control and, bundled after 06-table-cell.css, they also reverted it to an
+   inline link — see the note beside them in 06-table-cell.css, which is the one owner now (G71). */
 
 .sp-code-collapsible summary {
     cursor: pointer;
     font-size: var(--sp-text-sm);
-    font-weight: 600;
+    font-weight: var(--sp-font-medium);
     color: var(--sp-accent-text);
     padding: var(--sp-space-1) 0;
 }

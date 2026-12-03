@@ -28,12 +28,17 @@
             0 50% / 100% 1px no-repeat;
     }
 
+    /* G73. A 2px stroke that stays 2px: the plot is stretched to its panel with
+       preserveAspectRatio "none", so without a non-scaling stroke the same line is thick on a wide
+       card and thin on a narrow one, and two charts side by side disagree about their own weight.
+       The wash under it is 10%, the mockup's. */
     .sp-svgchart__line {
         stroke-width: 2px;
+        vector-effect: non-scaling-stroke;
     }
 
     .sp-svgchart__area {
-        opacity: 0.12;
+        opacity: 0.1;
     }
 
     /* A dot is a zero-length round-capped stroke: with preserveAspectRatio
@@ -70,27 +75,9 @@
     }
 
 
-        .sp-kpi__delta {
-        display: inline-block;
-        font-size: var(--sp-text-xs);
-        color: var(--sp-text-secondary);
-    }
-
-    .sp-kpi__delta[data-tone="good"] {
-        color: var(--sp-success-strong);
-    }
-
-    .sp-kpi__delta[data-tone="bad"] {
-        color: var(--sp-danger-strong);
-    }
-
-    .sp-kpi__delta[data-direction="up"]::before {
-        content: "\2191\00a0";
-    }
-
-    .sp-kpi__delta[data-direction="down"]::before {
-        content: "\2193\00a0";
-    }
+    /* `.sp-kpi__delta` moved to 05-kpi.css: it is part of the number tile, not of a chart, and a
+       tile whose label, number, note and trend are described in one file and whose delta is
+       described in another is a tile nobody can read whole (G74). */
 
 }
 @layer components {

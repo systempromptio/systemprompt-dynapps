@@ -9,25 +9,12 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* Index order mirrors CHART_COLOR_TOKENS in the admin line-chart module so
-   a model keeps one colour across the disc, the bars and both legends. */
-.sp-pie-chart__swatch--1 { background: var(--sp-chart-purple); }
-.sp-pie-chart__swatch--2 { background: var(--sp-chart-blue); }
-.sp-pie-chart__swatch--3 { background: var(--sp-chart-green); }
-.sp-pie-chart__swatch--4 { background: var(--sp-chart-amber); }
-.sp-pie-chart__swatch--5 { background: var(--sp-chart-red); }
-.sp-pie-chart__swatch--6 { background: var(--sp-chart-cyan); }
-.sp-pie-chart__swatch--7 { background: var(--sp-chart-indigo); }
-.sp-pie-chart__bar--1 { --bar-color: var(--sp-chart-purple); }
-.sp-pie-chart__bar--2 { --bar-color: var(--sp-chart-blue); }
-.sp-pie-chart__bar--3 { --bar-color: var(--sp-chart-green); }
-.sp-pie-chart__bar--4 { --bar-color: var(--sp-chart-amber); }
-.sp-pie-chart__bar--5 { --bar-color: var(--sp-chart-red); }
-.sp-pie-chart__bar--6 { --bar-color: var(--sp-chart-cyan); }
-.sp-pie-chart__bar--7 { --bar-color: var(--sp-chart-indigo); }
-
-/* `.sp-svgchart__legend` used to be laid out here. The line chart is a shared partial
-   (components/svg-line-chart), so its legend lives in 08-chart-svg.css with the rest of it (G74). */
+/* The seven colour indices used to be here, pairing a slice's swatch and bar with one of the chart
+   hues. The pie chart is a shared partial and the hue a slice is drawn in is its own decision, so
+   both sets moved to 08-chart-svg.css's neighbour, 08-chart.css, and read the ordered ramp
+   (--sp-chart-series-1..7) that CHART_COLOR_TOKENS also names. `.sp-svgchart__legend` left here
+   for the same reason: the line chart is components/svg-line-chart, so its legend lives in
+   08-chart-svg.css with the rest of it (G74). */
 
 @media (max-width: 64rem) {
     .sp-analytics-grid { grid-template-columns: minmax(0, 1fr); }

@@ -33,21 +33,31 @@
     background-repeat: repeat-y;
 }
 
+/* G73. The mockup's `.bars i`: a bar at rest is the palest violet and lights to the mid violet
+   under the pointer, with the top corners rounded and the bottom ones all but square, so the bar
+   reads as standing on the axis rather than floating above it.
+ 
+   The hover was `filter: brightness(1.12)`, which on a pale fill is a change of two or three
+   points of lightness — invisible on a 6px-wide bar, and a filter forces its own compositing layer
+   for every bar in a 90-bucket chart. Two named colours instead. */
 .sp-timeseries__bar {
     flex: 1 1 0;
     min-width: 0;
     height: var(--v, 0%);
-    border-radius: var(--sp-radius-sm) var(--sp-radius-sm) 0 0;
-    background: var(--sp-chart-blue);
-    transition: filter var(--sp-duration-fast);
+    min-height: 2px;
+    border-radius: var(--sp-radius-xs) var(--sp-radius-xs) 1px 1px;
+    background: var(--sp-chart-bar);
+    transition: background var(--sp-duration-fast) var(--sp-ease-out);
 }
 
+/* A chart whose subject is a success rate rather than a count: the fill is the tick's green, which
+   is the one case where a bar's colour carries a meaning of its own. */
 .sp-timeseries[data-tone="success"] .sp-timeseries__bar {
-    background: var(--sp-chart-green);
+    background: var(--sp-chart-series-4);
 }
 
 .sp-timeseries__bar:hover {
-    filter: brightness(1.12);
+    background: var(--sp-chart-bar-hover);
 }
 
 .sp-timeseries__x-axis {
@@ -68,40 +78,8 @@
     margin: var(--sp-space-6) 0 0;
 }
 
-.sp-waterfall__legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--sp-space-2);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.sp-waterfall__legend li {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-space-1);
-    font-size: var(--sp-text-xs);
-    color: var(--sp-text-secondary);
-}
-
-.sp-waterfall__swatch {
-    display: inline-block;
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: var(--sp-radius-sm);
-    background: var(--sp-warm-500);
-}
-
-.sp-waterfall__swatch--gateway    { background: var(--sp-chart-blue); }
-
-.sp-waterfall__swatch--governance { background: var(--sp-chart-amber); }
-
-.sp-waterfall__swatch--tool       { background: var(--sp-chart-green); }
-
-.sp-waterfall__swatch--model      { background: var(--sp-chart-purple); }
-
-.sp-waterfall__swatch--spawn      { background: var(--sp-chart-indigo); }
+/* The waterfall's legend is 08-waterfall2.css, beside the bars it names: it was written here as
+   well, with its own swatch size and corner, and the two disagreed about both (G74). */
 
 }
 
