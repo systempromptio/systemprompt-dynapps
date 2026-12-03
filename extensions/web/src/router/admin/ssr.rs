@@ -165,6 +165,7 @@ fn platform_routes() -> Router<Arc<PgPool>> {
         .merge(catalog_ssr::platform_routes())
         .merge(ssr_governance::gateway_routes())
         .merge(platform_ssr::configuration_routes())
+        .merge(platform_ssr::design_system_routes())
         .merge(catalog_ssr::lifecycle_routes())
         .merge(platform_ssr::sync_routes())
         .merge(observability_ssr::routes())

@@ -2,7 +2,16 @@
 
 /* A live page fills the viewport under a thin bar, or the whole window when
    a client embeds it; the shell's status line stays one line under the
-   frame so the page itself keeps every other pixel. */
+   frame so the page itself keeps every other pixel.
+ 
+   Everything here is `sp-live-page__*`, including the viewer shell that
+   workspace/live/shell.js mounts — it used to call its root `.sp-live` and its
+   parts `.sp-live__*`, which is also what the overview's freshness pill was
+   called in 20-page-overview-live.css. Two unrelated things, one name, two page
+   stylesheets: this file's `min-block-size: 60vh` landed on the overview's
+   header pill and opened a hole in it. The pill is now the kit's
+   `sp-live-indicator` (05-live-indicator.css) and `.sp-live` is defined nowhere
+   (decisions 4 and 15). */
 
 .sp-live-page {
   display: grid;
@@ -38,21 +47,21 @@
 
 .sp-live-page__main { min-block-size: 0; }
 
-.sp-live {
+.sp-live-page__view {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   block-size: 100%;
   min-block-size: 60vh;
 }
 
-.sp-live__frame {
+.sp-live-page__frame {
   inline-size: 100%;
   block-size: 100%;
   border: 0;
   background: var(--sp-doc-paper);
 }
 
-.sp-live__status {
+.sp-live-page__status {
   margin: 0;
   padding: var(--sp-space-1) var(--sp-space-3);
   font-size: var(--sp-text-xs);
@@ -60,18 +69,18 @@
   border-block-start: 1px solid var(--sp-border-subtle);
 }
 
-.sp-live__link { margin-inline-start: var(--sp-space-1); }
+.sp-live-page__link { margin-inline-start: var(--sp-space-1); }
 
-.sp-live__text,
-.sp-live__muted { margin: 0; }
+.sp-live-page__text,
+.sp-live-page__muted { margin: 0; }
 
-.sp-live__muted {
+.sp-live-page__muted {
   font-size: var(--sp-text-sm);
   color: var(--sp-text-secondary);
 }
 
-.sp-live__servers,
-.sp-live__permissions {
+.sp-live-page__servers,
+.sp-live-page__permissions {
   display: grid;
   gap: var(--sp-space-2);
   margin: 0;
@@ -81,14 +90,14 @@
   font-size: var(--sp-text-sm);
 }
 
-.sp-live__permission {
+.sp-live-page__permission {
   display: flex;
   gap: var(--sp-space-3);
   align-items: center;
   justify-content: space-between;
 }
 
-.sp-live__summary {
+.sp-live-page__summary {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: var(--sp-space-1) var(--sp-space-3);
@@ -96,14 +105,14 @@
   font-size: var(--sp-text-sm);
 }
 
-.sp-live__summary dt { font-family: var(--sp-font-mono); }
+.sp-live-page__summary dt { font-family: var(--sp-font-mono); }
 
-.sp-live__summary dd {
+.sp-live-page__summary dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
 
-.sp-live__actions {
+.sp-live-page__actions {
   display: flex;
   justify-content: flex-end;
   gap: var(--sp-space-2);

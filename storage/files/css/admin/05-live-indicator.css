@@ -1,0 +1,78 @@
+@layer components {
+
+/* G61. "Live · updated 12s ago", with a dot and a Pause button. It reports the freshness of a page
+   that refreshes itself, so it has five states and every one of them is a word as well as a
+   colour: live, loading, paused, failing, signed out.
+ 
+   It used to be called `.sp-live`, which is also what the Drive's live-page viewer called its root.
+   Two unrelated things with one name, in two page stylesheets: the viewer's `min-block-size: 60vh`
+   landed on the overview's header pill and opened a hole in it (David, 03-12). The indicator is now
+   a kit component with its own name, the viewer's classes are all `sp-live-page__*`, and `.sp-live`
+   is defined nowhere (decisions 4, 15 and 21).
+ 
+   The dot's halo is a spread shadow, so a 10px circle reads as lit without costing the row any
+   height. */
+
+.sp-live-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-space-2);
+    font-size: var(--sp-text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--sp-text-secondary);
+}
+
+.sp-live-indicator__dot {
+    inline-size: var(--sp-space-15);
+    block-size: var(--sp-space-15);
+    flex: 0 0 auto;
+    border-radius: var(--sp-radius-full);
+    background: var(--sp-online);
+    box-shadow: 0 0 0 4px var(--sp-online-dim);
+}
+
+.sp-live-indicator__text { white-space: nowrap; }
+
+.sp-live-indicator__toggle { margin-inline-start: var(--sp-space-1); }
+
+/* Refreshing: the dot breathes in the accent, which is the console's one "working" cue. */
+.sp-live-indicator--loading .sp-live-indicator__dot {
+    background: var(--sp-accent);
+    box-shadow: 0 0 0 4px var(--sp-accent-dim);
+    animation: sp-live-pulse var(--sp-duration-loop-pulse) var(--sp-ease-in-out) infinite;
+}
+
+/* Paused is the one state with no halo: the page is not listening, and the dot should look switched
+   off rather than quietly coloured. */
+.sp-live-indicator--paused {
+    color: var(--sp-text-tertiary);
+}
+
+.sp-live-indicator--paused .sp-live-indicator__dot {
+    background: var(--sp-text-placeholder);
+    box-shadow: none;
+}
+
+.sp-live-indicator--error .sp-live-indicator__dot {
+    background: var(--sp-danger);
+    box-shadow: 0 0 0 4px var(--sp-danger-dim);
+}
+
+.sp-live-indicator--error { color: var(--sp-danger-text); }
+
+.sp-live-indicator--auth .sp-live-indicator__dot {
+    background: var(--sp-warning);
+    box-shadow: 0 0 0 4px var(--sp-warning-dim);
+}
+
+.sp-live-indicator--auth { color: var(--sp-warning-text); }
+
+@keyframes sp-live-pulse {
+    50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sp-live-indicator--loading .sp-live-indicator__dot { animation: none; }
+}
+
+}

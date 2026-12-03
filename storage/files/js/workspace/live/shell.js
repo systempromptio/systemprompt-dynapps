@@ -25,12 +25,12 @@ const transport = async (url, options) => {
 const el = (tag, className, attrs = {}) => Object.assign(document.createElement(tag), { className, ...attrs });
 
 export const mountLiveShell = async (root, options) => {
-  const status = el('p', 'sp-live__status', { role: 'status' });
-  const frame = el('iframe', 'sp-live__frame', { title: options.title || 'Live page' });
+  const status = el('p', 'sp-live-page__status', { role: 'status' });
+  const frame = el('iframe', 'sp-live-page__frame', { title: options.title || 'Live page' });
   frame.setAttribute('sandbox', 'allow-scripts');
   frame.setAttribute('referrerpolicy', 'no-referrer');
-  root.classList.add('sp-live');
-  root.classList.toggle('sp-live--embed', Boolean(options.embed));
+  root.classList.add('sp-live-page__view');
+  root.classList.toggle('sp-live-page__view--embed', Boolean(options.embed));
   root.replaceChildren(frame, status);
 
   let state = 'loading';
@@ -41,7 +41,7 @@ export const mountLiveShell = async (root, options) => {
   };
   const show = (text, link) => {
     status.replaceChildren(text);
-    if (link) status.append(' ', el('a', 'sp-live__link', { href: link.href, textContent: link.label }));
+    if (link) status.append(' ', el('a', 'sp-live-page__link', { href: link.href, textContent: link.label }));
   };
 
   const prompts = createPrompts(root, (open) => { state = open ? 'asking' : 'ready'; tell(); }, (server) => bridge.nameOf(server));

@@ -1,0 +1,392 @@
+{{!--
+  The live kit. Every component the console is built from, with its variants and
+  its states, drawn by the same partials and the same classes the real pages use
+  — so a change that does not show here did not reach the component.
+
+  It reads no data on purpose. A reference that queries the database shows
+  whatever that instance happens to hold: the warning badge has to be on screen
+  on a healthy instance and the empty state on a full one. Every value below is
+  written out, and every block names its code in the redesign catalogue.
+
+  Administrators only; see handlers/ssr/ssr_design_system.rs. Not in the
+  sidebar, on purpose.
+--}}
+{{#> layout page_title=title page_id=page}}
+    {{#*inline "head_extra"}}{{/inline}}
+    {{#*inline "content"}}
+    {{> components/breadcrumbs crumbs=breadcrumbs}}
+    {{> components/page-header title=title subtitle=subtitle}}
+
+    {{> components/notice tone="ai" title="How to read this page"
+        message="Each section is one component. The code in brackets is its row in the redesign catalogue, which carries the exact value and the stylesheet it is written in. Nothing here is styled on this page: if a block looks wrong, the component is wrong."}}
+
+    {{!-- ------------------------------------------------------- buttons --}}
+    {{> components/section title="Button — G56 to G60" note="One filled violet button per page: the action the page is for. Everything else is a ringed pill or a bare link."}}
+    <div class="sp-card sp-u-mt-2">
+        <div class="sp-card__body sp-u-flex sp-u-flex-wrap sp-u-items-center sp-u-gap-4">
+            <button type="button" class="sp-btn sp-btn--primary">Primary</button>
+            <button type="button" class="sp-btn sp-btn--secondary">Secondary</button>
+            <button type="button" class="sp-btn sp-btn--outline">Outline</button>
+            <button type="button" class="sp-btn sp-btn--outline is-active">Outline, chosen</button>
+            <button type="button" class="sp-btn sp-btn--outline-primary">Outline primary</button>
+            <button type="button" class="sp-btn sp-btn--danger">Delete</button>
+            <button type="button" class="sp-btn sp-btn--outline-danger">Delete, quiet</button>
+            <button type="button" class="sp-btn sp-btn--ghost">Ghost</button>
+            <button type="button" class="sp-btn sp-btn--tertiary">A link that is a button</button>
+            <button type="button" class="sp-btn sp-btn--primary" disabled>Disabled</button>
+        </div>
+        <div class="sp-card__body sp-u-flex sp-u-flex-wrap sp-u-items-center sp-u-gap-4 sp-u-mt-4">
+            <button type="button" class="sp-btn sp-btn--primary">36px</button>
+            <button type="button" class="sp-btn sp-btn--sm sp-btn--primary">30px, sm</button>
+            <button type="button" class="sp-btn sp-btn--xs sp-btn--primary">28px, xs</button>
+            <button type="button" class="sp-btn sp-btn--icon sp-btn--ghost" aria-label="Search">{{> components/icon name="search"}}</button>
+            <button type="button" class="sp-btn sp-btn--sm sp-btn--icon sp-btn--outline" aria-label="Export">{{> components/icon name="export"}}</button>
+            <button type="button" class="sp-btn sp-btn--primary" aria-busy="true">Saving</button>
+            <button type="button" class="sp-btn sp-btn--primary">{{> components/icon name="download"}}With a glyph</button>
+        </div>
+    </div>
+
+    {{!-- -------------------------------------------------- badge, chip --}}
+    {{> components/section title="Badge, chip and hash — G65, G66" note="A state is a tinted pill and never colour alone: the dot is what makes two states different shapes. A chip is a value worn as a pill."}}
+    <div class="sp-card sp-u-mt-2">
+        <div class="sp-card__body sp-u-flex sp-u-flex-wrap sp-u-items-center sp-u-gap-4">
+            {{> components/badge tone="ok" text="Allowed"}}
+            {{> components/badge tone="warn" text="Warn mode"}}
+            {{> components/badge tone="err" text="Denied"}}
+            {{> components/badge tone="info" text="Projected"}}
+            {{> components/badge tone="accent" text="Current"}}
+            {{> components/badge tone="muted" text="Not started"}}
+            <span class="sp-badge sp-badge--ok sp-badge--nodot">3 of 3 passed</span>
+        </div>
+        <div class="sp-card__body sp-u-flex sp-u-flex-wrap sp-u-items-center sp-u-gap-4 sp-u-mt-4">
+            <span class="sp-chip">claude-opus-5</span>
+            <span class="sp-chip sp-chip--tag">governance</span>
+            <a class="sp-chip sp-chip--tag" href="#design-system">a chip that links</a>
+            <span class="sp-chip sp-chip--muted">v0.88.0</span>
+            <span class="sp-chip is-active">Applied</span>
+            <code class="sp-code-inline">9f2c4ae10b7d</code>
+            <span class="sp-sync-hash" title="the full hash">9f2c4ae10b7d</span>
+        </div>
+        <div class="sp-card__body sp-u-mt-4">
+            <span class="sp-badge-stack">
+                <span class="sp-badge-stack__row">
+                    <span class="sp-badge sp-badge--muted sp-badge-stack__item">admin</span>
+                    <span class="sp-badge sp-badge--muted sp-badge-stack__item">writer</span>
+                    <span class="sp-badge-stack__more">+2</span>
+                </span>
+                <ul class="sp-badge-stack__pop">
+                    <li><span class="sp-badge sp-badge--muted">reader</span></li>
+                    <li><span class="sp-badge sp-badge--muted">auditor</span></li>
+                </ul>
+            </span>
+        </div>
+    </div>
+
+    {{!-- ------------------------------------------------------- numbers --}}
+    {{> components/section title="Number tile — G62" note="A white card, a grey label, the number at 26px. Tone is a 2px bar on the inline start, not a tinted background: a grid of washed tiles stops being a grid of numbers."}}
+    <div class="sp-kpi-grid sp-u-mt-2" aria-label="Number tile variants">
+        {{> components/kpi label="Requests" value="12,480" note="in the last 30 days"}}
+        {{> components/kpi label="Allowed" value="11,902" note="95.4% of the window" tone="ok" icon="check"}}
+        {{> components/kpi label="Warned" value="412" note="policy in warn mode" tone="warn" icon="alert"}}
+        {{> components/kpi label="Denied" value="166" note="of 12,480 in window" tone="err" icon="shield" href="#design-system"}}
+        {{> components/kpi label="Spend" value="1,284" unit="EUR" note="across 7 providers" tone="accent" icon="coins"}}
+        {{> components/kpi label="Active filter" value="24" note="this tile is the filter it names" href="#design-system" active=true}}
+    </div>
+
+    {{!-- -------------------------------------------- status and measures --}}
+    {{> components/section title="Status strip, meters and the live indicator — G61, G63, G72" note="What something is doing right now: a dot with a halo and a sentence, a bar for a share, a bar for progress."}}
+    <div class="sp-card sp-u-mt-2">
+        <div class="sp-card__body sp-u-flex sp-u-flex-wrap sp-u-items-center sp-u-gap-6">
+            <span class="sp-live-indicator">
+                <span class="sp-live-indicator__dot" aria-hidden="true"></span>
+                <span class="sp-live-indicator__text">Live · updated 12s ago</span>
+            </span>
+            <span class="sp-live-indicator sp-live-indicator--loading">
+                <span class="sp-live-indicator__dot" aria-hidden="true"></span>
+                <span class="sp-live-indicator__text">Refreshing</span>
+            </span>
+            <span class="sp-live-indicator sp-live-indicator--paused">
+                <span class="sp-live-indicator__dot" aria-hidden="true"></span>
+                <span class="sp-live-indicator__text">Paused</span>
+            </span>
+            <span class="sp-live-indicator sp-live-indicator--error">
+                <span class="sp-live-indicator__dot" aria-hidden="true"></span>
+                <span class="sp-live-indicator__text">Retrying in 30s</span>
+            </span>
+            <span class="sp-live-indicator sp-live-indicator--auth">
+                <span class="sp-live-indicator__dot" aria-hidden="true"></span>
+                <span class="sp-live-indicator__text">Signed out</span>
+            </span>
+        </div>
+        <div class="sp-card__body sp-u-mt-4">
+            <div class="sp-kv-list">
+                <div class="sp-kv-row">
+                    <dt>Share of requests</dt>
+                    <dd class="sp-kv-row__value">
+                        {{> components/share-bar share_pct=72 label="72% of requests"}}
+                        <span class="sp-share-bar__value">72%</span>
+                    </dd>
+                </div>
+                <div class="sp-kv-row">
+                    <dt>Rollup progress</dt>
+                    <dd class="sp-kv-row__value sp-u-w-full">
+                        <span class="sp-prog sp-prog--inline"><span class="sp-prog__fill" style="--sp-prog-pct:58%"></span></span>
+                    </dd>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{!-- ---------------------------------------------------- entity rows --}}
+    {{> components/section title="Entity row and avatar — G64, G79" note="A thing with a face: a rounded square holding its type's glyph, the name at weight 500, a grey second line. One shape for a person, a document, a connector or a skill."}}
+    <div class="sp-card sp-u-mt-2">
+        <div class="sp-card__body sp-u-grid sp-u-grid-2">
+            <span class="sp-entity-row">
+                <span class="sp-entity-row__icon">{{> components/icon name="user"}}</span>
+                <span class="sp-entity-row__body">
+                    <span class="sp-entity-row__name">Elena Soler</span>
+                    <span class="sp-entity-row__meta">elena@example.test · admin</span>
+                </span>
+            </span>
+            <a class="sp-entity-row" href="#design-system">
+                <span class="sp-entity-row__icon">{{> components/icon name="file"}}</span>
+                <span class="sp-entity-row__body">
+                    <span class="sp-entity-row__name">Migration plan.md</span>
+                    <span class="sp-entity-row__meta">14 KB · edited 2 days ago</span>
+                </span>
+            </a>
+            <span class="sp-entity-row">
+                <span class="sp-entity-row__icon sp-entity-row__icon--folder">{{> components/icon name="layers"}}</span>
+                <span class="sp-entity-row__body">
+                    <span class="sp-entity-row__name">Clientes</span>
+                    <span class="sp-entity-row__meta">38 documents</span>
+                </span>
+            </span>
+            <span class="sp-entity-row">
+                <span class="sp-entity-row__icon sp-entity-row__icon--lg">{{> components/icon name="plug"}}</span>
+                <span class="sp-entity-row__body">
+                    <span class="sp-entity-row__name">Microsoft 365</span>
+                    <span class="sp-entity-row__meta">connected · 147 tools</span>
+                </span>
+            </span>
+        </div>
+        <div class="sp-card__body sp-u-flex sp-u-flex-wrap sp-u-items-center sp-u-gap-4 sp-u-mt-4">
+            <span class="sp-avatar sp-avatar--xs">ES</span>
+            <span class="sp-avatar sp-avatar--sm">ES</span>
+            <span class="sp-avatar">ES</span>
+            <span class="sp-avatar sp-avatar--lg">DG</span>
+            <span class="sp-avatar sp-avatar--xl">DG</span>
+            <span class="sp-avatar-group">
+                <span class="sp-avatar sp-avatar--sm">ES</span>
+                <span class="sp-avatar sp-avatar--sm">DG</span>
+                <span class="sp-avatar sp-avatar--sm">JM</span>
+            </span>
+            <span class="sp-avatar"><span class="sp-avatar__status sp-avatar__status--ok"></span>ES</span>
+        </div>
+    </div>
+
+    {{!-- -------------------------------------------------- segmented, tabs --}}
+    {{> components/section title="Segmented control — G67" note="Pick one of these: a pill of chip grey with the chosen segment as a white pill inside it. The tab strip, the window picker and the scope switch are the same control."}}
+    <div class="sp-card sp-u-mt-2">
+        <div class="sp-card__body sp-u-flex sp-u-flex-col sp-u-items-start sp-u-gap-4">
+            <nav class="sp-tabs" role="tablist" aria-label="Views">
+                <a class="sp-tab sp-tab--active" role="tab" aria-selected="true" href="#design-system">Requests<span class="sp-tab-count">1,204</span></a>
+                <a class="sp-tab" role="tab" aria-selected="false" href="#design-system">Traces<span class="sp-tab-count">318</span></a>
+                <a class="sp-tab" role="tab" aria-selected="false" href="#design-system">Decisions</a>
+            </nav>
+            <nav class="sp-tabs sp-tabs--sm" role="tablist" aria-label="Window, small">
+                <a class="sp-tab" role="tab" aria-selected="false" href="#design-system">7d</a>
+                <a class="sp-tab sp-tab--active" role="tab" aria-selected="true" href="#design-system">30d</a>
+                <a class="sp-tab" role="tab" aria-selected="false" href="#design-system">90d</a>
+            </nav>
+            <nav class="sp-tabs sp-tabs--ico" role="tablist" aria-label="Layout">
+                <a class="sp-tab sp-tab--active" role="tab" aria-selected="true" href="#design-system" aria-label="List">{{> components/icon name="report"}}</a>
+                <a class="sp-tab" role="tab" aria-selected="false" href="#design-system" aria-label="Grid">{{> components/icon name="layers"}}</a>
+            </nav>
+            <div class="sp-time-range__presets" role="group" aria-label="Window">
+                <span class="sp-time-range__btn">15m</span>
+                <span class="sp-time-range__btn">1h</span>
+                <span class="sp-time-range__btn sp-time-range__btn--active">24h</span>
+                <span class="sp-time-range__btn">7d</span>
+                <span class="sp-time-range__btn">30d</span>
+            </div>
+        </div>
+    </div>
+
+    {{!-- ------------------------------------------------------- fields --}}
+    {{> components/section title="Field, select and switch — G78" note="A field is a box you fill and a select is a pill you choose from; the difference in shape is the difference in what they ask. A switch takes effect at once — a checkbox waits for a save."}}
+    <div class="sp-form-section sp-u-mt-2">
+        <div class="sp-form-section__body">
+            <div class="sp-u-grid sp-u-grid-2">
+                <div class="sp-form-field">
+                    <label class="sp-form-label" for="ds-name">Name</label>
+                    <input id="ds-name" type="text" value="Production gateway">
+                    <p class="sp-field-hint">The line under a field that says what the field means.</p>
+                </div>
+                <div class="sp-form-field">
+                    <label class="sp-form-label" for="ds-empty">Empty, with a placeholder</label>
+                    <input id="ds-empty" type="text" placeholder="Paste a trace ID…">
+                </div>
+                <div class="sp-form-field">
+                    <label class="sp-form-label" for="ds-mode">Mode</label>
+                    <select id="ds-mode">
+                        <option>Enforce</option>
+                        <option>Warn</option>
+                        <option>Off</option>
+                    </select>
+                </div>
+                <div class="sp-form-field">
+                    <label class="sp-form-label" for="ds-locked">Disabled</label>
+                    <input id="ds-locked" type="text" value="read from code" disabled>
+                </div>
+            </div>
+            <div class="sp-form-field">
+                <label class="sp-form-label" for="ds-note">Reason</label>
+                <textarea id="ds-note" placeholder="Why this exception exists…"></textarea>
+            </div>
+            <p class="sp-form-section__group-label">Scopes</p>
+            <div class="sp-choice-group">
+                <label class="sp-choice"><input type="checkbox" checked> Read</label>
+                <label class="sp-choice"><input type="checkbox"> Write</label>
+                <label class="sp-choice"><input type="checkbox"> Delete {{> components/badge tone="warn" text="audited"}}</label>
+                <label class="sp-choice"><input type="checkbox" disabled> Impersonate</label>
+            </div>
+            <div class="sp-u-flex sp-u-flex-wrap sp-u-items-center sp-u-gap-6">
+                <label class="sp-toggle">
+                    <input class="sp-toggle__input" type="checkbox" checked>
+                    <span class="sp-toggle__track" aria-hidden="true"></span>
+                    <span>Routine is on</span>
+                </label>
+                <label class="sp-toggle">
+                    <input class="sp-toggle__input" type="checkbox">
+                    <span class="sp-toggle__track" aria-hidden="true"></span>
+                    <span>Routine is off</span>
+                </label>
+                <label class="sp-toggle">
+                    <input class="sp-toggle__input" type="checkbox" disabled>
+                    <span class="sp-toggle__track" aria-hidden="true"></span>
+                    <span>Fixed in code</span>
+                </label>
+            </div>
+        </div>
+        <div class="sp-form-section__foot">
+            <button type="button" class="sp-btn sp-btn--primary">Save</button>
+            <button type="button" class="sp-btn sp-btn--secondary">Cancel</button>
+            <span class="sp-form-status">Nothing to save yet.</span>
+        </div>
+    </div>
+
+    {{!-- -------------------------------------------------------- steps --}}
+    {{> components/section title="Steps — G68" note="Three columns — the number, the step's name, what the step asks of you — so the eye runs straight down the page instead of zig-zagging."}}
+    <div class="sp-steps sp-u-mt-2">
+        <div class="sp-steps__step sp-steps__step--done">
+            <span class="sp-steps__number" aria-hidden="true">1</span>
+            <div class="sp-steps__heading">
+                <span class="sp-steps__title">Sign this machine in</span>
+                <small class="sp-steps__note">Done on 2 December</small>
+            </div>
+            <div class="sp-steps__body">{{> components/badge tone="ok" text="Complete"}}</div>
+        </div>
+        <div class="sp-steps__step">
+            <span class="sp-steps__number" aria-hidden="true">2</span>
+            <div class="sp-steps__heading">
+                <span class="sp-steps__title">Choose where it runs</span>
+                <small class="sp-steps__note">This computer, or the cloud</small>
+            </div>
+            <div class="sp-steps__body">
+                <div class="sp-choice-group">
+                    <label class="sp-choice"><input type="radio" name="ds-where" checked> This computer</label>
+                    <label class="sp-choice"><input type="radio" name="ds-where"> Cloud</label>
+                </div>
+            </div>
+        </div>
+        <div class="sp-steps__step">
+            <span class="sp-steps__number" aria-hidden="true">3</span>
+            <div class="sp-steps__heading">
+                <span class="sp-steps__title">Run it</span>
+                <small class="sp-steps__note">One command, in a terminal</small>
+            </div>
+            <div class="sp-steps__body"><pre class="sp-code-block">dynapps-bridge login --gateway https://example.test</pre></div>
+        </div>
+    </div>
+
+    {{!-- ------------------------------------------------------ notices --}}
+    {{> components/section title="Notice, empty state and loading — G70, G75" note="A notice is about the page and stays. A toast is about what you just did and leaves. An empty state is a line of text, not an illustration."}}
+    <div class="sp-u-mt-2">
+        {{> components/notice tone="ok" title="Applied" message="The declaration and this database now agree."}}
+        {{> components/notice tone="warn" title="Warn mode" message="This policy records what it would have blocked and blocks nothing. 412 calls in the last window would have been denied."}}
+        {{> components/notice tone="err" title="The declaration could not be read" message="services/skills.yaml: mapping values are not allowed in this context, line 31."}}
+        {{> components/notice tone="info" message="Takes effect after a restart."}}
+        {{> components/notice message="A notice with no tone: the quietest thing on the page that is still a box."}}
+    </div>
+    <div class="sp-card">
+        <div class="sp-card__body">
+            {{> components/empty-state heading="Nothing to show" message="No requests reached this instance in the window you chose."}}
+        </div>
+    </div>
+    <div class="sp-card sp-u-mt-2">
+        <div class="sp-card__body sp-u-flex sp-u-flex-wrap sp-u-items-center sp-u-gap-6">
+            <span class="sp-spinner" role="status" aria-label="Loading"></span>
+            <span class="sp-loading">Reading the last 30 days…</span>
+            <span class="sp-skeleton sp-skeleton__text sp-u-w-full"></span>
+        </div>
+        <div class="sp-card__body sp-u-mt-4">
+            <div class="sp-toast-region sp-toast-region--inline" role="status" aria-live="polite">
+                <div class="sp-toast is-open">
+                    <span class="sp-toast__icon" aria-hidden="true">{{> components/icon name="check"}}</span>
+                    <span class="sp-toast__text">Saved</span>
+                </div>
+                <div class="sp-toast is-open">
+                    <span class="sp-toast__spinner" aria-hidden="true"></span>
+                    <span class="sp-toast__text">Applying 24 changes…</span>
+                </div>
+                <div class="sp-toast sp-toast--err is-open">
+                    <span class="sp-toast__icon" aria-hidden="true">{{> components/icon name="cross"}}</span>
+                    <span class="sp-toast__text">Could not save: the gateway refused the write</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{!-- -------------------------------------------------------- menus --}}
+    {{> components/section title="Popup menu — G77" note="A 16px corner, no border, a real shadow: one of the four things in the console allowed a shadow rather than a ring. The row's hover is chip grey, not a tint — a menu with eight violet hovers reads as eight links."}}
+    <div class="sp-card sp-u-mt-2">
+        <div class="sp-card__body">
+            <div class="sp-actions-menu is-open">
+                <button type="button" class="sp-btn sp-btn--sm sp-btn--outline" aria-expanded="true">Actions</button>
+                <div class="sp-actions-dropdown">
+                    <a href="#design-system">{{> components/icon name="file"}}Open</a>
+                    <a href="#design-system">{{> components/icon name="export"}}Export as CSV</a>
+                    <a href="#design-system">{{> components/icon name="people"}}Share</a>
+                    <button type="button">{{> components/icon name="cross"}}Revoke</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{!-- -------------------------------------------------- the leftovers --}}
+    {{> components/section title="Trend, verdict and the key-value list" note="The small print of a data page: which way a number moved, what the judge thought of a conversation, and the facts of one record as a list rather than a table."}}
+    <div class="sp-card sp-u-mt-2">
+        <div class="sp-card__body sp-u-flex sp-u-flex-wrap sp-u-items-center sp-u-gap-6">
+            <span class="sp-delta sp-delta--up">12%</span>
+            <span class="sp-delta sp-delta--down">4%</span>
+            <span class="sp-delta sp-delta--up-bad">18%</span>
+            <span class="sp-delta sp-delta--down-good">7%</span>
+            <span class="sp-delta">0%</span>
+            <span class="sp-ai-dot sp-ai-dot--ok" title="Scored 8 of 10"></span>
+            <span class="sp-ai-dot sp-ai-dot--warn" title="Scored 5 of 10"></span>
+            <span class="sp-ai-dot sp-ai-dot--err" title="Scored 2 of 10"></span>
+            <span class="sp-ai-dot sp-ai-dot--muted" title="No verdict yet"></span>
+            <span class="sp-ai-dot sp-ai-dot--pending" title="Being judged"></span>
+        </div>
+        <div class="sp-card__body sp-u-mt-4">
+            <dl class="sp-kv-list">
+                <div class="sp-kv-row"><dt>Identity</dt><dd>elena@example.test</dd></div>
+                <div class="sp-kv-row"><dt>Model</dt><dd><span class="sp-chip">claude-opus-5</span></dd></div>
+                <div class="sp-kv-row"><dt>Decision</dt><dd>{{> components/badge tone="ok" text="Allowed"}}</dd></div>
+                <div class="sp-kv-row"><dt>Trace</dt><dd><code class="sp-code-inline">9f2c4ae10b7d</code></dd></div>
+            </dl>
+        </div>
+    </div>
+    {{/inline}}
+{{/layout}}

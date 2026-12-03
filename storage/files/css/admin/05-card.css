@@ -1,15 +1,15 @@
 @layer components {
 
-/* One surface, one elevation. No inset glow and no hover lift: a card that
-   moves under the pointer is a card the reader has to re-find, and in a console
-   where a page carries a dozen of them the movement reads as noise. Cards are
-   never nested — an inner region is a .sp-section, not another card. */
+/* One surface, one edge. A card is white with a 14px corner and a hairline border — no shadow, no
+   inset glow, no hover lift: a card that moves under the pointer is a card the reader has to
+   re-find, and in a console where a page carries a dozen of them the movement reads as noise.
+   Cards are never nested — an inner region is a .sp-section, not another card. */
 
 .sp-card {
     background: var(--sp-bg-surface);
-    border-radius: var(--sp-corners-md);
+    border: 1px solid var(--sp-border-default);
+    border-radius: var(--sp-radius-lg);
     padding: var(--sp-space-4);
-    box-shadow: var(--sp-shadow-card);
 }
 
 .sp-card__body {
@@ -25,7 +25,7 @@
 }
 
 .sp-card--danger {
-    box-shadow: 0 0 0 1px color-mix(in oklch, var(--sp-danger) 35%, transparent);
+    border-color: color-mix(in oklch, var(--sp-danger) 40%, transparent);
 }
 
 .sp-card--flush {

@@ -27,22 +27,25 @@
 
 .sp-badge-stack--mono .sp-badge { font-family: var(--sp-font-mono); }
 
+/* The +N pill wears the badge, with the stack of cards behind it drawn as offset shadows rather
+   than as real elements. The cards are the chip grey on the card grey, one hairline apart, which is
+   as much depth as this design allows anything that is not floating. */
 .sp-badge-stack__more {
     position: relative;
     flex: 0 0 auto;
-    padding: 0.0625rem var(--sp-space-2);
+    padding: var(--sp-space-05) var(--sp-space-2);
     border-radius: var(--sp-radius-full);
     font-size: var(--sp-text-2xs);
-    font-weight: var(--sp-font-semibold);
-    line-height: var(--sp-leading-normal);
+    font-weight: var(--sp-font-medium);
+    line-height: var(--sp-leading-snug);
     color: var(--sp-text-secondary);
-    background: var(--sp-bg-surface-raised);
-    border: 1px solid var(--sp-border-subtle);
+    background: var(--sp-bg-chip);
+    border: 0;
     box-shadow:
-        3px -3px 0 -1px var(--sp-bg-tertiary),
-        3px -3px 0 0 var(--sp-border-subtle),
-        6px -6px 0 -1px var(--sp-bg-tertiary),
-        6px -6px 0 0 var(--sp-border-subtle);
+        3px -3px 0 -1px var(--sp-bg-chip),
+        3px -3px 0 0 var(--sp-border-default),
+        6px -6px 0 -1px var(--sp-bg-chip),
+        6px -6px 0 0 var(--sp-border-default);
     cursor: default;
     transition: box-shadow var(--sp-duration-fast) var(--sp-ease-out);
 }
@@ -58,12 +61,12 @@
     gap: var(--sp-space-1);
     min-width: 100%;
     margin: 0;
-    padding: var(--sp-space-2);
+    padding: var(--sp-space-15);
     list-style: none;
-    background: var(--sp-bg-surface-raised);
-    border: 1px solid var(--sp-border-subtle);
-    border-radius: var(--sp-corners-sm);
-    box-shadow: var(--sp-shadow-float);
+    background: var(--sp-bg-surface-overlay);
+    border: 0;
+    border-radius: var(--sp-radius-xl);
+    box-shadow: var(--sp-shadow-lg);
     opacity: 0;
     visibility: hidden;
     transform: translateY(-4px) scale(0.98);
@@ -102,7 +105,7 @@ td:has(> .sp-badge-stack:is(:hover, :focus-within)) { position: relative; z-inde
 .sp-badge-stack:not(:has(.sp-badge-stack__more)) .sp-badge-stack__pop { display: none; }
 
 .sp-badge-stack:is(:hover, :focus-within) .sp-badge-stack__more {
-    box-shadow: 0 0 0 1px var(--sp-border-subtle);
+    box-shadow: 0 0 0 1px var(--sp-border-default);
 }
 
 .sp-badge-stack:is(:hover, :focus-within) .sp-badge-stack__pop {

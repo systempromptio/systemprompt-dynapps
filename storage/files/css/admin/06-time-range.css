@@ -1,5 +1,11 @@
 @layer components {
 
+/* G67. The window picker is a segmented control: the same pill of chip grey, the same white thumb,
+   the same hairline shadow as the tab strip. It used to be a ringed group of accent-tinted pills,
+   which made the chosen window read as a filter chip rather than as one of six states of one
+   control. Only the CSS changes here — the markup, the URLs and the preset names are the
+   component's and stay as they are. */
+
 .sp-time-range {
     display: flex;
     flex-wrap: wrap;
@@ -11,10 +17,10 @@
 .sp-time-range__presets {
     display: inline-flex;
     align-items: center;
-    gap: var(--sp-space-1);
-    padding: var(--sp-space-05);
-    background: var(--sp-bg-surface-raised);
-    border: 1px solid var(--sp-border-subtle);
+    gap: var(--sp-space-05);
+    padding: 3px;
+    background: var(--sp-bg-chip);
+    border: 0;
     border-radius: var(--sp-radius-full);
 }
 
@@ -37,52 +43,54 @@
     color: var(--sp-text-tertiary);
 }
 
+/* G81: no capitals, no tracking. "From" and "To" are labels, not headings. */
 .sp-time-range__label-text {
     font-size: var(--sp-text-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-weight: var(--sp-font-normal);
     color: var(--sp-text-tertiary);
 }
 
 .sp-time-range__input {
-    padding: var(--sp-space-1) var(--sp-space-2);
+    padding: var(--sp-space-15) var(--sp-space-3);
     background: var(--sp-bg-input);
-    border: 1px solid var(--sp-border-subtle);
-    border-radius: var(--sp-radius-sm);
+    border: 1px solid var(--sp-border-strong);
+    border-radius: var(--sp-radius-md);
+    font-family: inherit;
     font-size: var(--sp-text-sm);
     color: var(--sp-text-primary);
 }
 
-.sp-time-range__input:focus {
-    outline: 2px solid color-mix(in oklch, var(--sp-accent) 40%, transparent);
+.sp-time-range__input:focus-visible {
+    outline: none;
     border-color: var(--sp-accent);
+    box-shadow: var(--sp-shadow-focus-ring);
 }
 
 .sp-time-range__btn {
     display: inline-flex;
     align-items: center;
-    padding: var(--sp-space-1) var(--sp-space-3);
+    padding: var(--sp-space-15) var(--sp-space-3);
     border-radius: var(--sp-radius-full);
     font-size: var(--sp-text-sm);
+    font-weight: var(--sp-font-normal);
     color: var(--sp-text-secondary);
     text-decoration: none;
     user-select: none;
-    transition: background var(--sp-duration-fast), color var(--sp-duration-fast);
+    white-space: nowrap;
+    transition:
+        background var(--sp-duration-fast) var(--sp-ease-out),
+        color var(--sp-duration-fast) var(--sp-ease-out);
 }
+
 .sp-time-range__btn:hover {
     color: var(--sp-text-primary);
-    background: color-mix(in oklch, var(--sp-accent) 6%, transparent);
 }
 
 .sp-time-range__btn--active {
-    color: var(--sp-accent-text);
-    background: var(--sp-accent-dim);
-    font-weight: var(--sp-font-semibold);
-    /* The button has no border, so a border-color alone drew nothing: the
-       active pill was a tint a shade off its neighbours. An inset ring is
-       the edge that makes it unmistakable. */
-    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--sp-accent) 40%, transparent);
+    background: var(--sp-bg-surface);
+    color: var(--sp-text-primary);
+    font-weight: var(--sp-font-medium);
+    box-shadow: var(--sp-shadow-xs);
 }
 
 }

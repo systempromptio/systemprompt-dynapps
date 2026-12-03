@@ -74,9 +74,4 @@
     white-space: nowrap;
 }
 
-.sp-pagination__current {
-    font-size: var(--sp-text-sm);
-    color: var(--sp-text-tertiary);
-}
-
 }

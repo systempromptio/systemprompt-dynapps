@@ -95,6 +95,16 @@
   --sp-duration-slow:     300ms;  /* the sidebar drawer on a phone */
   --sp-duration-slower:   320ms;  /* the side panel */
 
+  /* The seven above are transitions: a state changes once and settles. These three are loops — a
+     spinner, a breathing dot, a shimmer — and a loop is a different kind of value: 320ms of travel
+     reads as a settle and as a strobe. The mockup states the spinner (0.8s) and the pulse (1s);
+     the shimmer has no counterpart there, and 1.4s is what the console shipped before the seven
+     durations above replaced it. Added in phase 05, when the restyled spinner and skeleton made it
+     plain that a loop cannot borrow a transition's duration. */
+  --sp-duration-loop-spin:    800ms;
+  --sp-duration-loop-pulse:   1000ms;
+  --sp-duration-loop-shimmer: 1400ms;
+
   /* One curve for anything that enters or leaves, and two that overshoot: a press and a switch.
      ease-out is the mockup's; the two overshoots are @dynwork/ui's, which the mockup does not
      state. */
@@ -128,6 +138,9 @@
     --sp-duration-moderate: 0.01ms;
     --sp-duration-slow:     0.01ms;
     --sp-duration-slower:   0.01ms;
+    --sp-duration-loop-spin:    0.01ms;
+    --sp-duration-loop-pulse:   0.01ms;
+    --sp-duration-loop-shimmer: 0.01ms;
   }
 }
 

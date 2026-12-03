@@ -1,22 +1,41 @@
 @layer components {
 
+/* The inline notice: a 12px-cornered box on a tint of its state, with the state's measured ink. It
+   is a note about the page it sits on — not a toast, which floats, says one thing and leaves
+   (05-toast.css, G70).
+ 
+   The tint replaces the 2px bar the old console drew on a white box. A tinted box is readable at a
+   glance from across a room and survives a greyscale screenshot through its ink; a hairline bar on
+   white was invisible in both. The amber one carries the cause in plain language, which is the one
+   thing the spec asks of a warning (§11). */
+
 .sp-notice {
     display: flex;
     flex-direction: column;
-    gap: var(--sp-space-1);
-    padding: var(--sp-space-3);
+    gap: var(--sp-space-05);
+    padding: var(--sp-space-3) var(--sp-space-4);
     margin-bottom: var(--sp-space-3);
-    border-radius: var(--sp-corners-sm);
+    border: 0;
+    border-radius: var(--sp-radius-md);
     font-size: var(--sp-text-sm);
     color: var(--sp-text-secondary);
-    background: var(--sp-bg-surface);
-    box-shadow: var(--sp-shadow-card), inset 2px 0 0 var(--sp-text-tertiary);
+    background: var(--sp-bg-chip);
+    box-shadow: none;
 }
 
+/* `[hidden]` is in the reset layer and `display: flex` here is in the components layer, which wins:
+   a notice rendered empty and hidden — the subscription card's `data-field="reason"` is one — drew
+   as a bare tinted bar on the page. It was there before the restyle and the tint only made it
+   plainer. The state has to be restated at this layer to beat the layer's own display. */
+.sp-notice[hidden] { display: none; }
+
+.sp-notice p { margin: 0; }
+
 .sp-notice__title {
+    margin: 0;
     font-size: var(--sp-text-sm);
-    font-weight: var(--sp-font-semibold);
-    color: var(--sp-text-primary);
+    font-weight: var(--sp-font-medium);
+    color: inherit;
 }
 
 .sp-notice__list {
@@ -24,10 +43,41 @@
     padding-left: var(--sp-space-5);
 }
 
-.sp-notice--ok   { box-shadow: var(--sp-shadow-card), inset 2px 0 0 var(--sp-success); }
-.sp-notice--warn { box-shadow: var(--sp-shadow-card), inset 2px 0 0 var(--sp-warning); }
-.sp-notice--err  { box-shadow: var(--sp-shadow-card), inset 2px 0 0 var(--sp-danger); }
-.sp-notice--info { box-shadow: var(--sp-shadow-card), inset 2px 0 0 var(--sp-info); }
+.sp-notice--ok {
+    background: var(--sp-success-dim);
+    color: var(--sp-success-text);
+}
+
+.sp-notice--warn {
+    background: var(--sp-warning-dim);
+    color: var(--sp-warning-text);
+}
+
+.sp-notice--err {
+    background: var(--sp-danger-dim);
+    color: var(--sp-danger-text);
+}
+
+.sp-notice--info {
+    background: var(--sp-info-dim);
+    color: var(--sp-info-strong);
+}
+
+/* The AI box. The one place in the console with a gradient on a surface: violet paper fading to
+   white, a violet hairline, and the sparkle glyph in the accent. It is what tells a reader that
+   the sentence they are about to read was written by a model and not by the system — so it must
+   not look like any other notice, and it must not look like an error either. */
+.sp-notice--ai {
+    background: linear-gradient(180deg, var(--sp-primitive-violet-050), var(--sp-bg-surface));
+    border: 1px solid var(--sp-primitive-violet-100);
+    color: var(--sp-text-secondary);
+    border-radius: var(--sp-radius-lg);
+    padding: var(--sp-space-3) var(--sp-space-4);
+}
+
+.sp-notice--ai .sp-notice__title { color: var(--sp-text-primary); }
+
+.sp-notice--ai .sp-icon { color: var(--sp-accent); }
 
 .sp-notice-region:empty { display: none; }
 

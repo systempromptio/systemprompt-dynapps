@@ -1,13 +1,17 @@
 @layer responsive {
 
-/* On desktop a chart card has a fixed height so every card in a grid row
-   shares a baseline. On a phone there is one card per row, so the card sizes
-   to its content with a floor instead, and never scrolls inside itself. This
-   cannot grow without bound: the live SVG is absolutely positioned inside
-   .sp-chart, so it contributes no height back to the card. */
+/* On desktop a chart card has a fixed height so every card in a grid row shares a baseline. On a
+   phone there is one card per row, so the card sizes to its content with a floor instead, and never
+   scrolls inside itself. This cannot grow without bound: the live SVG is absolutely positioned
+   inside .sp-chart, so it contributes no height back to the card.
+ 
+   What used to be here as well, and is not any more: the phone rules for `.sp-p-overview__chart`,
+   `.sp-p-overview__two-up` and `.sp-analytics-grid__panel`. Those are three pages' own blocks, and
+   a kit stylesheet holding them made this the second place each was defined; they moved to the
+   stylesheet of the page that owns them, selector for selector (decision 15). The pie chart and the
+   line chart's legend stay, because both are shared partials and this file is their owner's
+   responsive half. */
 @media (max-width: 48rem) {
-    .sp-p-overview__chart,
-    .sp-analytics-grid__panel,
     .sp-requests-charts__panel {
         block-size: auto;
         min-block-size: 18rem;
@@ -18,8 +22,7 @@
         min-height: 13rem;
     }
 
-    .sp-requests-charts,
-    .sp-p-overview__two-up {
+    .sp-requests-charts {
         grid-template-columns: minmax(0, 1fr);
     }
 
@@ -28,8 +31,8 @@
         gap: var(--sp-space-1) var(--sp-space-3);
     }
 
-    /* The ring and its legend stack, the ring capped so it leaves the
-       legend on screen, and each legend label keeps the full row width. */
+    /* The ring and its legend stack, the ring capped so it leaves the legend on screen, and each
+       legend label keeps the full row width. */
     .sp-pie-chart__body {
         flex-direction: column;
         align-items: stretch;

@@ -18,6 +18,14 @@
     --sp-bg-glass-border: var(--sp-border-default);
     --sp-bg-hero-gradient: var(--sp-bg-surface);
 
+    /* A select's chevron. A native `<select>` has no pseudo-element, so the only way to draw its
+       own arrow is a background image — and an SVG data URI cannot read a custom property, so the
+       grey is written inside it. That makes it a literal, and a literal belongs in a token file:
+       here, beside the other surfaces that are not a flat colour. It is --sp-text-tertiary
+       (#8E8DA3); a theme that moves the greys moves this line with them. Added in phase 05 with
+       the pill-shaped select (G67's neighbour). */
+    --sp-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 16 16' fill='none' stroke='%238E8DA3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+
     --sp-scrollbar-width: 6px;
     --sp-scrollbar-track: transparent;
     --sp-scrollbar-thumb: var(--sp-primitive-line-strong);

@@ -165,4 +165,16 @@
         opacity: 0.4;
         text-decoration: line-through;
     }
+
+/* The legend sits beside the plot on a wide panel and wraps into rows under it on a narrow one. It
+   came from 20-page-analytics-dashboard2.css, which made that page the second place this shared
+   partial's legend was defined (G74, decision 15). */
+.sp-svgchart__legend {
+    flex: 0 0 auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: var(--sp-space-1) var(--sp-space-4);
+}
+
 }

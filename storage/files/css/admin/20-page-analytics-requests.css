@@ -49,16 +49,6 @@
     cursor: pointer;
 }
 
-.sp-pagination__current {
-    font-size: var(--sp-text-sm);
-    color: var(--sp-text-tertiary);
-    font-variant-numeric: tabular-nums;
-}
-
-.sp-pagination__current:first-child {
-    margin-right: auto;
-}
-
 @media (max-width: 80rem) {
     .sp-p-requests-table .sp-col-group { display: none; }
 }

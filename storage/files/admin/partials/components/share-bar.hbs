@@ -4,5 +4,13 @@
   cannot disagree with the number printed beside it.
 
   Invoke as: {{> components/share-bar share_pct=share_pct label="42% of requests"}}
+
+  Pass `decorative=true` where the number is already printed next to the bar
+  (the breakdown table's share column): the bar then leaves the accessibility
+  tree instead of reading the same percentage out a second time.
 --}}
+{{#if decorative}}
+<span class="sp-share-bar" aria-hidden="true" style="--sp-share-pct:{{share_pct}}%"><span class="sp-share-bar__fill"></span></span>
+{{else}}
 <span class="sp-share-bar" role="img" aria-label="{{label}}" style="--sp-share-pct:{{share_pct}}%"><span class="sp-share-bar__fill"></span></span>
+{{/if}}

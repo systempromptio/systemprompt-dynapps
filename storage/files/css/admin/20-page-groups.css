@@ -42,28 +42,9 @@
     white-space: nowrap;
 }
 
-.sp-share-bar {
-    display: inline-block;
-    inline-size: 5rem;
-    block-size: 0.5rem;
-    border-radius: var(--sp-radius-full);
-    background: var(--sp-bg-tertiary);
-    overflow: hidden;
-    vertical-align: middle;
-}
-
-.sp-share-bar__fill {
-    --sp-share-pct: 0%;
-    display: block;
-    block-size: 100%;
-    inline-size: var(--sp-share-pct);
-    border-radius: var(--sp-radius-full);
-    background: var(--sp-accent-fill);
-}
-
-.sp-source-badge {
-    margin-inline-end: var(--sp-space-1);
-}
+/* The share bar and the source badge are shared partials (components/share-bar,
+   components/source-badge) and each was written twice, once on this page and once on the other
+   page that renders it. Both live in the kit now: 05-meter.css and 05-badge.css (G72, decision 15). */
 
 .sp-member-actions {
     display: flex;

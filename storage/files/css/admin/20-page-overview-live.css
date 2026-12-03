@@ -11,39 +11,10 @@
    keys on is a real class and not an unstyled hook. */
 .sp-p-overview__live { display: block; }
 
-.sp-live {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-space-2);
-    font-size: var(--sp-text-2xs);
-    font-variant-numeric: tabular-nums;
-    color: var(--sp-text-secondary);
-}
-
-.sp-live__dot {
-    inline-size: 0.5rem;
-    block-size: 0.5rem;
-    border-radius: var(--sp-radius-full);
-    background: var(--sp-success);
-}
-
-.sp-live--loading .sp-live__dot {
-    animation: sp-live-pulse var(--sp-duration-slower) var(--sp-ease-in-out) infinite;
-}
-
-.sp-live--paused { color: var(--sp-text-tertiary); }
-.sp-live--paused .sp-live__dot { background: var(--sp-text-disabled); }
-
-.sp-live--error .sp-live__dot { background: var(--sp-danger); }
-.sp-live--auth .sp-live__dot { background: var(--sp-warning); }
-
-.sp-live__text { white-space: nowrap; }
-
-.sp-live__toggle { margin-inline-start: var(--sp-space-1); }
-
-@keyframes sp-live-pulse {
-    50% { opacity: 0.25; }
-}
+/* The freshness indicator used to be defined here as `.sp-live*`, which is also what the Drive's
+   live-page viewer called its root. It is a component with five states and belongs to the kit:
+   05-live-indicator.css, as `sp-live-indicator` (G61, decisions 4 and 15). What is left in this
+   file is the live layer proper — the cues the page makes when a number moves under a refresh. */
 
 .sp-delta.is-flipping {
     animation: sp-delta-flip var(--sp-duration-moderate) var(--sp-ease-out);
@@ -72,7 +43,6 @@
 .sp-time-range__presets[aria-busy="true"] .sp-time-range__btn { cursor: progress; }
 
 @media (prefers-reduced-motion: reduce) {
-    .sp-live--loading .sp-live__dot,
     .sp-delta.is-flipping,
     .sp-kpi__trend.is-updating .sp-spark,
     .sp-u-changed {

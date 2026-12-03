@@ -28,33 +28,38 @@
     gap: var(--sp-space-1);
 }
 
-/* A chip is a link that removes the filter it names, so it reads as a value and
-   behaves as a control. */
+/* G66. A chip is a link that removes the filter it names, so it reads as a value and behaves as a
+   control: the chip grey pill, no border, the model name legible inside it. */
 .sp-scope-filter__chip {
     padding: var(--sp-space-05) var(--sp-space-2);
-    font-size: var(--sp-text-2xs);
+    font-size: var(--sp-text-xs);
     color: var(--sp-text-primary);
     text-decoration: none;
-    background: var(--sp-bg-tertiary);
-    border: 1px solid var(--sp-border-default);
-    border-radius: var(--sp-corners-sm);
+    background: var(--sp-bg-chip);
+    border: 0;
+    border-radius: var(--sp-radius-full);
+    transition: background var(--sp-duration-fast) var(--sp-ease-out);
 }
 
-.sp-scope-filter__chip:hover { border-color: var(--sp-border-strong); }
+.sp-scope-filter__chip:hover { background: var(--sp-border-default); }
 
+/* G81: no capitals, no tracking. */
 .sp-scope-filter__label {
-    font-size: var(--sp-text-2xs);
-    font-weight: var(--sp-font-semibold);
-    letter-spacing: var(--sp-tracking-wide);
-    text-transform: uppercase;
+    font-size: var(--sp-text-xs);
+    font-weight: var(--sp-font-normal);
     color: var(--sp-text-tertiary);
 }
 
+/* G67. The range switch at the end of the scope row is the segmented control: the pill of chip
+   grey holds whatever the page puts inside it. */
 .sp-scope-filter__ranges {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: var(--sp-space-1);
+    gap: var(--sp-space-05);
+    padding: 3px;
     margin-left: auto;
+    background: var(--sp-bg-chip);
+    border-radius: var(--sp-radius-full);
 }
 
 }

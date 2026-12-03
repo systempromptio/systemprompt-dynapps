@@ -1,7 +1,12 @@
 @layer base {
 
-input[type="checkbox"] {
-    accent-color: var(--sp-accent-text);
+/* The browser's own form chrome, pointed at the palette. Everything a native control draws itself —
+   a checkbox's tick, a select's list, the focus ring on anything focusable — is set once here, so a
+   control nobody styled still belongs to this design. */
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--sp-accent);
     cursor: pointer;
 }
 
@@ -15,24 +20,18 @@ select option {
     color: var(--sp-text-primary);
 }
 
+/* G60. One focus treatment: a 2px violet outline held 2px off the control. The old pair of rings
+   drawn as a box-shadow could not be seen on a filled button and was clipped by every ancestor
+   with `overflow: hidden`; an outline is neither. */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--sp-bg-canvas), 0 0 0 4px color-mix(in oklch, var(--sp-accent) 50%, transparent);
-}
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}
-
-.sp-skeleton__text { color: var(--sp-text-secondary); padding: var(--sp-space-4); }
-
-@keyframes shimmer {
-    0% { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+    outline: var(--sp-focus-ring-width) solid var(--sp-focus-ring);
+    outline-offset: var(--sp-focus-ring-offset);
 }
 
 .sp-shell {

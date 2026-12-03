@@ -42,6 +42,20 @@
     line-height: 1;
 }
 
+/* On a phone the dialog is a sheet at the foot of the screen, so the frame takes the viewport's
+   height and the close button becomes a thumb-sized target. These two rules used to sit in
+   07-overlay-mobile.css, which made a kit stylesheet the second place this page's own classes were
+   defined; this dialog is this page's, so they live here. */
+@media (max-width: 48rem) {
+    .sp-help__frame { max-height: 100dvh; }
+
+    .sp-help__close {
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        justify-content: center;
+    }
+}
+
 .sp-help__body {
     overflow: auto;
     padding: var(--sp-space-4) var(--sp-space-5);

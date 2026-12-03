@@ -9,11 +9,11 @@
             <a class="sp-time-range__btn{{#if this.is_active}} sp-time-range__btn--active{{/if}}" href="{{this.href}}" data-overview-range="{{this.preset}}"{{#if this.is_active}} aria-current="page"{{/if}}>{{this.label}}</a>
             {{/each}}
         </nav>
-        <span class="sp-live" data-live-status hidden>
-            <span class="sp-live__dot" aria-hidden="true"></span>
-            <span class="sp-live__text" data-live-text aria-hidden="true">Live</span>
+        <span class="sp-live-indicator" data-live-status hidden>
+            <span class="sp-live-indicator__dot" aria-hidden="true"></span>
+            <span class="sp-live-indicator__text" data-live-text aria-hidden="true">Live</span>
             <span class="sp-u-sr-only" role="status" aria-live="polite" data-live-announce></span>
-            <button type="button" class="sp-btn sp-btn--xs sp-btn--ghost sp-live__toggle" data-live-toggle aria-pressed="false">Pause</button>
+            <button type="button" class="sp-btn sp-btn--xs sp-btn--ghost sp-live-indicator__toggle" data-live-toggle aria-pressed="false">Pause</button>
         </span>
         {{/inline}}
         {{#*inline "header_actions"}}

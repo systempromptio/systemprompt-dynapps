@@ -1,103 +1,114 @@
 @layer components {
 
+/* G67. The segmented control: a pill of chip grey with 3px of padding, and the chosen segment as a
+   white pill inside it with one hairline shadow. It replaces the underlined tab strip, and it is
+   the same control as the 7/30/90-day range and the scope switch — one shape for "pick one of
+   these", wherever the console asks it.
+ 
+   The underline is gone on purpose. An underlined strip needs a full-width rule under it to read as
+   a strip at all, and the console draws that rule across a card whose own border is already there;
+   two lines a few pixels apart is what made the old tab row look like a seam. */
+
 .sp-tabs {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     flex-shrink: 0;
-    gap: var(--sp-space-1);
-    border-bottom: 1px solid var(--sp-border-subtle);
-    margin-bottom: var(--sp-space-5);
+    gap: var(--sp-space-05);
+    padding: 3px;
+    margin-bottom: var(--sp-space-4);
+    background: var(--sp-bg-chip);
+    border-radius: var(--sp-radius-full);
+    /* `.sp-shell__main` is a column flex container, so a child stretches to the full page width
+       whatever its own `display` says, and an `inline-flex` pill came out as a grey band across the
+       page. `fit-content` holds the box to its segments wherever it is put. */
+    inline-size: fit-content;
+    max-inline-size: 100%;
     overflow-x: auto;
-    scrollbar-width: thin;
+    scrollbar-width: none;
 }
+
+/* The strip scrolls on a narrow panel; its own scrollbar inside a 3px pill is thicker than the
+   pill, so the overflow is silent and the first and last segment keep the padding as their cue. */
+.sp-tabs::-webkit-scrollbar { display: none; }
 
 .sp-tab {
     display: inline-flex;
     align-items: center;
-    gap: var(--sp-space-2);
-    padding: var(--sp-space-3) var(--sp-space-4);
+    gap: var(--sp-space-15);
+    padding: var(--sp-space-15) var(--sp-space-3);
     background: transparent;
-    border: none;
-    border-bottom: 2px solid transparent;
+    border: 0;
+    border-radius: var(--sp-radius-full);
     color: var(--sp-text-secondary);
-    font-size: var(--sp-text-sm);
-    font-weight: 500;
     font-family: inherit;
+    font-size: var(--sp-text-sm);
+    font-weight: var(--sp-font-normal);
+    line-height: var(--sp-leading-snug);
     cursor: pointer;
     white-space: nowrap;
-    position: relative;
-    top: 1px;
-    transition: color var(--sp-duration-fast), border-color var(--sp-duration-fast), background var(--sp-duration-fast);
+    text-decoration: none;
+    transition:
+        color var(--sp-duration-fast) var(--sp-ease-out),
+        background var(--sp-duration-fast) var(--sp-ease-out);
 }
 
-.sp-tab:hover {
-    color: var(--sp-text-primary);
-    background: color-mix(in oklch, var(--sp-accent) 5%, transparent);
-}
+.sp-tab:hover { color: var(--sp-text-primary); }
 
+/* The thumb. Its shadow is the only one in the console cast by something that is not floating: it
+   is what separates a white pill from the white card two pixels behind the strip. */
 .sp-tab--active,
 .sp-tab[aria-selected="true"] {
-    color: var(--sp-accent-text);
-    border-bottom-color: var(--sp-accent);
+    background: var(--sp-bg-surface);
+    color: var(--sp-text-primary);
+    font-weight: var(--sp-font-medium);
+    box-shadow: var(--sp-shadow-xs);
 }
 
 .sp-tab:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--sp-bg-canvas), 0 0 0 4px color-mix(in oklch, var(--sp-accent) 50%, transparent);
-    border-radius: var(--sp-radius-sm);
+    outline: var(--sp-focus-ring-width) solid var(--sp-focus-ring);
+    outline-offset: 1px;
 }
 
+/* The count rides inside the segment, so it is a number on the segment's own ground: chip grey on
+   an unselected segment, where the strip's grey is behind it, and the accent tint on the white
+   thumb. */
 .sp-tab-count {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 20px;
-    height: 20px;
+    min-width: 1.125rem;
     padding: 0 var(--sp-space-1);
     border-radius: var(--sp-radius-full);
-    background: var(--sp-bg-surface-raised);
+    background: var(--sp-bg-surface);
     color: var(--sp-text-tertiary);
-    font-size: var(--sp-text-xs);
-    font-weight: 600;
-    line-height: 1;
+    font-size: var(--sp-text-2xs);
+    font-weight: var(--sp-font-medium);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--sp-leading-normal);
 }
 
-/* A solid fill, as the pill variant uses. Accent text on an accent tint reaches
-   only 4.47:1 at this size; the count is the one part of a tab that is always a
-   number, so it cannot rely on its neighbours for legibility. */
 .sp-tab--active .sp-tab-count,
 .sp-tab[aria-selected="true"] .sp-tab-count {
-    background: var(--sp-accent-fill);
-    color: var(--sp-text-on-accent);
+    background: var(--sp-accent-dim);
+    color: var(--sp-accent-text);
 }
 
-.sp-tabs[data-variant="pill"] {
-    border-bottom: none;
-    gap: var(--sp-space-2);
+/* `data-variant="pill"` predates the segmented control and asked for exactly this; it now asks for
+   nothing, and stays so the templates that set it keep rendering. */
+.sp-tabs[data-variant="pill"] { gap: var(--sp-space-05); }
+
+.sp-tab-panel[hidden] { display: none; }
+
+/* G67's small size, for a strip inside a card header rather than under a page title. */
+.sp-tabs--sm .sp-tab {
+    padding: 3px var(--sp-space-2);
+    font-size: var(--sp-text-xs);
 }
 
-.sp-tabs[data-variant="pill"] .sp-tab {
-    border: 1px solid var(--sp-border-default);
-    border-radius: var(--sp-radius-full);
-    background: var(--sp-bg-surface);
-    top: 0;
-}
-
-.sp-tabs[data-variant="pill"] .sp-tab--active,
-.sp-tabs[data-variant="pill"] .sp-tab[aria-selected="true"] {
-    background: var(--sp-accent-fill);
-    color: var(--sp-text-on-accent);
-    border-color: var(--sp-accent);
-}
-
-.sp-tabs[data-variant="pill"] .sp-tab--active .sp-tab-count,
-.sp-tabs[data-variant="pill"] .sp-tab[aria-selected="true"] .sp-tab-count {
-    background: color-mix(in oklch, var(--sp-text-on-accent) 25%, transparent);
-    color: var(--sp-text-on-accent);
-}
-
-.sp-tab-panel[hidden] {
-    display: none;
+/* Icon-only segments (a list/grid switch): square, so the two read as one control. */
+.sp-tabs--ico .sp-tab {
+    padding: var(--sp-space-15) var(--sp-space-2);
+    justify-content: center;
 }
 
 }

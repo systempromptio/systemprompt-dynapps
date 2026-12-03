@@ -1,17 +1,17 @@
 @layer responsive {
 
-/* Touch targets on a phone: 44px is the Apple and WCAG minimum for a
-   control operated by a thumb. A button inside a table cell is exempt, since
-   the card layout sizes its own action buttons and a scrolling ledger keeps
-   the desktop row density. :where keeps the exemption weightless, so the
-   small size below and the page header's 44px row both still apply. */
+/* Touch targets on a phone: 44px is the Apple and WCAG minimum for a control operated by a thumb.
+   A button inside a table cell is exempt, since the card layout sizes its own action buttons and a
+   scrolling ledger keeps the desktop row density; so is `--tertiary`, which is a link rather than a
+   pill and would otherwise open a 44px hole in a line of prose. :where keeps the exemptions
+   weightless, so the pill heights in 05-button.css still apply. */
 @media (max-width: 48rem) {
-    .sp-btn:where(:not(.sp-table__el td .sp-btn)) {
-        min-height: 44px;
+    .sp-btn:where(:not(.sp-table__el td .sp-btn, .sp-btn--tertiary)) {
+        min-height: 2.75rem;
     }
 
-    .sp-btn--sm:where(:not(.sp-table__el td .sp-btn)) {
-        min-height: 36px;
+    .sp-btn--sm:where(:not(.sp-table__el td .sp-btn, .sp-btn--tertiary)) {
+        min-height: 2.25rem;
     }
 }
 

@@ -76,13 +76,17 @@
 
 .sp-p-connect__ready > .sp-p-connect__label:first-child { margin-block-start: 0; }
 
+/* The wizard's three phases are a row of equal cards, not a segmented pill, so this one overrides
+   the component's `fit-content` back to the full width its 1fr tracks need. */
 .sp-p-connect__wizard .sp-tabs {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--sp-space-3);
-    border: 0;
+    inline-size: auto;
     overflow: visible;
     margin: 0;
+    padding: 0;
+    background: none;
 }
 
 .sp-p-connect__wizard .sp-tab {

@@ -23,7 +23,17 @@
     margin-left: auto;
 }
 
-.sp-pagination__current { color: var(--sp-text-secondary); }
+/* "Page 2 of 7". Tabular so the numbers do not shuffle as the page changes. It was written three
+   times — here, in 08-waterfall.css and on the requests page — each with its own size and grey; one
+   owner, one look, and the `margin-right: auto` that pushes the controls to the far end of the row
+   comes with it. */
+.sp-pagination__current {
+    font-size: var(--sp-text-sm);
+    color: var(--sp-text-tertiary);
+    font-variant-numeric: tabular-nums;
+}
+
+.sp-pagination__current:first-child { margin-right: auto; }
 
 .sp-pagination__size {
     font-size: var(--sp-text-2xs);

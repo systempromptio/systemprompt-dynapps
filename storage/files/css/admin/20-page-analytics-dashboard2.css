@@ -26,13 +26,8 @@
 .sp-pie-chart__bar--6 { --bar-color: var(--sp-chart-cyan); }
 .sp-pie-chart__bar--7 { --bar-color: var(--sp-chart-indigo); }
 
-.sp-svgchart__legend {
-    flex: 0 0 auto;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    gap: var(--sp-space-1) var(--sp-space-4);
-}
+/* `.sp-svgchart__legend` used to be laid out here. The line chart is a shared partial
+   (components/svg-line-chart), so its legend lives in 08-chart-svg.css with the rest of it (G74). */
 
 @media (max-width: 64rem) {
     .sp-analytics-grid { grid-template-columns: minmax(0, 1fr); }

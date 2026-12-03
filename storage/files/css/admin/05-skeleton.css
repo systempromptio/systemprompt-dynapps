@@ -1,20 +1,25 @@
 @layer components {
 
+/* Loading, done, failed — the three states the spec allows motion for, and the only ones. The
+   shimmer and the spinner are loops, so they take the loop durations rather than a transition's:
+   the same animation on 320ms is a strobe. */
+
 .sp-skeleton {
     background: linear-gradient(90deg, var(--sp-shimmer-from) 25%, var(--sp-shimmer-via) 50%, var(--sp-shimmer-to) 75%);
     background-size: 200% 100%;
-    animation: sp-shimmer var(--sp-duration-slower) linear infinite;
-    border-radius: var(--sp-radius-sm);
+    animation: sp-shimmer var(--sp-duration-loop-shimmer) linear infinite;
+    border-radius: var(--sp-radius-xs);
 }
 
 .sp-skeleton__text {
     height: var(--sp-space-3);
     margin-block: var(--sp-space-1);
+    border-radius: var(--sp-radius-xs);
 }
 
-/* A veil keeps the element's box while its content is being replaced: the
-   text goes transparent and children invisible, so the shimmer plays over the
-   exact footprint the fresh value will occupy and nothing on the page jumps. */
+/* A veil keeps the element's box while its content is being replaced: the text goes transparent
+   and children invisible, so the shimmer plays over the exact footprint the fresh value will
+   occupy and nothing on the page jumps. */
 .sp-skeleton--veil {
     color: transparent;
     user-select: none;
@@ -24,18 +29,19 @@
     visibility: hidden;
 }
 
-
 @keyframes sp-shimmer {
     to { background-position: -200% 0; }
 }
 
+/* One ring with one bright quarter. 1.5rem, not 2rem: a spinner is a wait, and a big one makes a
+   short wait look like a failure. */
 .sp-spinner {
-    width: 2rem;
-    height: 2rem;
-    border: 3px solid var(--sp-border-default);
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 2px solid var(--sp-border-default);
     border-top-color: var(--sp-accent);
     border-radius: var(--sp-radius-full);
-    animation: sp-spin var(--sp-duration-slow) linear infinite;
+    animation: sp-spin var(--sp-duration-loop-spin) linear infinite;
 }
 
 @keyframes sp-spin {
@@ -46,7 +52,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--sp-space-8);
+    gap: var(--sp-space-2);
+    padding: var(--sp-space-7);
     color: var(--sp-text-tertiary);
     font-size: var(--sp-text-sm);
 }

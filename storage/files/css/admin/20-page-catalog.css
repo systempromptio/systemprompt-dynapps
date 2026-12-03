@@ -1,27 +1,8 @@
 @layer components {
-.sp-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-space-1);
-    padding: var(--sp-space-05) var(--sp-space-2);
-    border-radius: var(--sp-radius-full);
-    font-size: var(--sp-text-xs);
-    font-weight: var(--sp-font-medium);
-    border: 1px solid var(--sp-border-subtle);
-    background: var(--sp-bg-surface-alt);
-    color: var(--sp-text-secondary);
-    line-height: 1.6;
-}
 
-.sp-chip--tag {
-    border-color: var(--sp-accent-dim);
-    color: var(--sp-accent-text);
-    background: var(--sp-accent-surface);
-}
-
-.sp-chip--muted {
-    color: var(--sp-text-tertiary);
-}
+/* The chip and its two tones used to be defined here as well as in 06-filter-controls.css, and the
+   catalogue's markup is what gave the name its meaning. Both now live with the component (G66,
+   decision 15): a chip is a value worn as a pill, wherever it appears. */
 
 .sp-catalog-meta-bar {
     display: flex;
