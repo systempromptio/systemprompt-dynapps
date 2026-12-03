@@ -6458,8 +6458,6 @@ dependencies = [
 [[package]]
 name = "systemprompt"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c65ffbaa367fdde8907f4347c71f6e2982694275f24162b2a5347063ebd61f1c"
 dependencies = [
  "axum",
  "rmcp",
@@ -6508,8 +6506,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-agent"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d2f37840eca51a945a50c9ab9ffc861fa33da382489be686dc590673dd98875f"
 dependencies = [
  "async-trait",
  "axum",
@@ -6547,8 +6543,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-agent-runs"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4d4b64605e55ab0ec79ba4d7592e0b00f24737d5dc7cf29781cb6ef37cfc5949"
 dependencies = [
  "async-trait",
  "chrono",
@@ -6583,8 +6577,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-ai"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d15fd0ac2ecf168efd44446d585731c72eaad0f96c2fa4699dae6bcd3817fdc9"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -6618,8 +6610,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-analytics"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aaa96305e4bfb8b3e48036ffa5b1dd2ea4bfca948dd24add2eb5bebbbce2cf60"
 dependencies = [
  "async-trait",
  "chrono",
@@ -6645,8 +6635,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-api"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ceae4a36bc8ddc046ea6660508f69d1abdfb41ddb5e12662aa50a07d2d636d4a"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -6723,8 +6711,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-brain"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6054cc04286970226f85156716b359cbc07288fe07b69bebf1bafb52ba37e13c"
 dependencies = [
  "async-trait",
  "chrono",
@@ -6754,8 +6740,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-cli"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b4cc7075e4e42a7eee755c5a785b523af5c18611ef502d08e53eeb33860172ac"
 dependencies = [
  "anyhow",
  "base64 0.23.1",
@@ -6826,8 +6810,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-client"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e2cc2ad0a8e2a9ec8bab54db236af309b01c969c9da6bd004c60aa2297229c99"
 dependencies = [
  "chrono",
  "futures",
@@ -6846,8 +6828,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-cloud"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4dee0b67e992c77df9c5b600a9de9c1be0ddc64db907a9b5cbdbd1c7233e71ff"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -6878,8 +6858,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-config"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2eb00bddc6298861eb4ed8715218b5f0419a688c6db4aaf42ab92f8ddbed48cd"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -6910,8 +6888,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-content"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "57a519abf5495efc86a9c99c05c1606793b9b7ed5468c1b1e61e4e218d828b6b"
 dependencies = [
  "async-trait",
  "chrono",
@@ -6941,8 +6917,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-database"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d29d4b7e41903be7357b57e4d879bf236ff626157d52a46913364c248ecbd2e2"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -6997,8 +6971,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-events"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d44f92b67f53ffc4fdfda4c50dac31eb246ff959dd4589a715e89231fb77d522"
 dependencies = [
  "async-trait",
  "axum",
@@ -7021,8 +6993,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-extension"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "da30da2b674990b7a1022768b4be6c04ace54b9244c8684f5517b2e19addcf14"
 dependencies = [
  "async-trait",
  "axum",
@@ -7044,8 +7014,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-files"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e3db3779bf96a7c3ad19d11ae0708e7f3d5bf534a50703877e7a4c93bdc756da"
 dependencies = [
  "ammonia",
  "async-trait",
@@ -7102,8 +7070,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-gateway"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "64751ab4c7e0227e82f6ec806af074839b69992755a3cc41f3eca2e0b457d630"
 dependencies = [
  "async-trait",
  "axum",
@@ -7148,8 +7114,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-generator"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "38b825d5b9e9108c99c6a9a737ca65965c4eed527809d2a69477f9063279fe27"
 dependencies = [
  "async-trait",
  "chrono",
@@ -7182,8 +7146,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-governance"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4824c81c2e3f53961fe2c464d3f3bc94a5d4ba77acf3d2969cb00195c8d24e60"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -7215,8 +7177,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-identifiers"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2b587f804e73ae1e977894efd65088cf173df6c13dbd69832de3b1d3de5add75"
 dependencies = [
  "chrono",
  "schemars 1.2.3",
@@ -7243,8 +7203,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-loader"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b94ff1e06bae29ab89cd19e9b2ed42a94a9a1732d4d6bb4fed4236c6860d4246"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -7276,8 +7234,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-logging"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "07df92041c9963e1fef16e84943cbc75802cf2fd18632997afacf5fb75a5492d"
 dependencies = [
  "async-trait",
  "chrono",
@@ -7304,8 +7260,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-manifest"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a965e87f4023d95aca9bf08d5588ff635f6168389e4d51beeef1c7c517cb1e83"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -7333,8 +7287,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-marketplace"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "45cab6f49c8c9cff17a8831d6dc3c01babd90a5dd07c75cf3f8f1c324cb5ec5c"
 dependencies = [
  "async-trait",
  "chrono",
@@ -7367,8 +7319,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-mcp"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f33fd3f00d321e93df4e25b016f3aa397157e5fb25f1547433e3486d38aa3fe6"
 dependencies = [
  "async-trait",
  "axum",
@@ -7542,8 +7492,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-models"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "87250c8aa791c1dc95b4118135337edcead6f8135bf6be01d16db4f24602da0e"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -7575,8 +7523,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-notifications"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "844dcf16efb43386d591f8a6543c0ac38cba0b1d97315aa47ddcd391ecc21c4d"
 dependencies = [
  "async-trait",
  "chrono",
@@ -7604,8 +7550,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-oauth"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c7d27cea47abddfb8690ac95137dd51887341b34c96fefd88b9c8ecf6293dc7f"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -7644,8 +7588,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-oauth-issuance"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4b6c7055e013869136954797e7bf5d256b56583e93c0bfbf1604949c16907709"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -7678,8 +7620,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-provider-contracts"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a09d01115b5396e74bee22084b7f40a068f1b1282ec0e80f7f4e8614aa7cd7f"
 dependencies = [
  "async-trait",
  "chrono",
@@ -7697,8 +7637,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-runtime"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "57bf5b7e3586bf3971ccfc94a0bb923ea13b1249b77c93cafde8dbb5781f147f"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -7749,8 +7687,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-scheduler"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23fcbfdb0a86c42ec4154504ece008bb8613666e00d1754da649a45764a2733c"
 dependencies = [
  "async-trait",
  "chrono",
@@ -7812,8 +7748,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-security"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bd9700bdbc6e8cb40ba6f08816963f0640f8b31e59af292f9f0c8fea2bee6076"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -7848,8 +7782,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-slack"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b3dc21d2de04623cd9e9e25f62dda4fe9faa92d4197fc83cbbd45fb22137a218"
 dependencies = [
  "hex",
  "hmac",
@@ -7870,8 +7802,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-storage"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6a0ab2ecfbec0c7ad167a59db84c109f55302340ed5f1a7ef9c6f097599f21d0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -7897,8 +7827,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-teams"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "36350ebd212c421c0b920b159d85e267875e46f223585adbd2be0b4b88dc0ea9"
 dependencies = [
  "inventory",
  "jsonwebtoken",
@@ -7918,8 +7846,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-template-provider"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5403402d5e8f54704e9ca16b51e61039942ad217ef839d3d77ac233688807aa3"
 dependencies = [
  "async-trait",
  "systemprompt-provider-contracts",
@@ -7930,8 +7856,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-templates"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "558a08cb62a7727092894a3f0ddd7196fb407e98866f360f26ad8b5b8eef9f35"
 dependencies = [
  "handlebars",
  "serde",
@@ -7946,8 +7870,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-traits"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d085c4d6320cfaea64fb19921eafd81687685722f055d7ca0cffc08b7018bbf0"
 dependencies = [
  "arc-swap",
  "async-trait",
@@ -7972,8 +7894,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-users"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d9fdc9e5cfe1f1d7e662efe4bf742be4a06c10fa10004f8eaed574ace846e0a7"
 dependencies = [
  "async-trait",
  "chrono",
@@ -8316,8 +8236,6 @@ dependencies = [
 [[package]]
 name = "systemprompt-wire"
 version = "0.88.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f555e1bda0108d0e649ccd95227c2a5d583ccd07e8a342a18c3d01ba13b23bd"
 dependencies = [
  "bytes",
  "futures-util",
