@@ -69,11 +69,14 @@ const boot = ({ framed = true, served = null, answer = null, host = { origins: [
   };
   // A click as the browser dispatches it on the page: on a link (`href`
   // already resolved, as `HTMLAnchorElement.href` gives it) or elsewhere.
-  const click = ({ href = null, download = false, trusted = true, button = 0, shift = false, prevented = false } = {}) => {
+  const click = ({ href = null, download = false, trusted = true, button = 0, shift = false, prevented = false, lines = null, at = { x: 0, y: 0 } } = {}) => {
     const anchor = href === null ? null : { href, hasAttribute: (name) => name === 'download' && download };
+    if (anchor && lines) anchor.getClientRects = () => lines;
     const event = {
       isTrusted: trusted,
       button,
+      clientX: at.x,
+      clientY: at.y,
       shiftKey: shift,
       defaultPrevented: prevented,
       target: { closest: () => anchor },
@@ -428,6 +431,17 @@ test('a click on a web link asks the viewer to open it, and every other click is
   await flush();
   assert.equal(page.requests('link.open').length, 2, 'only the two web links were asked for');
   assert.deepEqual(left.slice(0, 4).map((event) => event.defaultPrevented), [false, false, false, false]);
+});
+
+test('the link says which of its lines was clicked, in the frame, so a viewer can stand its menu by it', async () => {
+  const page = boot({ served: SERVED, answer: async () => ({ opened: true }) });
+  const first = { left: 300, top: 40, width: 80, height: 18 };
+  const second = { left: 8, top: 58, width: 120, height: 18 };
+  page.click({ href: 'https://example.test/', lines: [first, second], at: { x: 20, y: 66 } });
+  page.click({ href: 'https://example.test/', lines: [{ left: 0, top: 0, width: 0, height: 0 }, first], at: { x: 1, y: 1 } });
+  page.click({ href: 'https://example.test/', lines: [] });
+  await flush();
+  assert.deepEqual(page.requests('link.open').map((m) => m.params.rect), [second, first, undefined]);
 });
 
 test('a link the viewer does not open, or cannot, changes nothing on the page', async () => {

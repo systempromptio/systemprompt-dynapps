@@ -264,8 +264,11 @@ of `/rendered`. Code: `storage/files/js/workspace/live/`,
   the shell does not answer within its reply budget (130 s, kept alive while
   the viewer decides) rejects `upstream_error`. The frame can neither
   navigate nor open a window, so a click by the person on a web link
-  (`http:` or `https:`) is sent to the shell as `link.open` (`{url, shift}`,
-  `shift` when Shift was held) and the frame stays where it is. A link to a
+  (`http:` or `https:`) is sent to the shell as `link.open` (`{url, shift,
+  rect}`: `shift` when Shift was held, `rect` the line of the link that was
+  clicked, in the frame's coordinates, when it has a box) and the frame stays
+  where it is. The web shell does not read `rect`; a native client stands its
+  link menu there. A link to a
   place in the same page, a click the page handled itself
   (`defaultPrevented`), a synthetic click, a `download` link and any other
   scheme are left to the page.

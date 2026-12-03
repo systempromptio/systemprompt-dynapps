@@ -86,6 +86,16 @@
     const here = window.location && window.location.href;
     return Boolean(here) && url.hash !== '' && url.href.split('#')[0] === String(here).split('#')[0];
   };
+  // The line of the link the pointer clicked (a link can wrap), else its
+  // first, in the frame's coordinates, so a viewer can stand its menu there.
+  const lineOf = (anchor, event) => {
+    const all = typeof anchor.getClientRects === 'function' ? Array.from(anchor.getClientRects()) : [];
+    const rects = all.filter((box) => box.width > 0 || box.height > 0);
+    const inside = (box) => event.clientX >= box.left && event.clientX <= box.left + box.width
+      && event.clientY >= box.top && event.clientY <= box.top + box.height;
+    const hit = rects.find(inside) || rects[0];
+    return hit ? { left: hit.left, top: hit.top, width: hit.width, height: hit.height } : null;
+  };
   const webLinkOf = (event) => {
     if (!event.isTrusted || event.defaultPrevented || event.button !== 0) return null;
     const target = event.target;
@@ -98,14 +108,16 @@
       return null;
     }
     if ((url.protocol !== 'http:' && url.protocol !== 'https:') || sameDocument(url)) return null;
-    return url.href;
+    const link = { url: url.href, shift: event.shiftKey === true };
+    const rect = lineOf(anchor, event);
+    return rect ? Object.assign(link, { rect }) : link;
   };
   if (framed) {
     window.addEventListener('click', (event) => {
-      const url = webLinkOf(event);
-      if (!url) return;
+      const link = webLinkOf(event);
+      if (!link) return;
       event.preventDefault();
-      ask('link.open', { url, shift: event.shiftKey === true }).catch(() => null);
+      ask('link.open', link).catch(() => null);
     });
   }
 })
