@@ -1,7 +1,8 @@
 {{!--
   Farm › Dashboard: the farm at a glance across all tenants, or one if picked. Every tile is a
   link to the view that holds its numbers. Read-only. Counts come from farm-api
-  through the console's service credential, the cost from what systemprompt
+  read with the viewer's own token (so they are what that person may see:
+  `reach` says how far), the cost from what systemprompt
   recorded for the tasks' gateway sessions, in USD. What could not be read
   shows a dash, and the reason is in the shell's "could not be loaded" notice.
 --}}
@@ -11,6 +12,7 @@
     {{> components/page-header title=title subtitle="The Dynapps Farm at a glance: every tenant mixed, or one if you pick it. Read-only."}}
 
     <section class="sp-section" aria-label="Overview">
+    {{#if reach}}<p class="sp-u-text-tertiary">{{reach}}</p>{{/if}}
     {{#if select.has_tenants}}
     <form method="get" action="/admin/farm" class="sp-toolbar">
         <label class="sp-toolbar__count" for="farm-tenant">Tenant</label>
@@ -34,6 +36,30 @@
             {{#each task_tiles}}{{> components/kpi this}}{{/each}}
         </div>
     </section>
+
+    {{#if people}}
+    <section class="sp-section" aria-label="By person">
+        {{> components/section title="By person" note="Who launched each task of the period"}}
+        {{#> components/table caption="Tasks by person"}}
+          <thead><tr>
+            <th scope="col">Person</th>
+            <th scope="col">Tasks</th>
+            <th scope="col">Failed</th>
+            <th scope="col">Cost</th>
+          </tr></thead>
+          <tbody>
+          {{#each people}}
+          <tr>
+            <td class="sp-table__cell--primary">{{person}}</td>
+            <td>{{tasks}}</td>
+            <td>{{failed}}</td>
+            <td>{{cost}}</td>
+          </tr>
+          {{/each}}
+          </tbody>
+        {{/components/table}}
+    </section>
+    {{/if}}
     {{/inline}}
     {{#*inline "scripts"}}
     <script data-cfasync="false" type="module" src="/js/pages/admin-farm.js"></script>

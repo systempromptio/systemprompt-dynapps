@@ -9,7 +9,7 @@
 //! admin or a marketplace participant, with each handler narrowing writes to
 //! the caller's participation), and role-gated routes whose accepted roles the
 //! router names at the mount point. A signed-in non-admin browsing the SSR
-//! console reaches only their own account pages, plus — as a participant — the
+//! console reaches only their own account pages and the Farm pages, plus — as a participant — the
 //! per-person analysis tabs and the detail pages under a listing, each of
 //! which 404s an owner outside scope.
 
@@ -151,6 +151,10 @@ const ACCOUNT_PATHS: &[(PathMatch, &str)] = &[
     (PathMatch::Exact, "/admin/routines"),
     (PathMatch::Prefix, "/admin/routines/"),
     (PathMatch::Prefix, "/admin/auth/"),
+    // Why: farm-api decides what each person reads from their own token, so
+    // the Farm pages are for everyone signed in (agent-farm `client`).
+    (PathMatch::Exact, "/admin/farm"),
+    (PathMatch::Prefix, "/admin/farm/"),
     (PathMatch::Prefix, "/admin/api/"),
     (PathMatch::Exact, "/admin/logout"),
     (PathMatch::Exact, "/admin/login"),

@@ -143,23 +143,3 @@ async fn tenants_page_survives_farm_api_failing() -> TestResult {
     assert!(lab.contains("tasks?tenant=lab-b\">—<"), "{lab}");
     Ok(())
 }
-
-#[tokio::test]
-async fn tenants_page_is_for_admins_only() -> TestResult {
-    let farm = fake_farm(Mode::Normal).await?;
-    let sp = Arc::new(FakeSp::new(SpMode::Normal));
-    let page = get_page_sp(
-        FarmApi::new(&farm.base, TOKEN),
-        Arc::clone(&sp),
-        "/farm/tenants",
-        false,
-    )
-    .await?;
-    assert_eq!(page.status, StatusCode::FORBIDDEN);
-    assert!(farm.seen().is_empty(), "farm-api was read for a non-admin");
-    assert!(
-        sp.seen().is_empty(),
-        "systemprompt was read for a non-admin"
-    );
-    Ok(())
-}

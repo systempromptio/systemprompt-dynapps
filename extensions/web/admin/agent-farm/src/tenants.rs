@@ -21,10 +21,10 @@ use systemprompt_web_admin_core::ssr::helpers::{Viewer, render_page_with_faults}
 use systemprompt_web_admin_core::ssr::page::Page;
 use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
 
-use crate::client::{ALL_TENANTS, FarmApi};
+use crate::client::ALL_TENANTS;
 use crate::cost::{self, CostReport, DayRange, aggregate, resolve_range, session_totals};
 use crate::dashboard::{TASK_PAGES, state_rank};
-use crate::handlers::{TenantQuery, or_fault, require_console, scope};
+use crate::handlers::{FarmFor, TenantQuery, or_fault, scope};
 use crate::models::{AgentList, ScheduleList, TaskOut, TenantRef};
 use crate::sp::SharedSp;
 use crate::types::SessionTotalRow;
@@ -221,12 +221,11 @@ pub fn tenants_view(input: &TenantsInput<'_>) -> TenantsPageContext {
 
 pub async fn tenants_page(
     shell: Page,
-    Extension(api): Extension<FarmApi>,
+    FarmFor(mut api): FarmFor,
     Extension(sp): Extension<SharedSp>,
     Query(query): Query<TenantQuery>,
 ) -> AdminHtmlResult<Response> {
-    require_console(&shell)?;
-    let mut s = scope(&api, &query).await;
+    let mut s = scope(&mut api, &query).await;
     let range = resolve_range(None, None, Utc::now().date_naive());
 
     let mut agents = None;

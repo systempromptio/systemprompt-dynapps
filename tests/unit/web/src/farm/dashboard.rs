@@ -171,26 +171,6 @@ async fn dashboard_survives_systemprompt_failing() -> TestResult {
     Ok(())
 }
 
-#[tokio::test]
-async fn dashboard_is_for_admins_only() -> TestResult {
-    let farm = fake_farm(Mode::Normal).await?;
-    let sp = Arc::new(FakeSp::new(SpMode::Normal));
-    let page = get_page_sp(
-        FarmApi::new(&farm.base, TOKEN),
-        Arc::clone(&sp),
-        "/farm",
-        false,
-    )
-    .await?;
-    assert_eq!(page.status, StatusCode::FORBIDDEN);
-    assert!(farm.seen().is_empty(), "farm-api was read for a non-admin");
-    assert!(
-        sp.seen().is_empty(),
-        "systemprompt was read for a non-admin"
-    );
-    Ok(())
-}
-
 #[test]
 fn the_sidebar_group_is_farm_and_opens_with_dashboard_then_tenants() {
     let sidebar = repo_file("storage/files/admin/partials/sidebar.hbs");

@@ -100,6 +100,13 @@ Conventions (strict — hold every entry to them):
 ### Removed
 
 - **The dead `dynapps-drive-sync-saves` agent policy.** `extensions/web/admin/governance/src/document_agent_policy.rs` (`DriveSyncSavesPolicy`, `allows`) and its unit test are gone, together with the `pub mod document_agent_policy;` line in `systemprompt-web-admin-governance`. Since `dynapps-document-classes` registered, core applied only the first policy by name and ignored this one, so it logged "More than one agent access policy is registered; only the first by name applies" at every startup and never decided anything; that warning is gone. There is no behaviour change: `dynapps-document-classes` already allows `replace_content` and `trash` on the Drive sync channel wherever the document class lets the agent edit, which is the intended rule. Its tests cover both, and now also check that the sync channels get no other capability.
+### Breaking
+
+- **The Farm console reads farm-api as the person looking, not with a service credential.** Every `/admin/farm/*` request signs, for whoever is viewing, the same short-lived identity token the gateway already signs for the external MCP server farm-api trusts (`identity_token::issue`, now in `systemprompt-web-admin-core` and shared with `/api/public/identity/<server>/token`), and farm-api decides what that token reads: the owner of a tenant all of it, a department lead their people (the lists ask for `view=members` when `whoami` says `reads: department`), anyone else their own runs and those of the shared agents they are in. `services/web/config/farm.yaml` drops `token_secret` (a file that still names it no longer parses, and the console then has no farm) and gains `identity_server` (default `dynapps-farm`); the `farm_api_token` secret is no longer read. Someone not entitled to that MCP server (`mcp_server/<id>` in the access rules) gets the page with the reason in its "could not be loaded" notice and nothing is read. systemprompt's cost and conversation are read only for tasks farm-api returned to the viewer.
+
+### Changed
+
+- **The Farm pages are open to every signed-in person.** The non-admin gate lets `/admin/farm` and `/admin/farm/*` through and the sidebar shows the Farm group to everyone; the handlers no longer require a console admin. The dashboard says how far the viewer reads and adds a "By person" table (tasks, failures and cost of the period by who launched them).
 
 ## 0.85.0 — 2026-11-19
 

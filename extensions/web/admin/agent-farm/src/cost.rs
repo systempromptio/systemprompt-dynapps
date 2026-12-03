@@ -27,7 +27,7 @@ pub use crate::cost_range::{CostQuery, DEFAULT_DAYS, DayRange, clean, parse_day,
 pub use crate::cost_report::{
     Bucket, CostReport, CostRow, aggregate, rows, sessions, task_session,
 };
-use crate::handlers::{TenantQuery, require_console, scope};
+use crate::handlers::{FarmFor, TenantQuery, scope};
 use crate::models::{TaskOut, TenantRef};
 use crate::sp::SharedSp;
 use crate::types::SessionTotalRow;
@@ -150,16 +150,15 @@ pub async fn fetch(
 
 pub async fn cost_page(
     shell: Page,
-    Extension(api): Extension<FarmApi>,
+    FarmFor(mut api): FarmFor,
     Extension(sp): Extension<SharedSp>,
     Query(query): Query<CostQuery>,
 ) -> AdminHtmlResult<Response> {
-    require_console(&shell)?;
     let tenant_query = TenantQuery {
         tenant: query.tenant.clone(),
         cursor: None,
     };
-    let mut s = scope(&api, &tenant_query).await;
+    let mut s = scope(&mut api, &tenant_query).await;
     let range = resolve_range(
         clean(query.from.as_ref()),
         clean(query.to.as_ref()),

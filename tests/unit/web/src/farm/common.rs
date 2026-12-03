@@ -43,6 +43,10 @@ pub(crate) enum Mode {
     Endless,
     // farm-api before 16a: it knows no `tenant=*` and answers 422 to it.
     NoWildcard,
+    // whoami says the caller leads a department (`reads: department`).
+    Lead,
+    // whoami says the caller reads only their own and shared rows.
+    Own,
 }
 
 #[derive(Clone)]
@@ -101,7 +105,12 @@ fn record(state: &FakeState, uri: &Uri, headers: &HeaderMap) -> Option<Response>
 }
 
 async fn whoami(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
-    record(&s, &uri, &headers).unwrap_or_else(|| json(StatusCode::OK, "whoami_platform.json"))
+    let body = match s.mode {
+        Mode::Lead => "whoami_lead.json",
+        Mode::Own => "whoami_own.json",
+        _ => "whoami_platform.json",
+    };
+    record(&s, &uri, &headers).unwrap_or_else(|| json(StatusCode::OK, body))
 }
 
 fn task_gate(s: &FakeState, uri: &Uri, headers: &HeaderMap) -> Option<Response> {
@@ -325,10 +334,15 @@ pub(crate) async fn dead_url() -> Result<String, Box<dyn Error>> {
 }
 
 fn user(is_console: bool) -> Result<UserContext, Box<dyn Error>> {
+    viewer("admin@example.com", is_console)
+}
+
+// A signed-in viewer with `email`, an admin of the console or not.
+pub(crate) fn viewer(email: &str, is_console: bool) -> Result<UserContext, Box<dyn Error>> {
     Ok(UserContext {
         user_id: UserId::generate(),
-        username: "admin".to_owned(),
-        email: Email::try_new("admin@example.com")?,
+        username: email.split('@').next().unwrap_or_default().to_owned(),
+        email: Email::try_new(email)?,
         roles: if is_console {
             vec!["admin".to_owned()]
         } else {
@@ -417,10 +431,20 @@ pub(crate) async fn get_page_sp(
     uri: &str,
     is_console: bool,
 ) -> Result<Page, Box<dyn Error>> {
+    get_page_as(api, sp, uri, user(is_console)?).await
+}
+
+// GET `uri` (relative to `/admin`) through the farm routes as `viewer`.
+pub(crate) async fn get_page_as(
+    api: FarmApi,
+    sp: Arc<FakeSp>,
+    uri: &str,
+    viewer: UserContext,
+) -> Result<Page, Box<dyn Error>> {
     let sp: SharedSp = sp;
     let app: Router = routes_with(api, sp)
         .layer(Extension(engine()?))
-        .layer(Extension(user(is_console)?))
+        .layer(Extension(viewer))
         .layer(Extension(marketplace()));
     let response = app
         .oneshot(Request::builder().uri(uri).body(Body::empty())?)

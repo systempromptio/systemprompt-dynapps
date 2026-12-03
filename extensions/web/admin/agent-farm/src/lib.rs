@@ -1,13 +1,18 @@
 //! Farm domain of the admin dashboard: read-only pages over the Dynapps
-//! farm-api, for console admins.
+//! farm-api, for every signed-in person.
 //!
-//! The console holds one service credential with farm-api's platform read
-//! scope, so an admin sees every tenant: `services/web/config/farm.yaml`
-//! names farm-api's URL and the secrets-store key of its token ([`config`]).
-//! The list pages show all tenants mixed, by asking farm-api for `?tenant=*`;
-//! `?tenant=<slug>` narrows a page to one tenant. A detail page names the row's
-//! own tenant. When the credential is missing or farm-api fails, the page says
-//! so in the shell's "could not be loaded" notice; it never answers 500.
+//! The console holds no farm-api credential. Each request reads farm-api with
+//! a token of the person looking: the identity token the gateway already signs
+//! for the external MCP server farm-api trusts (`identity_server` in
+//! `services/web/config/farm.yaml`, [`config`]), refused to someone not
+//! entitled to that server. farm-api decides what the token reads: the owner
+//! of a tenant all of it, a department lead their people (the lists ask for
+//! `view=members`), anyone else their own and the shared agents they are in.
+//! The list pages ask farm-api for `?tenant=*` (every tenant the token can
+//! see); `?tenant=<slug>` narrows a page to one tenant. A detail page names
+//! the row's own tenant. When no token can be had for the viewer or farm-api
+//! fails, the page says so in the shell's "could not be loaded" notice; it
+//! never answers 500.
 //!
 //! The pages: a dashboard that summarises and links the rest, Tenants (one row
 //! each), Tasks (and one task), Agents (and one agent), Schedules, Credentials
@@ -17,10 +22,13 @@
 //! What a task cost and what it said come from systemprompt, not from
 //! farm-api: [`sp`] reads `ai_requests` and the conversation tables through
 //! the admin read pool, keyed by the task's gateway session and Claude Code
-//! session. Costs are shown in USD, as systemprompt stores them.
+//! session, and only for tasks farm-api returned to the viewer. Costs are
+//! shown in USD, as systemprompt stores them.
 //!
 //! - [`config`] — `services/web/config/farm.yaml`.
-//! - [`client`] — the farm-api HTTP client (GET only).
+//! - [`client`] — the farm-api HTTP client (GET only) and the viewer's token.
+//! - [`people`] — the dashboard's tasks by person, and how far the viewer
+//!   reads.
 //! - [`models`] — the response shapes the pages read.
 //! - [`views`] — the task page view models, pure.
 //! - [`sp`] — systemprompt's record of each task's calls and conversation.
@@ -39,6 +47,7 @@ pub mod dashboard;
 pub mod handlers;
 pub mod handlers_task;
 pub mod models;
+pub mod people;
 pub mod routes;
 pub mod schedules;
 pub mod sp;

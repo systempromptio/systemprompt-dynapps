@@ -1,11 +1,7 @@
 //! The Agents, Schedules, Credentials and Cost pages against a fake farm-api.
 
 
-use std::sync::Arc;
-
-use super::common::{
-    FakeSp, Mode, SpMode, TOKEN, TestResult, dead_url, fake_farm, get_page, get_page_sp,
-};
+use super::common::{Mode, TOKEN, TestResult, dead_url, fake_farm, get_page};
 use axum::http::StatusCode;
 use systemprompt_web_admin_agent_farm::client::FarmApi;
 
@@ -605,24 +601,5 @@ async fn rejected_token_never_appears() -> TestResult {
         assert!(page.has_fault_notice(), "{uri}");
         assert!(!page.has("wrong-token"), "{uri}");
     }
-    Ok(())
-}
-
-#[tokio::test]
-async fn non_admins_are_refused_and_farm_api_is_never_called() -> TestResult {
-    let farm = fake_farm(Mode::Normal).await?;
-    let sp = Arc::new(FakeSp::new(SpMode::Normal));
-    for uri in PAGES {
-        let page =
-            get_page_sp(FarmApi::new(&farm.base, TOKEN), Arc::clone(&sp), uri, false).await?;
-        assert_eq!(page.status, StatusCode::FORBIDDEN, "{uri}");
-        assert!(!page.has("person.one"), "{uri}");
-    }
-    assert!(farm.seen().is_empty(), "{:?}", farm.seen());
-    assert!(
-        sp.seen().is_empty(),
-        "systemprompt never read: {:?}",
-        sp.seen()
-    );
     Ok(())
 }

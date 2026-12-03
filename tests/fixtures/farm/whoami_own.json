@@ -1,0 +1,12 @@
+{
+  "subject": "person.one@example.com",
+  "tenant": "dynapps-internal",
+  "scopes": [
+    "farm:credentials:read",
+    "farm:tasks:read"
+  ],
+  "is_admin": false,
+  "expires_at": "2027-10-26T00:00:00Z",
+  "free_prompt": false,
+  "reads": "own"
+}

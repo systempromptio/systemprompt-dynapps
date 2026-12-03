@@ -8,10 +8,12 @@ use crate::models::ApiErrorBody;
 #[derive(Debug, Error)]
 pub enum FarmApiError {
     #[error(
-        "the console has no farm-api credential: set api_url in {} and the secret it names",
+        "the console has no farm: set api_url in {}",
         crate::config::CONFIG_FILE
     )]
     NotConfigured,
+    #[error("no farm-api token for you: {0}")]
+    Refused(String),
     #[error("farm-api URL {url} refused: {source}")]
     BadUrl {
         url: String,

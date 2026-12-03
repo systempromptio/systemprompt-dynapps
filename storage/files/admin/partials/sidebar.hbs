@@ -57,9 +57,12 @@
         </div>
         </section>
 
+        {{/if}}
         {{!-- FARM — the Dynapps Farm read through farm-api with the
-             console's service credential: a dashboard, tenants, tasks, agents, schedules, credentials
-             (metadata only) and cost, read-only. --}}
+             viewer's own token, so it is shown to every signed-in person and
+             farm-api decides what each one reads: a dashboard, tenants, tasks,
+             agents, schedules, credentials (metadata only) and cost,
+             read-only. --}}
         <section class="sp-nav-group sp-nav-group--farm" data-nav-group="farm">
         <h2 class="sp-nav-label">
             <button class="sp-nav-group__toggle" type="button" data-action="nav-group-toggle" aria-expanded="false" aria-controls="sp-nav-group-farm">
@@ -94,6 +97,7 @@
         </div>
         </div>
         </section>
+        {{#if current_user.is_console}}
 
         {{!-- BRAIN — the instance's whole Brain: its tree of spaces and articles, and what only an
              admin needs (chunks, the ingest queue, a search laboratory and usage). Read-only

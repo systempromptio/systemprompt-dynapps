@@ -2,7 +2,7 @@
 //! calls and conversation from systemprompt.
 
 use crate::client::{FarmApi, FarmApiError};
-use crate::handlers::{SP_FAULT, TenantQuery, identify, pick_tenant, require_console};
+use crate::handlers::{FarmFor, SP_FAULT, TenantQuery, identify, pick_tenant};
 use crate::models::TaskOut;
 use crate::sp::{SharedSp, SpError};
 use crate::usage::{self, CallsRead, ContextsRead, SpTaskView};
@@ -17,12 +17,11 @@ use systemprompt_web_admin_core::ssr::page::Page;
 
 pub async fn task_page(
     shell: Page,
-    Extension(api): Extension<FarmApi>,
+    FarmFor(api): FarmFor,
     Extension(sp): Extension<SharedSp>,
     Path(task_id): Path<String>,
     Query(query): Query<TenantQuery>,
 ) -> AdminHtmlResult<Response> {
-    require_console(&shell)?;
     let mut faults = Faults::new();
     let who = identify(&api, &mut faults).await;
     let tenant = who.as_ref().map_or_else(

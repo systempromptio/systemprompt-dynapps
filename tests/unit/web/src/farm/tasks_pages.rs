@@ -2,12 +2,8 @@
 
 
 use axum::http::StatusCode;
-use std::sync::Arc;
 
-use super::common::{
-    FakeSp, Mode, SpMode, TASK_FAILED, TASK_OK, TOKEN, TestResult, dead_url, fake_farm, get_page,
-    get_page_sp,
-};
+use super::common::{Mode, TASK_FAILED, TASK_OK, TOKEN, TestResult, dead_url, fake_farm, get_page};
 use systemprompt_web_admin_agent_farm::client::FarmApi;
 
 #[tokio::test]
@@ -293,24 +289,5 @@ async fn a_farm_api_without_the_star_tenant_gives_a_notice_not_a_500_or_a_merge(
     let list_reads: Vec<&String> = seen.iter().filter(|r| r.contains("/tasks?")).collect();
     assert_eq!(list_reads.len(), 1, "no fallback reads: {seen:?}");
     assert!(list_reads[0].contains("tenant=*"), "{seen:?}");
-    Ok(())
-}
-
-#[tokio::test]
-async fn non_admins_are_refused() -> TestResult {
-    let farm = fake_farm(Mode::Normal).await?;
-    let sp = Arc::new(FakeSp::new(SpMode::Normal));
-    for uri in ["/farm/tasks", &format!("/farm/tasks/{TASK_OK}")] {
-        let page =
-            get_page_sp(FarmApi::new(&farm.base, TOKEN), Arc::clone(&sp), uri, false).await?;
-        assert_eq!(page.status, StatusCode::FORBIDDEN, "{uri}");
-        assert!(!page.has(TASK_OK), "{uri}");
-    }
-    assert!(farm.seen().is_empty(), "{:?}", farm.seen());
-    assert!(
-        sp.seen().is_empty(),
-        "systemprompt never read: {:?}",
-        sp.seen()
-    );
     Ok(())
 }

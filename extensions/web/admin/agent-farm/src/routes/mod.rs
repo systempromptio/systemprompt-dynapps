@@ -1,5 +1,7 @@
 //! The `/admin/farm/*` pages. Paths are relative to the admin SSR mount,
-//! which runs the user-context and non-admin gates before these handlers.
+//! which runs the user-context and non-admin gates before these handlers; the
+//! non-admin gate lets every signed-in person through to them, because what
+//! each one reads is decided by farm-api from their own token.
 
 use std::sync::Arc;
 
@@ -11,7 +13,7 @@ use sqlx::PgPool;
 
 use systemprompt_web_admin_core::extension_boot::ExtensionBoot;
 
-use crate::client::FarmApi;
+use crate::client::{FarmApi, SignedIdentity};
 use crate::config::FarmConfig;
 use crate::sp::{PgSpUsage, SharedSp};
 use crate::{agents, cost, credentials, dashboard, handlers, schedules, tenants};
@@ -23,7 +25,13 @@ pub fn routes<S: Clone + Send + Sync + 'static>(
     boot: &ExtensionBoot,
 ) -> Router<S> {
     let config = FarmConfig::load(boot.services_root());
-    let api = FarmApi::from_config(&config, Arc::clone(boot.secrets()));
+    let tokens = SignedIdentity::new(
+        Arc::clone(&pool),
+        Arc::clone(boot.token_authority()),
+        &boot.config().jwt_issuer,
+        &config.identity_server,
+    );
+    let api = FarmApi::from_config(&config, Arc::new(tokens));
     routes_with(api, Arc::new(PgSpUsage::new(pool)))
 }
 

@@ -1,16 +1,19 @@
 //! The read-only HTTP client to farm-api.
 //!
-//! One service credential against one base URL (ending in `/farm/api/v1`),
-//! both named in [`crate::config::FarmConfig`]; the token itself is read from
-//! the secrets store on every call. Every call is a `GET`; the
-//! tenant is always named with `?tenant=`: a slug, or [`ALL_TENANTS`] on the
-//! list calls, which farm-api resolves to every tenant the credential can see
-//! (all of them with the platform read scope). The token only ever travels in
-//! the `Authorization` header: no error, log line or page carries it.
+//! One base URL (ending in `/farm/api/v1`, [`crate::config::FarmConfig`]) and
+//! no credential of its own: a page binds the client to the person looking
+//! ([`FarmApi::as_viewer`]), which asks a [`ViewerTokens`] for that person's
+//! token, so farm-api answers with exactly what that person may read. Every
+//! call is a `GET`; the tenant is always named with `?tenant=`: a slug, or
+//! [`ALL_TENANTS`] on the list calls, which farm-api resolves to every tenant
+//! the token can see. A department lead's lists also ask for `view=members`
+//! ([`FarmApi::reading`]). The token only ever travels in the `Authorization`
+//! header: no error, log line or page carries it.
 
 mod error;
 mod ids;
 mod token;
+mod viewer;
 
 use std::fmt;
 use std::sync::Arc;
@@ -18,12 +21,12 @@ use std::time::Duration;
 
 use serde::de::DeserializeOwned;
 use systemprompt::models::net::{LoopbackPolicy, validate_outbound_url};
-use systemprompt::traits::SecretStore;
 
 pub use self::error::{FarmApiError, status_error};
 use self::ids::task_path;
 pub use self::ids::{is_agent_slug, is_task_id};
 use self::token::Token;
+pub use self::viewer::{SignedIdentity, ViewerRequest, ViewerTokens};
 use crate::config::FarmConfig;
 use crate::models::{
     AgentList, AgentOut, CredentialList, ScheduleList, TaskList, TaskLogs, TaskOut, TaskResult,
@@ -40,16 +43,20 @@ const HTTP_TIMEOUT: Duration = Duration::from_secs(10);
 pub const PAGE_SIZE: u32 = 50;
 pub const COST_PAGE_SIZE: u32 = 100;
 pub const TAIL_LINES: u32 = 200;
+/// What `whoami` says of a department lead's reads.
+pub const READS_DEPARTMENT: &str = "department";
+const VIEW_MEMBERS: &str = "members";
 
 #[derive(Clone)]
 struct Inner {
     http: reqwest::Client,
     base: String,
     token: Token,
+    members: bool,
 }
 
-/// The farm-api client the pages share. `None` inside means the pod has no
-/// credential: every call then fails with [`FarmApiError::NotConfigured`].
+/// The farm-api client the pages share. `None` inside means the console has
+/// no farm: every call then fails with [`FarmApiError::NotConfigured`].
 #[derive(Clone)]
 pub struct FarmApi {
     inner: Option<Inner>,
@@ -66,20 +73,16 @@ impl fmt::Debug for FarmApi {
 }
 
 impl FarmApi {
-    pub fn from_config(config: &FarmConfig, secrets: Arc<dyn SecretStore>) -> Self {
-        let key = config.token_secret.trim().to_owned();
-        if key.is_empty() {
-            return Self::disabled();
-        }
-        Self::build(
-            &config.api_url,
-            Token::Store {
-                store: secrets,
-                key,
-            },
-        )
+    pub fn from_config(config: &FarmConfig, tokens: Arc<dyn ViewerTokens>) -> Self {
+        Self::for_viewers(&config.api_url, tokens)
     }
 
+    /// A client that reads as whoever [`Self::as_viewer`] binds it to.
+    pub fn for_viewers(base_url: &str, tokens: Arc<dyn ViewerTokens>) -> Self {
+        Self::build(base_url, Token::Viewer(tokens))
+    }
+
+    /// A client with one fixed token, whoever is looking.
     pub fn new(base_url: &str, token: &str) -> Self {
         let token = token.trim().to_owned();
         if token.is_empty() {
@@ -99,7 +102,12 @@ impl FarmApi {
             .build();
         match http {
             Ok(http) => Self {
-                inner: Some(Inner { http, base, token }),
+                inner: Some(Inner {
+                    http,
+                    base,
+                    token,
+                    members: false,
+                }),
             },
             Err(e) => {
                 tracing::warn!(error = %e, "farm-api client could not be built");
@@ -116,6 +124,37 @@ impl FarmApi {
         self.inner.is_some()
     }
 
+    /// This client bound to the person looking: their token, minted now.
+    /// When none can be had, every call fails with [`FarmApiError::Refused`]
+    /// and nothing is sent.
+    pub async fn as_viewer(&self, viewer: ViewerRequest<'_>) -> Self {
+        let Some(inner) = self.inner.as_ref() else {
+            return Self::disabled();
+        };
+        let token = inner.token.bind(viewer).await;
+        Self {
+            inner: Some(Inner {
+                token,
+                ..inner.clone()
+            }),
+        }
+    }
+
+    /// Fits the list calls to how far `who` reads: a department lead's ask
+    /// for `view=members`, so their people's rows come too.
+    pub fn reading(&mut self, who: &WhoAmI) {
+        if let Some(inner) = self.inner.as_mut() {
+            inner.members = who.reads.as_deref() == Some(READS_DEPARTMENT);
+        }
+    }
+
+    fn view(&self) -> Option<(&'static str, &'static str)> {
+        self.inner
+            .as_ref()
+            .filter(|i| i.members)
+            .map(|_| ("view", VIEW_MEMBERS))
+    }
+
     pub async fn whoami(&self) -> Result<WhoAmI, FarmApiError> {
         self.get("/whoami", &[]).await
     }
@@ -130,6 +169,7 @@ impl FarmApi {
         if let Some(cursor) = cursor {
             query.push(("cursor", cursor));
         }
+        query.extend(self.view());
         self.get("/tasks", &query).await
     }
 
@@ -150,11 +190,14 @@ impl FarmApi {
         if let Some(cursor) = cursor {
             query.push(("cursor", cursor));
         }
+        query.extend(self.view());
         self.get("/tasks", &query).await
     }
 
     pub async fn list_agents(&self, tenant: &str) -> Result<AgentList, FarmApiError> {
-        self.get("/agents", &[("tenant", tenant)]).await
+        let mut query = vec![("tenant", tenant)];
+        query.extend(self.view());
+        self.get("/agents", &query).await
     }
 
     pub async fn get_agent(&self, tenant: &str, slug: &str) -> Result<AgentOut, FarmApiError> {
@@ -166,7 +209,9 @@ impl FarmApi {
     }
 
     pub async fn list_schedules(&self, tenant: &str) -> Result<ScheduleList, FarmApiError> {
-        self.get("/schedules", &[("tenant", tenant)]).await
+        let mut query = vec![("tenant", tenant)];
+        query.extend(self.view());
+        self.get("/schedules", &query).await
     }
 
     pub async fn list_credentials(
@@ -174,8 +219,9 @@ impl FarmApi {
         tenant: &str,
         scope: &str,
     ) -> Result<CredentialList, FarmApiError> {
-        self.get("/credentials", &[("tenant", tenant), ("scope", scope)])
-            .await
+        let mut query = vec![("tenant", tenant), ("scope", scope)];
+        query.extend(self.view());
+        self.get("/credentials", &query).await
     }
 
     pub async fn get_task(&self, tenant: &str, id: &str) -> Result<TaskOut, FarmApiError> {
@@ -201,7 +247,15 @@ impl FarmApi {
         query: &[(&str, &str)],
     ) -> Result<T, FarmApiError> {
         let inner = self.inner.as_ref().ok_or(FarmApiError::NotConfigured)?;
-        let token = inner.token.current().ok_or(FarmApiError::NotConfigured)?;
+        let token = match &inner.token {
+            Token::Fixed(token) => token.clone(),
+            Token::Refused(reason) => return Err(FarmApiError::Refused(reason.clone())),
+            Token::Viewer(_) => {
+                return Err(FarmApiError::Refused(
+                    "the page did not say who is looking".to_owned(),
+                ));
+            },
+        };
         let target = format!("{}{path}", inner.base);
         let url = validate_outbound_url(&target, LoopbackPolicy::Allow).map_err(|source| {
             FarmApiError::BadUrl {

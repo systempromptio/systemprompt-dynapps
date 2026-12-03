@@ -15,6 +15,12 @@ pub struct WhoAmI {
     pub tenant: String,
     #[serde(default)]
     pub tenants: Vec<TenantRef>,
+    /// How far the caller's reads go: `tenant`, `department` or `own`.
+    #[serde(default)]
+    pub reads: Option<String>,
+    /// The departments a lead reads, when `reads` is `department`.
+    #[serde(default)]
+    pub departments: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -50,6 +56,8 @@ pub struct TaskOut {
     pub origin: Option<String>,
     #[serde(default)]
     pub owner: Option<String>,
+    #[serde(default)]
+    pub launched_by: Option<String>,
     #[serde(default)]
     pub limits: Option<TaskLimits>,
     #[serde(default)]
