@@ -53,10 +53,9 @@
 .sp-waterfall__swatch--model { background: var(--sp-accent-fill); }
 .sp-waterfall__swatch--spawn { background: var(--sp-chart-purple); }
 
-.sp-notice__title {
-    font-weight: var(--sp-font-semibold);
-    margin: 0 0 var(--sp-space-1);
-}
+/* `.sp-notice__title` used to be restated here, in semibold, and this file bundles after
+   05-notice.css, so every notice on a waterfall page wore a different weight from every other
+   notice. The notice has one owner. */
 
 }
 

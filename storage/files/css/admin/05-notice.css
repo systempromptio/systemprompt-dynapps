@@ -79,6 +79,17 @@
 
 .sp-notice--ai .sp-icon { color: var(--sp-accent); }
 
-.sp-notice-region:empty { display: none; }
+/* The stack the layout keeps for flash messages, one above the other. It was defined in
+   08-install-guide.css, which put the region that holds every flash message in the console inside
+   the install guide's stylesheet; it is the notice's own region. */
+.sp-notice-region {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-space-2);
+    margin: var(--sp-space-3) 0;
+}
+
+.sp-notice-region:empty,
+.sp-notice-region[hidden] { display: none; }
 
 }
