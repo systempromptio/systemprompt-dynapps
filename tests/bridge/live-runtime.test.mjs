@@ -35,7 +35,14 @@ const boot = ({ framed = true, served = null, answer = null, host = { origins: [
     addEventListener: (type, fn) => { if (type === 'visibilitychange') visibility.push(fn); },
     querySelector: () => null,
   };
-  const window = { addEventListener: (type, fn) => { if (type === 'message') listeners.push(fn); } };
+  const clicks = [];
+  const window = {
+    location: { href: `${ORIGIN}/drive/doc-1/live/frame?revision=rev-1` },
+    addEventListener: (type, fn) => {
+      if (type === 'message') listeners.push(fn);
+      if (type === 'click') clicks.push(fn);
+    },
+  };
   const deliver = (data, source = window.parent, origin = ORIGIN) => listeners.forEach((fn) => fn({ data, source, origin }));
   const parent = {
     postMessage: (message) => {
@@ -60,7 +67,22 @@ const boot = ({ framed = true, served = null, answer = null, host = { origins: [
     document.visibilityState = value ? 'hidden' : 'visible';
     visibility.forEach((fn) => fn());
   };
-  return { window, document, sent, requests, deliver, hidden };
+  // A click as the browser dispatches it on the page: on a link (`href`
+  // already resolved, as `HTMLAnchorElement.href` gives it) or elsewhere.
+  const click = ({ href = null, download = false, trusted = true, button = 0, shift = false, prevented = false } = {}) => {
+    const anchor = href === null ? null : { href, hasAttribute: (name) => name === 'download' && download };
+    const event = {
+      isTrusted: trusted,
+      button,
+      shiftKey: shift,
+      defaultPrevented: prevented,
+      target: { closest: () => anchor },
+      preventDefault() { this.defaultPrevented = true; },
+    };
+    clicks.forEach((fn) => fn(event));
+    return event;
+  };
+  return { window, document, sent, requests, deliver, hidden, click };
 };
 
 const SERVED = ['permissions', 'mcp', 'user', 'artifact'];
@@ -382,3 +404,42 @@ test('user reads never reject: a failing shell answers the all-absent defaults',
   assert.equal((await user.me()).id, null);
 });
 
+test('a click on a web link asks the viewer to open it, and every other click is left to the page', async () => {
+  const page = boot({ served: SERVED, answer: async (method) => (method === 'link.open' ? { opened: true } : undefined) });
+  const opened = page.click({ href: 'https://www.odoo.com/documentation/19.0/' });
+  assert.equal(opened.defaultPrevented, true, 'the frame does not try to navigate itself');
+  page.click({ href: 'http://example.test/a?b=1', shift: true });
+  await flush();
+  assert.deepEqual(page.requests('link.open').map((m) => m.params), [
+    { url: 'https://www.odoo.com/documentation/19.0/', shift: false },
+    { url: 'http://example.test/a?b=1', shift: true },
+  ]);
+
+  const left = [
+    page.click({ href: `${ORIGIN}/drive/doc-1/live/frame?revision=rev-1#totals` }),
+    page.click({ href: 'mailto:ana@dynapps.test' }),
+    page.click({ href: 'javascript:alert(1)' }),
+    page.click({ href: 'https://example.test/report.pdf', download: true }),
+    page.click({ href: 'https://example.test/', trusted: false }),
+    page.click({ href: 'https://example.test/', button: 1 }),
+    page.click({ href: 'https://example.test/', prevented: true }),
+    page.click(),
+  ];
+  await flush();
+  assert.equal(page.requests('link.open').length, 2, 'only the two web links were asked for');
+  assert.deepEqual(left.slice(0, 4).map((event) => event.defaultPrevented), [false, false, false, false]);
+});
+
+test('a link the viewer does not open, or cannot, changes nothing on the page', async () => {
+  const page = boot({ served: SERVED, answer: () => { throw { code: 'capability_removed', message: 'not here' }; } });
+  page.click({ href: 'https://example.test/' });
+  await flush();
+  assert.equal(page.requests('link.open').length, 1, 'an older viewer answers capability_removed and nothing rejects');
+});
+
+test('a page that is not framed has no viewer to ask, so its links are its own', () => {
+  const page = boot({ framed: false });
+  const event = page.click({ href: 'https://example.test/' });
+  assert.equal(event.defaultPrevented, false);
+  assert.equal(page.requests().length, 0);
+});
