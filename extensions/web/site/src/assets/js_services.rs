@@ -197,6 +197,9 @@ fn service_core_js(p: &Path) -> Vec<AssetDefinition> {
         svc_js!(p, "flash.js"),
         svc_js!(p, "form-confirm.js"),
         svc_js!(p, "header-actions.js"),
+        // bootstrap.js imports this statically: unregistered, its 404 would abort every console
+        // script, not just this one.
+        svc_js!(p, "header-scroll.js"),
         svc_js!(p, "header-search-list.js"),
         svc_js!(p, "header-search.js"),
         svc_js!(p, "nav-groups.js"),
