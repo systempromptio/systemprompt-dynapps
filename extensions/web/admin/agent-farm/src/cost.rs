@@ -24,9 +24,7 @@ use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
 
 use crate::client::{COST_PAGE_SIZE, FarmApi, is_all_tenants};
 pub use crate::cost_range::{CostQuery, DEFAULT_DAYS, DayRange, clean, parse_day, resolve_range};
-pub use crate::cost_report::{
-    Bucket, CostReport, CostRow, aggregate, rows, sessions, task_session,
-};
+pub use crate::cost_report::{Bucket, CostReport, CostRow, aggregate, rows, sessions};
 use crate::handlers::{FarmFor, TenantQuery, scope};
 use crate::models::{TaskOut, TenantRef};
 use crate::sp::SharedSp;

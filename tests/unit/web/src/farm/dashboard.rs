@@ -6,10 +6,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use super::common::{
-    FakeSp, Mode, SpMode, TASK_OK, TOKEN, TestResult, dead_url, fake_farm, get_page, get_page_sp,
+    FakeSp, Mode, SpMode, TASK_OK, TOKEN, TestResult, dead_url, fake_farm, fixed_api, get_page,
+    get_page_sp,
 };
 use axum::http::StatusCode;
-use systemprompt_web_admin_agent_farm::client::FarmApi;
 
 fn repo_file(relative: &str) -> String {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -23,7 +23,7 @@ fn repo_file(relative: &str) -> String {
 #[tokio::test]
 async fn dashboard_summarises_every_tenant_and_links_every_view() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm", true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(!page.has_fault_notice(), "unexpected fault notice");
@@ -84,7 +84,7 @@ async fn dashboard_counts_are_the_counts_of_each_list() -> TestResult {
             ["2", "1", "1", "1", "$4.00", "1", "1"],
         ),
     ] {
-        let page = get_page(FarmApi::new(&farm.base, TOKEN), uri, true).await?;
+        let page = get_page(fixed_api(&farm.base, TOKEN), uri, true).await?;
         assert_eq!(tile_values(&page.html), expected, "{uri}");
     }
     Ok(())
@@ -93,7 +93,7 @@ async fn dashboard_counts_are_the_counts_of_each_list() -> TestResult {
 #[tokio::test]
 async fn dashboard_links_keep_the_chosen_tenant() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm?tenant=lab-b", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm?tenant=lab-b", true).await?;
 
     for href in [
         "/admin/farm/tasks?tenant=lab-b",
@@ -112,7 +112,7 @@ async fn dashboard_links_keep_the_chosen_tenant() -> TestResult {
 #[tokio::test]
 async fn dashboard_spends_a_bounded_number_of_farm_api_calls() -> TestResult {
     let farm = fake_farm(Mode::Endless).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm", true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     let seen = farm.seen();
@@ -128,17 +128,17 @@ async fn dashboard_spends_a_bounded_number_of_farm_api_calls() -> TestResult {
 #[tokio::test]
 async fn dashboard_survives_farm_api_failures() -> TestResult {
     let dead = dead_url().await?;
-    let page = get_page(FarmApi::new(&dead, TOKEN), "/farm", true).await?;
+    let page = get_page(fixed_api(&dead, TOKEN), "/farm", true).await?;
     assert_eq!(page.status, StatusCode::OK);
     assert!(page.has_fault_notice());
 
     let farm = fake_farm(Mode::Broken).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm", true).await?;
     assert_eq!(page.status, StatusCode::OK);
     assert!(page.has_fault_notice());
 
     let farm = fake_farm(Mode::NoPlatformScope).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm", true).await?;
     assert_eq!(page.status, StatusCode::OK);
     assert!(page.has_fault_notice());
     // Tasks that could not be read are a dash, not "0 tasks".
@@ -146,7 +146,7 @@ async fn dashboard_survives_farm_api_failures() -> TestResult {
 
     // farm-api before 16a: no `tenant=*`. A notice, and the page stands.
     let farm = fake_farm(Mode::NoWildcard).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm", true).await?;
     assert_eq!(page.status, StatusCode::OK);
     assert!(page.has_fault_notice());
     assert!(page.has("invalid_tenant"));
@@ -157,7 +157,7 @@ async fn dashboard_survives_farm_api_failures() -> TestResult {
 async fn dashboard_survives_systemprompt_failing() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let page = get_page_sp(
-        FarmApi::new(&farm.base, TOKEN),
+        fixed_api(&farm.base, TOKEN),
         Arc::new(FakeSp::new(SpMode::Broken)),
         "/farm",
         true,
@@ -221,7 +221,7 @@ async fn no_page_calls_itself_agent_farm() -> TestResult {
         "/farm/credentials",
         "/farm/cost",
     ] {
-        let page = get_page(FarmApi::new(&farm.base, TOKEN), uri, true).await?;
+        let page = get_page(fixed_api(&farm.base, TOKEN), uri, true).await?;
         assert_eq!(page.status, StatusCode::OK, "{uri}");
         assert!(!page.html.contains("Agent Farm"), "{uri}");
         assert!(!page.html.contains("/admin/agent-farm"), "{uri}");
@@ -230,7 +230,7 @@ async fn no_page_calls_itself_agent_farm() -> TestResult {
     }
     // The failure notice does not use the old name either.
     let dead = dead_url().await?;
-    let page = get_page(FarmApi::new(&dead, TOKEN), "/farm", true).await?;
+    let page = get_page(fixed_api(&dead, TOKEN), "/farm", true).await?;
     assert!(page.has_fault_notice());
     assert!(!page.html.contains("Agent Farm"));
     Ok(())
@@ -278,7 +278,7 @@ async fn tenant_selector_reloads_on_change_and_keeps_a_no_js_button() -> TestRes
         "/farm/credentials",
         "/farm/cost",
     ] {
-        let page = get_page(FarmApi::new(&farm.base, TOKEN), uri, true).await?;
+        let page = get_page(fixed_api(&farm.base, TOKEN), uri, true).await?;
         assert_eq!(page.status, StatusCode::OK, "{uri}");
         assert!(
             page.has("data-autosubmit"),

@@ -6,18 +6,17 @@
 use std::sync::Arc;
 
 use super::common::{
-    CLIENT_TASK_OK, CONTEXT_TASK_OK, FakeSp, GW_TASK_2, GW_TASK_OK, Mode, SpMode, TASK_FAILED,
-    TASK_OK, TOKEN, TestResult, dead_url, fake_farm, get_page, get_page_sp,
+    CLIENT_TASK_OK, CONTEXT_TASK_OK, FakeSp, GW_TASK_2, GW_TASK_OK, Mode, RUN_AS, SpMode,
+    TASK_FAILED, TASK_OK, TOKEN, TestResult, dead_url, fake_farm, fixed_api, get_page, get_page_sp,
 };
 use axum::http::StatusCode;
-use systemprompt_web_admin_agent_farm::client::FarmApi;
 
 #[tokio::test]
 async fn task_page_lists_sp_calls_totals_and_the_conversation() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let sp = Arc::new(FakeSp::new(SpMode::Normal));
     let uri = format!("/farm/tasks/{TASK_OK}?tenant=dynapps-internal");
-    let page = get_page_sp(FarmApi::new(&farm.base, TOKEN), Arc::clone(&sp), &uri, true).await?;
+    let page = get_page_sp(fixed_api(&farm.base, TOKEN), Arc::clone(&sp), &uri, true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(!page.has_fault_notice(), "unexpected fault notice");
@@ -40,13 +39,16 @@ async fn task_page_lists_sp_calls_totals_and_the_conversation() -> TestResult {
     assert!(!page.has("€"));
 
     let seen = sp.seen();
-    assert!(seen.contains(&format!("calls {GW_TASK_OK}")), "{seen:?}");
     assert!(
-        seen.contains(&format!("totals_by_model {GW_TASK_OK}")),
+        seen.contains(&format!("calls {GW_TASK_OK} {RUN_AS}")),
         "{seen:?}"
     );
     assert!(
-        seen.contains(&format!("contexts {CLIENT_TASK_OK}")),
+        seen.contains(&format!("totals_by_model {GW_TASK_OK} {RUN_AS}")),
+        "{seen:?}"
+    );
+    assert!(
+        seen.contains(&format!("contexts {CLIENT_TASK_OK} {RUN_AS}")),
         "the conversation is found by session_ref without sess_: {seen:?}"
     );
     Ok(())
@@ -57,7 +59,7 @@ async fn task_without_a_gateway_session_says_so() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let sp = Arc::new(FakeSp::new(SpMode::Normal));
     let uri = format!("/farm/tasks/{TASK_FAILED}?tenant=dynapps-internal");
-    let page = get_page_sp(FarmApi::new(&farm.base, TOKEN), Arc::clone(&sp), &uri, true).await?;
+    let page = get_page_sp(fixed_api(&farm.base, TOKEN), Arc::clone(&sp), &uri, true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(
@@ -78,7 +80,7 @@ async fn task_with_no_sp_rows_says_so() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let sp = Arc::new(FakeSp::new(SpMode::Empty));
     let uri = format!("/farm/tasks/{TASK_OK}?tenant=dynapps-internal");
-    let page = get_page_sp(FarmApi::new(&farm.base, TOKEN), sp, &uri, true).await?;
+    let page = get_page_sp(fixed_api(&farm.base, TOKEN), sp, &uri, true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(!page.has_fault_notice(), "no rows is a note, not a fault");
@@ -98,7 +100,7 @@ async fn systemprompt_down_is_a_notice_not_a_500() -> TestResult {
         "/farm/cost?tenant=dynapps-internal&from=2026-10-20&to=2026-10-27".to_owned(),
     ] {
         let sp = Arc::new(FakeSp::new(SpMode::Broken));
-        let page = get_page_sp(FarmApi::new(&farm.base, TOKEN), sp, &uri, true).await?;
+        let page = get_page_sp(fixed_api(&farm.base, TOKEN), sp, &uri, true).await?;
         assert_eq!(page.status, StatusCode::OK, "{uri}");
         assert!(page.has_fault_notice(), "{uri}");
         assert!(page.has("systemprompt usage could not be read"), "{uri}");
@@ -111,7 +113,7 @@ async fn task_list_shows_sp_cost_in_usd_from_one_query() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let sp = Arc::new(FakeSp::new(SpMode::Normal));
     let page = get_page_sp(
-        FarmApi::new(&farm.base, TOKEN),
+        fixed_api(&farm.base, TOKEN),
         Arc::clone(&sp),
         "/farm/tasks",
         true,
@@ -146,7 +148,7 @@ async fn cost_page_reads_systemprompt_in_one_query_and_counts_unlinked_tasks() -
     let farm = fake_farm(Mode::Normal).await?;
     let sp = Arc::new(FakeSp::new(SpMode::Normal));
     let page = get_page_sp(
-        FarmApi::new(&farm.base, TOKEN),
+        fixed_api(&farm.base, TOKEN),
         Arc::clone(&sp),
         "/farm/cost?tenant=dynapps-internal&from=2026-10-20&to=2026-10-27",
         true,
@@ -177,7 +179,7 @@ async fn cost_page_reads_systemprompt_in_one_query_and_counts_unlinked_tasks() -
 async fn task_page_shows_latency_for_humans() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let uri = format!("/farm/tasks/{TASK_OK}?tenant=dynapps-internal");
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), &uri, true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), &uri, true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(page.has("8.2 s"), "latency over a second");
@@ -190,7 +192,7 @@ async fn farm_api_down_means_systemprompt_is_not_asked() -> TestResult {
     let base = dead_url().await?;
     let sp = Arc::new(FakeSp::new(SpMode::Normal));
     let uri = format!("/farm/tasks/{TASK_OK}");
-    let page = get_page_sp(FarmApi::new(&base, TOKEN), Arc::clone(&sp), &uri, true).await?;
+    let page = get_page_sp(fixed_api(&base, TOKEN), Arc::clone(&sp), &uri, true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(page.has_fault_notice());

@@ -5,11 +5,15 @@
 //! Money is shown in USD, as systemprompt stores it (`cost_microdollars`); it
 //! is never converted.
 
+use std::collections::HashMap;
+
 use serde::Serialize;
 use systemprompt::identifiers::ContextId;
 use systemprompt_web_admin_core::ssr::entity_urls::context_detail_url;
 
-use crate::sp::{MAX_CALLS, SpCall, SpModelTotal};
+use crate::models::TaskOut;
+use crate::sp::{MAX_CALLS, SpCall, SpModelTotal, TaskLink};
+use crate::types::SessionTotalRow;
 use crate::views::{format_time, state_tone};
 
 const NONE: &str = "—";
@@ -130,6 +134,43 @@ pub fn client_session_id(session_ref: Option<&str>) -> Option<String> {
     let valid =
         !id.is_empty() && id.len() <= 64 && id.chars().all(|c| c.is_ascii_hexdigit() || c == '-');
     valid.then(|| id.to_owned())
+}
+
+// Why: Claude Code session ids reach farm-api from the task's pod, so a cost
+// is only read for the session paired with the account the task ran as.
+pub fn task_link(task: &TaskOut) -> Option<TaskLink> {
+    let gateway_session = gateway_session_id(
+        task.usage
+            .as_ref()
+            .and_then(|u| u.gateway_session_id.as_deref()),
+    )?;
+    let run_as = run_as(task)?;
+    Some(TaskLink {
+        gateway_session,
+        run_as,
+    })
+}
+
+pub fn run_as(task: &TaskOut) -> Option<String> {
+    task.run_as
+        .as_deref()
+        .map(str::trim)
+        .filter(|r| !r.is_empty() && r.contains('@'))
+        .map(str::to_lowercase)
+}
+
+pub fn costs_by_link(rows: &[SessionTotalRow]) -> HashMap<TaskLink, &SessionTotalRow> {
+    rows.iter()
+        .map(|row| {
+            (
+                TaskLink {
+                    gateway_session: row.gateway_session.clone(),
+                    run_as: row.run_as.to_lowercase(),
+                },
+                row,
+            )
+        })
+        .collect()
 }
 
 pub fn gateway_session_id(raw: Option<&str>) -> Option<String> {

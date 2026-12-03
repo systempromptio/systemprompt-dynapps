@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use systemprompt_web_admin_agent_farm::models::{
     ResultObject, TaskList, TaskOut, TaskResult, TaskUsage,
 };
+use systemprompt_web_admin_agent_farm::sp::TaskLink;
 use systemprompt_web_admin_agent_farm::views::{
     TasksInput, format_duration, format_time, result_view, state_tone, task_row, tasks_page,
 };
@@ -45,6 +46,7 @@ fn row_links_keep_the_tenant_and_label_free_prompts() {
         id: "01a17c32-14a4".to_owned(),
         tenant: Some("lab-b".to_owned()),
         state: "running".to_owned(),
+        run_as: Some("svc@example.invalid".to_owned()),
         usage: Some(TaskUsage {
             cost_eur: Some(0.25),
             gateway_session_id: Some("sess_9e95".to_owned()),
@@ -52,7 +54,13 @@ fn row_links_keep_the_tenant_and_label_free_prompts() {
         }),
         ..TaskOut::default()
     };
-    let costs = HashMap::from([("sess_9e95".to_owned(), 4_557)]);
+    let costs = HashMap::from([(
+        TaskLink {
+            gateway_session: "sess_9e95".to_owned(),
+            run_as: "svc@example.invalid".to_owned(),
+        },
+        4_557,
+    )]);
     let row = task_row(&task, "dynapps-internal", Some(&costs));
     assert_eq!(row.href, "/admin/farm/tasks/01a17c32-14a4?tenant=lab-b");
     assert_eq!(row.agent, "free prompt");
@@ -65,11 +73,17 @@ fn row_links_keep_the_tenant_and_label_free_prompts() {
         task_row::<std::collections::hash_map::RandomState>(&task, "lab-b", None).cost,
         "—"
     );
+    // The same session run as another account is not this cost.
+    let foreign = TaskOut {
+        run_as: Some("other@example.invalid".to_owned()),
+        ..task.clone()
+    };
     let unlinked = TaskOut {
         usage: None,
         ..task
     };
     assert_eq!(task_row(&unlinked, "lab-b", Some(&costs)).cost, "—");
+    assert_eq!(task_row(&foreign, "lab-b", Some(&costs)).cost, "$0.00");
 }
 
 #[test]

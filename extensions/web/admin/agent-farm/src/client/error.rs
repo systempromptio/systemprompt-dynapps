@@ -13,7 +13,7 @@ pub enum FarmApiError {
     )]
     NotConfigured,
     #[error("no farm-api token for you: {0}")]
-    Refused(String),
+    Refused(#[source] std::sync::Arc<super::viewer::ViewerTokenError>),
     #[error("farm-api URL {url} refused: {source}")]
     BadUrl {
         url: String,

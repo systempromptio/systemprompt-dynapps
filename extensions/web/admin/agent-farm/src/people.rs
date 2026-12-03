@@ -11,8 +11,9 @@ use serde::Serialize;
 
 use crate::dashboard::NONE;
 use crate::models::{TaskOut, WhoAmI};
+use crate::sp::TaskLink;
 use crate::types::SessionTotalRow;
-use crate::usage::{format_usd, gateway_session_id};
+use crate::usage::{costs_by_link, format_usd, task_link};
 
 const FAILED: &str = "failed";
 
@@ -24,7 +25,6 @@ pub struct PersonRow {
     pub cost: String,
 }
 
-/// Who a task is for: who launched it, else its owner.
 fn person_of(task: &TaskOut) -> String {
     task.launched_by
         .as_deref()
@@ -34,15 +34,14 @@ fn person_of(task: &TaskOut) -> String {
         .map_or_else(|| NONE.to_owned(), ToOwned::to_owned)
 }
 
-/// One row per person, most tasks first. `cost` is a dash when systemprompt
-/// could not be read.
 pub fn by_person<'a>(
     tasks: impl IntoIterator<Item = &'a TaskOut>,
     totals: Option<&[SessionTotalRow]>,
 ) -> Vec<PersonRow> {
-    let costs: Option<HashMap<&str, i64>> = totals.map(|rows| {
-        rows.iter()
-            .map(|t| (t.gateway_session.as_str(), t.cost_microdollars))
+    let costs: Option<HashMap<TaskLink, i64>> = totals.map(|rows| {
+        costs_by_link(rows)
+            .into_iter()
+            .map(|(link, row)| (link, row.cost_microdollars))
             .collect()
     });
     let mut groups: BTreeMap<String, (usize, usize, i64)> = BTreeMap::new();
@@ -52,13 +51,8 @@ pub fn by_person<'a>(
         if task.state == FAILED {
             entry.1 += 1;
         }
-        let session = gateway_session_id(
-            task.usage
-                .as_ref()
-                .and_then(|u| u.gateway_session_id.as_deref()),
-        );
-        if let (Some(costs), Some(session)) = (costs.as_ref(), session) {
-            entry.2 += costs.get(session.as_str()).copied().unwrap_or(0);
+        if let (Some(costs), Some(link)) = (costs.as_ref(), task_link(task)) {
+            entry.2 += costs.get(&link).copied().unwrap_or(0);
         }
     }
     let mut rows: Vec<PersonRow> = groups
@@ -81,7 +75,6 @@ pub fn by_person<'a>(
     rows
 }
 
-/// One sentence on how far the viewer reads, from `whoami`.
 pub fn reach(who: Option<&WhoAmI>) -> Option<String> {
     let who = who?;
     let sentence = match who.reads.as_deref()? {

@@ -1,7 +1,9 @@
-//! The `/admin/farm/*` pages. Paths are relative to the admin SSR mount,
-//! which runs the user-context and non-admin gates before these handlers; the
-//! non-admin gate lets every signed-in person through to them, because what
-//! each one reads is decided by farm-api from their own token.
+//! The `/admin/farm/*` pages.
+//!
+//! Paths are relative to the admin SSR mount, which runs the user-context and
+//! non-admin gates before these handlers; the non-admin gate lets every
+//! signed-in person through to them, because what each one reads is decided by
+//! farm-api from their own token.
 
 use std::sync::Arc;
 
@@ -11,6 +13,8 @@ use axum::routing::get;
 use axum::{Extension, Router};
 use sqlx::PgPool;
 
+use systemprompt::loader::ConfigLoader;
+use systemprompt_web_admin_core::auth::identity_token;
 use systemprompt_web_admin_core::extension_boot::ExtensionBoot;
 
 use crate::client::{FarmApi, SignedIdentity};
@@ -31,8 +35,20 @@ pub fn routes<S: Clone + Send + Sync + 'static>(
         &boot.config().jwt_issuer,
         &config.identity_server,
     );
-    let api = FarmApi::from_config(&config, Arc::new(tokens));
+    let endpoint = identity_endpoint(boot, &config.identity_server);
+    let api = FarmApi::from_config(&config, endpoint.as_deref(), Arc::new(tokens));
     routes_with(api, Arc::new(PgSpUsage::new(pool)))
+}
+
+fn identity_endpoint(boot: &ExtensionBoot, server: &str) -> Option<String> {
+    let path = boot.services_root().join("config/config.yaml");
+    match ConfigLoader::load_from_path(&path, Some(boot.profile())) {
+        Ok(services) => identity_token::audience_for(&services, server),
+        Err(e) => {
+            tracing::warn!(error = %e, "Farm console: the services config could not be read; the console has no farm");
+            None
+        },
+    }
 }
 
 pub fn routes_with<S: Clone + Send + Sync + 'static>(api: FarmApi, sp: SharedSp) -> Router<S> {

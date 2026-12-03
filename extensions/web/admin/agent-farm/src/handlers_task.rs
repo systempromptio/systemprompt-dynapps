@@ -55,23 +55,24 @@ pub async fn task_page(
 }
 
 pub async fn read_sp(sp: &SharedSp, task: &TaskOut, faults: &mut Faults) -> SpTaskView {
-    let gateway = usage::gateway_session_id(
-        task.usage
-            .as_ref()
-            .and_then(|u| u.gateway_session_id.as_deref()),
-    );
-    let client = usage::client_session_id(task.session_ref.as_deref());
+    let link = usage::task_link(task);
+    let gateway = link.as_ref().map(|l| l.gateway_session.clone());
+    let run_as = usage::run_as(task);
+    let client = run_as
+        .is_some()
+        .then(|| usage::client_session_id(task.session_ref.as_deref()))
+        .flatten();
     let calls = async {
-        let Some(id) = gateway.as_deref() else {
+        let Some(link) = link.as_ref() else {
             return Ok(None);
         };
-        let (calls, totals) = tokio::join!(sp.calls(id), sp.totals_by_model(id));
+        let (calls, totals) = tokio::join!(sp.calls(link), sp.totals_by_model(link));
         Ok::<_, SpError>(Some((calls?, totals?)))
     };
     let contexts = async {
-        match client.as_deref() {
-            Some(id) => sp.contexts(id).await.map(Some),
-            None => Ok(None),
+        match (client.as_deref(), run_as.as_deref()) {
+            (Some(id), Some(run_as)) => sp.contexts(id, run_as).await.map(Some),
+            _ => Ok(None),
         }
     };
     let (calls, contexts) = tokio::join!(calls, contexts);

@@ -25,7 +25,7 @@ use systemprompt_web_admin_core::types::UserContext;
 use crate::client::{ALL_TENANTS, FarmApi, FarmApiError, ViewerRequest, is_all_tenants};
 pub use crate::handlers_task::{TaskRead, read_sp, read_task, result_or_fault, task_page};
 use crate::models::{TaskList, TenantRef, WhoAmI};
-use crate::sp::SharedSp;
+use crate::sp::{SharedSp, TaskLink};
 use crate::usage;
 use crate::views::{self, TasksInput};
 
@@ -141,8 +141,6 @@ impl Scope {
     }
 }
 
-/// Who the viewer is to farm-api, and the lists of `api` fitted to how far
-/// they read ([`FarmApi::reading`]).
 pub async fn scope(api: &mut FarmApi, query: &TenantQuery) -> Scope {
     let mut faults = Faults::new();
     let who = identify(api, &mut faults).await;
@@ -168,26 +166,18 @@ async fn page_costs(
     sp: &SharedSp,
     list: Option<&TaskList>,
     faults: &mut Faults,
-) -> Option<HashMap<String, i64>> {
-    let ids: Vec<String> = list?
-        .items
-        .iter()
-        .filter_map(|t| {
-            usage::gateway_session_id(
-                t.usage
-                    .as_ref()
-                    .and_then(|u| u.gateway_session_id.as_deref()),
-            )
-        })
-        .collect();
-    if ids.is_empty() {
+) -> Option<HashMap<TaskLink, i64>> {
+    let mut links: Vec<TaskLink> = list?.items.iter().filter_map(usage::task_link).collect();
+    links.sort();
+    links.dedup();
+    if links.is_empty() {
         return Some(HashMap::new());
     }
-    match sp.session_totals(&ids).await {
+    match sp.session_totals(&links).await {
         Ok(totals) => Some(
-            totals
+            usage::costs_by_link(&totals)
                 .into_iter()
-                .map(|t| (t.gateway_session, t.cost_microdollars))
+                .map(|(link, row)| (link, row.cost_microdollars))
                 .collect(),
         ),
         Err(e) => {

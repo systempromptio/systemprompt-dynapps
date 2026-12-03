@@ -10,7 +10,7 @@ publish = false
 
 [dependencies]
 systemprompt-web-admin-core = { workspace = true }
-systemprompt = { workspace = true }
+systemprompt = { workspace = true, features = ["loader"] }
 
 axum = { workspace = true }
 reqwest = { workspace = true }

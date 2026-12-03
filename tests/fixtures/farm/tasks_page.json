@@ -2,6 +2,7 @@
   "items": [
     {
       "task_id": "01a17c32-14a4-704b-936a-1c221451d8d5",
+      "run_as": "runner@example.invalid",
       "tenant": "dynapps-internal",
       "scope": "odoo-bridge",
       "agent_id": null,
@@ -72,6 +73,7 @@
     },
     {
       "task_id": "01a17751-467a-7792-b87c-8b67e9d8fa36",
+      "run_as": "runner@example.invalid",
       "tenant": "dynapps-internal",
       "scope": null,
       "agent_id": "developer-skills:code-reviewer",
@@ -142,6 +144,7 @@
     },
     {
       "task_id": "01a167f2-0f8f-7e40-b9cb-9f1db758922a",
+      "run_as": "runner@example.invalid",
       "tenant": "dynapps-internal",
       "scope": null,
       "agent_id": null,

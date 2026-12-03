@@ -10,7 +10,7 @@ use axum::response::{IntoResponse, Response};
 use axum::{Extension, Json};
 use sqlx::PgPool;
 use std::sync::Arc;
-use systemprompt_web_admin_core::error::AdminResult;
+use systemprompt_web_admin_core::error::{AdminError, AdminResult};
 use systemprompt_web_admin_core::extension_boot::ExtensionBoot;
 
 pub(crate) async fn token(
@@ -27,10 +27,15 @@ pub(crate) async fn token(
     let issuer = identity_token::Issuer {
         services: &services,
         authority: boot.token_authority().as_ref(),
-        issuer: &boot.config().jwt_issuer,
+        iss: &boot.config().jwt_issuer,
         server: &server,
     };
-    let access_token = identity_token::issue(&pool, issuer, &user.user_id).await?;
+    let session = user
+        .session_id
+        .as_ref()
+        .ok_or_else(|| AdminError::Unauthorized("A live login session is required".into()))?;
+    let access_token =
+        identity_token::issue(&pool, issuer, &user.user_id, session.as_str()).await?;
     Ok((
         [(CACHE_CONTROL, "no-store")],
         Json(serde_json::json!({"access_token": access_token})),

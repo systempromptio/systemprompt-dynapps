@@ -9,11 +9,14 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use axum::routing::get;
 use axum::{Extension, Router, middleware};
-use systemprompt_web_admin_agent_farm::client::{FarmApi, ViewerRequest, ViewerTokens};
+use systemprompt_web_admin_agent_farm::client::{
+    FarmApi, FarmApiError, ViewerRequest, ViewerTokenError, ViewerTokens, same_origin,
+};
 use systemprompt_web_admin_agent_farm::config::{DEFAULT_IDENTITY_SERVER, FarmConfig};
 use systemprompt_web_admin_agent_farm::models::{TaskOut, TaskUsage};
 use systemprompt_web_admin_agent_farm::people::by_person;
 use systemprompt_web_admin_agent_farm::types::SessionTotalRow;
+use systemprompt_web_admin_agent_farm::usage::task_link;
 use systemprompt_web_admin_core::middleware::gates::non_admin_gate_middleware;
 use tower::ServiceExt;
 
@@ -58,13 +61,15 @@ impl FakeTokens {
 
 #[async_trait::async_trait]
 impl ViewerTokens for FakeTokens {
-    async fn token_for(&self, viewer: ViewerRequest<'_>) -> Result<String, String> {
+    async fn token_for(&self, viewer: ViewerRequest<'_>) -> Result<String, ViewerTokenError> {
         let email = viewer.user.email.as_str().to_owned();
         if let Ok(mut minted) = self.minted.lock() {
             minted.push(email.clone());
         }
         if self.refuse {
-            return Err(REFUSAL.to_owned());
+            return Err(ViewerTokenError::NotEntitled {
+                server: "dynapps-farm".to_owned(),
+            });
         }
         Ok(if email == ALICE {
             TOKEN.to_owned()
@@ -268,6 +273,7 @@ async fn the_dashboard_says_how_far_the_viewer_reads() -> TestResult {
 fn task(id: &str, launched_by: Option<&str>, owner: Option<&str>, state: &str) -> TaskOut {
     TaskOut {
         id: id.to_owned(),
+        run_as: Some("svc@x".to_owned()),
         launched_by: launched_by.map(ToOwned::to_owned),
         owner: owner.map(ToOwned::to_owned),
         state: state.to_owned(),
@@ -279,9 +285,10 @@ fn task(id: &str, launched_by: Option<&str>, owner: Option<&str>, state: &str) -
     }
 }
 
-fn total(id: &str, micro: i64) -> SessionTotalRow {
+fn total(id: &str, run_as: &str, micro: i64) -> SessionTotalRow {
     SessionTotalRow {
         gateway_session: format!("sess_{id}"),
+        run_as: run_as.to_owned(),
         calls: 1,
         input_tokens: 0,
         output_tokens: 0,
@@ -299,7 +306,13 @@ fn tasks_are_grouped_by_who_launched_them() {
         task("c", None, Some("bea@x"), "succeeded"),
         task("d", None, None, "running"),
     ];
-    let totals = [total("a", 1_000_000), total("b", 500_000)];
+    // `c`'s session has a total, but under another account than the one `c`
+    // ran as: it is not `c`'s cost.
+    let totals = [
+        total("a", "svc@x", 1_000_000),
+        total("b", "svc@x", 500_000),
+        total("c", "intruder@x", 9_000_000),
+    ];
     let rows = by_person(&tasks, Some(&totals));
     let people: Vec<&str> = rows.iter().map(|r| r.person.as_str()).collect();
     assert_eq!(people, ["ana@x", "bea@x", "—"]);
@@ -307,7 +320,96 @@ fn tasks_are_grouped_by_who_launched_them() {
     assert_eq!(rows[0].failed, 1);
     assert_eq!(rows[0].cost, "$1.50");
     assert_eq!(rows[1].tasks, 1);
+    assert_eq!(rows[1].cost, "$0.00");
     assert_eq!(by_person(&tasks, None)[0].cost, "—");
+}
+
+#[test]
+fn a_task_is_linked_to_systemprompt_only_with_the_account_it_ran_as() {
+    let mut linked = task("a", None, None, "succeeded");
+    linked.run_as = Some(" Svc@X ".to_owned());
+    let link = task_link(&linked).expect("a link");
+    assert_eq!(link.gateway_session, "sess_a");
+    assert_eq!(link.run_as, "svc@x");
+    for run_as in [None, Some(""), Some("not-an-email")] {
+        let mut unlinked = task("a", None, None, "succeeded");
+        unlinked.run_as = run_as.map(ToOwned::to_owned);
+        assert!(task_link(&unlinked).is_none(), "{run_as:?}");
+    }
+}
+
+#[test]
+fn origins_are_scheme_host_and_port() {
+    let api = "https://farm.example/farm/api/v1";
+    assert!(same_origin(api, "https://farm.example/farm/mcp"));
+    assert!(same_origin(api, "https://farm.example:443/farm/mcp"));
+    for other in [
+        "https://other.example/farm/mcp",
+        "http://farm.example/farm/mcp",
+        "https://farm.example:8443/farm/mcp",
+        "not a url",
+    ] {
+        assert!(!same_origin(api, other), "{other}");
+    }
+}
+
+#[test]
+fn the_console_has_no_farm_unless_the_identity_is_minted_for_farm_api() {
+    let config = FarmConfig {
+        api_url: "https://farm.example/farm/api/v1".to_owned(),
+        ..FarmConfig::default()
+    };
+    let tokens: Arc<dyn ViewerTokens> = FakeTokens::new(false);
+    assert!(
+        FarmApi::from_config(
+            &config,
+            Some("https://farm.example/farm/mcp"),
+            Arc::clone(&tokens)
+        )
+        .is_configured()
+    );
+    for endpoint in [None, Some("https://elsewhere.example/farm/mcp")] {
+        assert!(
+            !FarmApi::from_config(&config, endpoint, Arc::clone(&tokens)).is_configured(),
+            "{endpoint:?}"
+        );
+    }
+    let blank = FarmConfig::default();
+    assert!(
+        !FarmApi::from_config(&blank, Some("https://farm.example/farm/mcp"), tokens)
+            .is_configured()
+    );
+}
+
+#[tokio::test]
+async fn a_client_bound_to_one_viewer_is_never_rebound_to_another() -> TestResult {
+    let farm = fake_farm(Mode::Own).await?;
+    let tokens = FakeTokens::new(false);
+    let alice = viewer(ALICE, false)?;
+    let bob = viewer(BOB, false)?;
+    let for_alice = api(&farm.base, &tokens)
+        .as_viewer(ViewerRequest {
+            user: &alice,
+            services: None,
+        })
+        .await;
+    assert!(for_alice.whoami().await.is_ok());
+    let rebound = for_alice
+        .as_viewer(ViewerRequest {
+            user: &bob,
+            services: None,
+        })
+        .await;
+    assert!(matches!(
+        rebound.whoami().await,
+        Err(FarmApiError::Refused(_))
+    ));
+    assert_eq!(
+        tokens.minted(),
+        vec![ALICE.to_owned()],
+        "bob was never minted for"
+    );
+    Ok(())
 }
 
 #[test]

@@ -8,8 +8,10 @@
 //!
 //! [`issue`] is the whole decision, shared by the gateway's accessor and by
 //! any console page that reads such a server as the person looking at it: the
-//! server must have opted in, the person must be entitled to it
-//! (`mcp_server/<id>` in the access rules), and their account must exist.
+//! login session the request rides must be live (not revoked, not expired)
+//! and its account active, the server must have opted in, and the person must
+//! be entitled to it (`mcp_server/<id>` in the access rules). A cookie or
+//! bearer whose signature verifies is not enough on its own.
 
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
@@ -23,6 +25,7 @@ use crate::authz::catalog::CatalogAccess;
 use crate::error::{AdminError, AdminResult};
 use crate::extension_services::ExtensionServices;
 use crate::repositories::principal::identity::find_identity_envelope;
+use crate::repositories::principal::session::is_live_session;
 
 pub const TOKEN_TTL_SECS: i64 = 300;
 
@@ -95,16 +98,24 @@ pub fn sign(authority: &dyn TokenAuthority, claims: &IdentityClaims) -> AdminRes
 pub struct Issuer<'a> {
     pub services: &'a ExtensionServices,
     pub authority: &'a dyn TokenAuthority,
-    pub issuer: &'a str,
+    pub iss: &'a str,
     pub server: &'a str,
 }
 
-/// A signed identity token for `user` towards `issuer.server`.
-///
-/// `NotFound` when the server is not an enabled external server whose token
-/// endpoint is [`accessor_path`]; `Forbidden` when the person is not entitled
-/// to it; `Unauthorized` when their account is gone.
-pub async fn issue(pool: &PgPool, issuer: Issuer<'_>, user: &UserId) -> AdminResult<String> {
+// Why: MCP servers trust this token as the person, so a verified cookie or
+// bearer is not enough: the login session must still be live and the account
+// active before anything is signed.
+pub async fn issue(
+    pool: &PgPool,
+    issuer: Issuer<'_>,
+    user: &UserId,
+    session: &str,
+) -> AdminResult<String> {
+    if !is_live_session(pool, user, session).await? {
+        return Err(AdminError::Unauthorized(
+            "Login session is no longer active".into(),
+        ));
+    }
     let audience = audience_for(&issuer.services.config(), issuer.server)
         .ok_or_else(|| AdminError::NotFound("No identity-backed MCP server by that id".into()))?;
     let server = issuer.server.to_owned();
@@ -119,13 +130,14 @@ pub async fn issue(pool: &PgPool, issuer: Issuer<'_>, user: &UserId) -> AdminRes
     }
     let identity = find_identity_envelope(pool, user)
         .await?
+        .filter(|identity| identity.status == "active")
         .ok_or_else(|| AdminError::Unauthorized("Account unavailable".into()))?;
     let name = identity
         .display_name
         .filter(|n| !n.trim().is_empty())
         .unwrap_or(identity.username);
     let claims = claims(
-        issuer.issuer,
+        issuer.iss,
         &audience,
         Caller {
             user,

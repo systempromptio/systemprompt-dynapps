@@ -9,9 +9,9 @@
 //! admin or a marketplace participant, with each handler narrowing writes to
 //! the caller's participation), and role-gated routes whose accepted roles the
 //! router names at the mount point. A signed-in non-admin browsing the SSR
-//! console reaches only their own account pages and the Farm pages, plus — as a participant — the
-//! per-person analysis tabs and the detail pages under a listing, each of
-//! which 404s an owner outside scope.
+//! console reaches only their own account pages and the Farm pages, plus — as a
+//! participant — the per-person analysis tabs and the detail pages under a
+//! listing, each of which 404s an owner outside scope.
 
 use axum::extract::{Request, State};
 use axum::http::StatusCode;
