@@ -14,24 +14,16 @@
     transition: grid-template-rows var(--sp-duration-moderate) var(--sp-ease-out);
 }
 
-/* The rail hangs from under the heading's first letter (label padding plus
-   toggle padding = 20px) and ties the group's rows to their heading. */
+/* A pill nav needs no rail to hang from: the group's rows are a plain column, one `space-05` of
+   gap apart. */
 .sp-nav-group__inner {
-    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-space-05);
     min-height: 0;
     overflow: hidden;
     visibility: hidden;
     transition: visibility 0s linear var(--sp-duration-moderate);
-}
-
-.sp-nav-group__inner::before {
-    content: '';
-    position: absolute;
-    left: calc(var(--sp-space-2) + var(--sp-space-3));
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: var(--sp-sidebar-border);
 }
 
 .sp-nav-group.is-open .sp-nav-group__items,

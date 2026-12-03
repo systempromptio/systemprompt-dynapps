@@ -70,6 +70,8 @@
     --sp-border-subtle:  var(--sp-primitive-rule);
     --sp-border-default: var(--sp-primitive-line);
     --sp-border-strong:  var(--sp-primitive-line-strong);
+    /* The ⌘K key's own ring, one step lighter than a field border: a keycap, not a control. */
+    --sp-kbd-ring:       var(--sp-primitive-kbd-ring);
 
     /* Measured on white (the card) and on --sp-bg-base (the window ground), because the sidebar
        footer and a muted badge sit on the ground and a value that clears 4.5 only on white fails
