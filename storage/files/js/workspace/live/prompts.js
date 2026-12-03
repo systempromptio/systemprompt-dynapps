@@ -1,5 +1,6 @@
 // The viewer's own prompts in the shell of a live page: allowing a
-// connector for the page, approving one action, and the permissions panel.
+// connector for the page, approving one action, opening a link the page
+// asks to open, and the permissions panel.
 // They are the shell's, drawn outside the page's frame, so the page can
 // neither draw nor click them. One dialog is open at a time; a second ask
 // waits for the first to close. A server is shown by its name (`nameOf`, the
@@ -20,7 +21,7 @@ export const createPrompts = (root, onOpenChange, nameOf = (server) => server) =
     const run = () => new Promise((resolve) => {
       const shell = el('dialog', 'sp-dialog sp-live__dialog');
       const form = el('form', 'sp-dialog-form', { method: 'dialog' });
-      const finish = build(form, resolve);
+      const finish = build(form, resolve, shell);
       shell.append(form);
       shell.addEventListener('close', () => {
         shell.remove();
@@ -83,6 +84,41 @@ export const createPrompts = (root, onOpenChange, nameOf = (server) => server) =
     return (value) => resolve(value === 'accept');
   });
 
+  // The whole address is shown, so the viewer sees where a link goes before
+  // leaving. Open is the shell's own link, followed by the viewer's click in
+  // a new tab with no opener and no referrer; the page never opens it.
+  const link = (url) => dialog((form, resolve, shell) => {
+    let opened = false;
+    form.append(
+      el('h3', '', { textContent: 'Open this link?' }),
+      el('p', 'sp-live__text', { textContent: 'The page links to:' }),
+      el('p', 'sp-live__url', { textContent: url }),
+      el('p', 'sp-live__muted', { textContent: 'It opens in a new tab, outside this page.' }),
+    );
+    const copy = el('button', 'sp-btn sp-btn--sm sp-btn--ghost', { type: 'button', textContent: 'Copy link' });
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Copy failed';
+      }
+    });
+    const follow = el('a', 'sp-btn sp-btn--sm sp-btn--primary', { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: 'Open link' });
+    follow.addEventListener('click', () => {
+      opened = true;
+      setTimeout(() => shell.close('open'), 0);
+    });
+    const menu = el('menu', 'sp-live__actions');
+    menu.append(
+      el('button', 'sp-btn sp-btn--sm sp-btn--ghost', { type: 'submit', value: 'cancel', textContent: 'Cancel' }),
+      copy,
+      follow,
+    );
+    form.append(menu);
+    return () => resolve(opened);
+  });
+
   const panel = ({ servers, states, decide }) => dialog((form, resolve) => {
     form.append(el('h3', '', { textContent: 'Page permissions' }));
     if (servers.length === 0) form.append(el('p', 'sp-live__muted', { textContent: 'This page uses no connectors.' }));
@@ -111,5 +147,5 @@ export const createPrompts = (root, onOpenChange, nameOf = (server) => server) =
     return () => resolve();
   });
 
-  return { consent, confirm, panel, busy: () => open };
+  return { consent, confirm, link, panel, busy: () => open };
 };

@@ -1,7 +1,8 @@
 // Part three of the page runtime (see runtime-core.js): every namespace
 // `use()` hands out, the frozen `window.governance` with its alias
-// `window.claude`, and the page height the shell is told about. A function
-// expression the boot file calls with core's helpers and the mcp namespace.
+// `window.claude`, the page height the shell is told about, and the web
+// links the person clicks, which the shell opens. A function expression the
+// boot file calls with core's helpers and the mcp namespace.
 (function governanceUse(core, mcp) {
   'use strict';
   const { ask, post, fail, later, served, framed, isPlainObject, CAPABILITIES } = core;
@@ -74,5 +75,37 @@
       last = height;
       post({ type: 'size', height });
     }).observe(document.documentElement);
+  }
+
+  // A web link the person clicks leaves the page only through the viewer:
+  // the sandbox gives the frame no popups and no navigation of its own, so
+  // the click asks the shell (`link.open`), which shows where it goes. A
+  // link to a place in this same page, a click the page handled itself, a
+  // synthetic click and any other scheme are left as they are.
+  const sameDocument = (url) => {
+    const here = window.location && window.location.href;
+    return Boolean(here) && url.hash !== '' && url.href.split('#')[0] === String(here).split('#')[0];
+  };
+  const webLinkOf = (event) => {
+    if (!event.isTrusted || event.defaultPrevented || event.button !== 0) return null;
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a[href], area[href]') : null;
+    if (!anchor || anchor.hasAttribute('download')) return null;
+    let url;
+    try {
+      url = new URL(anchor.href);
+    } catch {
+      return null;
+    }
+    if ((url.protocol !== 'http:' && url.protocol !== 'https:') || sameDocument(url)) return null;
+    return url.href;
+  };
+  if (framed) {
+    window.addEventListener('click', (event) => {
+      const url = webLinkOf(event);
+      if (!url) return;
+      event.preventDefault();
+      ask('link.open', { url, shift: event.shiftKey === true }).catch(() => null);
+    });
   }
 })
