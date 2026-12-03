@@ -1,32 +1,59 @@
 @layer tokens {
 
-/* Every shadow is the same hue at a different opacity. A dark theme changes
-   --sp-shadow-color once rather than re-authoring eighteen shadow stacks. */
+/* Every shadow is Midnight at a different opacity, so a theme changes --sp-shadow-color once rather
+   than re-authoring eighteen shadow stacks.
+ 
+   The console barely casts shadows. A card is a 1px ring, not a lift; an active navigation item and
+   a segmented control get a single hairline shadow; only what floats above the page — a popup menu,
+   a dialog, a drawer, a toast — is allowed a real one. */
 
 :root {
-    --sp-shadow-color: var(--sp-primitive-brand-700);
+    --sp-shadow-color: var(--sp-primitive-midnight);
     --sp-shadow-a04: color-mix(in oklch, var(--sp-shadow-color) 4%, transparent);
+    --sp-shadow-a05: color-mix(in oklch, var(--sp-shadow-color) 5%, transparent);
+    --sp-shadow-a06: color-mix(in oklch, var(--sp-shadow-color) 6%, transparent);
     --sp-shadow-a07: color-mix(in oklch, var(--sp-shadow-color) 7%, transparent);
     --sp-shadow-a10: color-mix(in oklch, var(--sp-shadow-color) 10%, transparent);
+    --sp-shadow-a16: color-mix(in oklch, var(--sp-shadow-color) 16%, transparent);
+    --sp-shadow-a20: color-mix(in oklch, var(--sp-shadow-color) 20%, transparent);
+    --sp-shadow-a22: color-mix(in oklch, var(--sp-shadow-color) 22%, transparent);
+    --sp-shadow-a25: color-mix(in oklch, var(--sp-shadow-color) 25%, transparent);
 
-    --sp-shadow-xs: 0 1px 2px var(--sp-shadow-a04);
-    --sp-shadow-sm: 0 1px 3px var(--sp-shadow-a07), 0 1px 2px var(--sp-shadow-a04);
-    --sp-shadow-md: 0 4px 8px var(--sp-shadow-a07), 0 2px 4px var(--sp-shadow-a04);
-    --sp-shadow-lg: 0 10px 25px var(--sp-shadow-a10), 0 4px 10px var(--sp-shadow-a07);
-    --sp-shadow-xl: 0 20px 40px var(--sp-shadow-a10), 0 8px 16px var(--sp-shadow-a07);
+    /* The card: a ring and no shadow at all. This is the main panel's edge, and the edge of every
+       card inside it. */
+    --sp-shadow-card: 0 0 0 1px var(--sp-shadow-a05);
+    --sp-shadow-card-hover: 0 0 0 1px var(--sp-shadow-a10);
+    /* An active navigation item, a segmented control's thumb, a keycap. */
+    --sp-shadow-xs: 0 1px 2px var(--sp-shadow-a06);
+    --sp-shadow-sm: 0 1px 3px var(--sp-shadow-a07);
+    --sp-shadow-md: 0 2px 10px var(--sp-shadow-a06);
+    /* A popup menu. */
+    --sp-shadow-lg: 0 14px 36px var(--sp-shadow-a16);
+    /* A dialog. */
+    --sp-shadow-xl: 0 20px 50px var(--sp-shadow-a22);
+    /* The side drawer, which comes in from the right edge and so throws further. */
+    --sp-shadow-drawer-panel: 0 20px 60px var(--sp-shadow-a20);
+    /* A toast, which floats over everything and is the only shadow with no border under it. */
+    --sp-shadow-toast: 0 10px 28px var(--sp-shadow-a25);
+    /* A switch's knob. Black, not Midnight: it is a shadow cast on a coloured track, where a blue
+       shadow turns the violet track muddy. */
+    --sp-shadow-knob: 0 1px 2px color-mix(in oklch, var(--sp-primitive-black) 25%, transparent);
     --sp-shadow-inset-sm: inset 0 1px 2px var(--sp-shadow-a04);
-    --sp-shadow-card: 0 1px 2px var(--sp-shadow-a04), 0 0 0 1px var(--sp-shadow-a07);
-    --sp-shadow-card-hover: 0 1px 2px var(--sp-shadow-a07), 0 0 0 1px var(--sp-shadow-a10);
-    --sp-shadow-elevated: 0 4px 16px var(--sp-shadow-a10), 0 2px 6px var(--sp-shadow-a07), 0 0 1px var(--sp-shadow-a10);
-    --sp-shadow-float: 0 12px 40px var(--sp-shadow-a10), 0 4px 12px var(--sp-shadow-a07);
-    --sp-shadow-drawer-panel: -8px 0 32px -12px var(--sp-shadow-a10);
-    --sp-shadow-login-card: 0 8px 32px var(--sp-shadow-a10), 0 2px 8px var(--sp-shadow-a07);
-    --sp-text-shadow-badge: 0 1px 2px var(--sp-shadow-a10);
+    --sp-shadow-elevated: var(--sp-shadow-lg);
+    --sp-shadow-float: var(--sp-shadow-lg);
+    --sp-shadow-hero: var(--sp-shadow-card);
+    --sp-shadow-lift: 0 1px 2px var(--sp-shadow-a06), 0 0 0 1px var(--sp-shadow-a05);
+    --sp-shadow-login-card: var(--sp-shadow-xl);
+    --sp-shadow-inner-glow: none;
+    --sp-text-shadow-badge: none;
+
+    /* The focus halo: 4px of the accent at 10%, which is the ring the mockup draws around a
+       focused field, option or switch. The 2px outline beside it is --sp-focus-ring. */
+    --sp-shadow-focus-ring: 0 0 0 4px color-mix(in oklch, var(--sp-accent) 10%, transparent);
+    /* The same idea at 3px, for a selected option card that is not focused. */
+    --sp-shadow-selected-ring: 0 0 0 3px var(--sp-accent-dim);
     --sp-shadow-accent-sm: 0 2px 8px color-mix(in oklch, var(--sp-accent) 16%, transparent);
     --sp-shadow-accent-md: 0 4px 16px color-mix(in oklch, var(--sp-accent) 20%, transparent);
-    --sp-shadow-inner-glow: none;
-    --sp-shadow-hero: var(--sp-shadow-card);
-    --sp-shadow-lift: 0 6px 20px var(--sp-shadow-a10), 0 2px 6px var(--sp-shadow-a07), 0 0 0 1px var(--sp-shadow-a04);
     --sp-shadow-focus-inset: inset 2px 0 0 var(--sp-accent), 0 0 0 1px var(--sp-accent);
 }
 

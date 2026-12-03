@@ -8,6 +8,18 @@
 :root {
     --sp-gutter: var(--sp-space-6);
 
+    /* The shell's two fixed measures. 236px is the mockup's sidebar; on a phone the drawer is
+       wider because it is the whole navigation rather than a rail beside the page. The window
+       folds at 860px — the sidebar becomes a drawer and the panel goes edge to edge — while the
+       components keep folding at 48rem, where they are measured (decision 18). */
+    --sp-sidebar-width: 236px;
+    --sp-sidebar-width-mobile: 284px;
+    --sp-panel-gap: var(--sp-space-2);
+
+    /* The focus outline, which 02-reset.css draws on everything focusable. */
+    --sp-focus-ring-width: 2px;
+    --sp-focus-ring-offset: 2px;
+
     --sp-density-row: 2rem;
     --sp-density-cell-y: 0.375rem;
     /* The line box inside a data cell. Every inline control in a row is sized
@@ -37,9 +49,11 @@
     --sp-z-lightbox: 2000;
     --sp-z-toast: 2500;
 
-    --sp-overlay-light:  color-mix(in oklch, var(--sp-shadow-color) 30%, transparent);
-    --sp-overlay-medium: color-mix(in oklch, var(--sp-shadow-color) 50%, transparent);
-    --sp-overlay-heavy:  color-mix(in oklch, var(--sp-shadow-color) 70%, transparent);
+    /* Three veils, all Midnight. The console's are light on purpose: the page behind a dialog
+       stays legible, which is what tells you the dialog is about that page. */
+    --sp-overlay-light:  color-mix(in oklch, var(--sp-shadow-color) 18%, transparent);  /* side drawer */
+    --sp-overlay-medium: color-mix(in oklch, var(--sp-shadow-color) 28%, transparent);  /* dialog */
+    --sp-overlay-heavy:  color-mix(in oklch, var(--sp-shadow-color) 40%, transparent);
 }
 
 html[data-density="comfortable"] {
