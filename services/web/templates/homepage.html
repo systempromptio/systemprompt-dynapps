@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,65 +22,149 @@
     <meta name="theme-color" content="{{site.branding.themeColor}}">
     <link rel="stylesheet" href="{{CSS_BASE_PATH}}/homepage-hero.css">
     <link rel="stylesheet" href="{{CSS_BASE_PATH}}/homepage-getting-started.css">
-    <script src="{{JS_BASE_PATH}}/motion-flag.js"></script>
 </head>
-<body class="has-image-hero">
-    {{{HEADER}}}
+<body class="home">
+{{#with site.homepage.landing}}
+    {{!-- G86. The front page is Dynwork's download page (Elena Soler's «portada»): its own header,
+          a hero with the app beside the pitch, three steps, four things it includes, the three
+          downloads and a one-line footer. Every word and link comes from homepage.yaml `landing`. --}}
+    <header class="home-header" data-home-header>
+        <div class="home-wrap home-header__row">
+            <a class="home-brand" href="/" aria-label="Dynwork"><svg class="home-brand__lockup" role="img" aria-label="Dynwork" viewBox="0 0 1178.75 243.5" fill="none" xmlns="http://www.w3.org/2000/svg"><g transform="scale(1.503086) translate(-132 0)"><path d="M212.572 0.829073L212.095 0C199.307 0.131371 186.732 3.29699 175.405 9.23656C164.077 15.1761 154.321 23.7201 146.938 34.1661H185.864H231.697L212.572 0.829073ZM143.384 41.2882H142.417C136.134 52.4438 132.586 64.9319 132.067 77.726C131.547 90.52 134.07 103.255 139.429 114.883L158.929 81.1068L181.858 41.4013L143.384 41.2882ZM143.823 121.453L143.346 122.295C149.856 133.305 158.885 142.613 169.69 149.454C180.495 156.296 192.769 160.475 205.503 161.648L186.015 127.872H185.952L163.036 88.1661L143.823 121.453ZM213.439 161.158L213.929 162C226.717 161.862 239.291 158.692 250.617 152.751C261.944 146.81 271.701 138.266 279.086 127.821H240.097H194.264L213.439 161.158ZM282.627 120.699H283.594C289.87 109.552 293.414 97.0754 293.933 84.2927C294.453 71.51 291.934 58.7865 286.583 47.1668L267.094 80.9686L244.178 120.674L282.627 120.699ZM282.188 40.5346L282.678 39.7056C276.165 28.6939 267.134 19.3843 256.327 12.541C245.52 5.69783 233.245 1.51608 220.508 0.339173L240.009 34.1159L262.926 73.8214L282.188 40.5346Z" fill="url(#home-lockup-grad)"/></g><g transform="translate(311.75 30.25)" fill="currentColor"><path d="M23.7 143Q34.8 150 48.6 150Q56 150 62.7 147.9Q69.4 145.8 74.7 142.1Q78.77 139.26 81.6 135.88L82.2 148L109 148L109 0L80.8 0L80.8 53.55Q78.34 50.92 75.2 48.6Q69.8 44.6 62.9 42.3Q56 40 48.6 40Q34.6 40 23.6 47.2Q12.6 54.4 6.3 66.8Q0 79.2 0 95.2Q0 111 6.3 123.5Q12.6 136 23.7 143ZM68.9 122.4Q63 126.4 54.8 126.4Q47 126.4 41 122.4Q35 118.4 31.7 111.4Q28.4 104.4 28.4 95.2Q28.4 85.8 31.7 78.7Q35 71.6 41 67.7Q47 63.8 54.8 63.8Q63 63.8 68.9 67.7Q74.8 71.6 78.2 78.7Q81.6 85.8 81.6 95.2Q81.6 104.4 78.2 111.4Q74.8 118.4 68.9 122.4Z"/><path d="M151.4 194L180.2 194L198.4 148L242.8 42.2L210.2 42.2L188 105Q186.53 109.59 185.15 113.67Q184.8 112.55 184.4 111.4Q182.8 106.8 181.4 103.6L155.4 42.2L123.2 42.2L171.14 147.89L151.4 194Z"/><path d="M258 42.2L258 148L286.4 148L286.4 84.6Q286.4 80.2 288 76.6Q289.6 73 292.7 70.2Q295.8 67.4 299.8 65.9Q303.8 64.4 308.6 64.4Q314.8 64.2 318.8 66.4Q322.8 68.6 324.8 73.4Q326.8 78.2 326.8 85.4L326.8 148L355.2 148L355.2 83.4Q355.2 69 351.1 59.3Q347 49.6 338.9 44.8Q330.8 40 318.8 40Q310.2 40 302.2 43.6Q294.2 47.2 288.4 53.1Q287.05 54.47 285.91 55.91L285.4 42.2L258 42.2Z"/><path d="M406.6 148L427 148L449.84 92.2L473.2 148L493.8 148L529.6 42.2L500.2 42.2L480.69 107.06L458.6 57.4L442 57.4L420.48 107.62L400.8 42.2L371.4 42.2L406.6 148Z"/><path d="M567.2 142.9Q579.8 150 596 150Q612.2 150 624.8 142.9Q637.4 135.8 644.7 123.4Q652 111 652 95.2Q652 79.2 644.7 66.7Q637.4 54.2 624.8 47.1Q612.2 40 596 40Q579.8 40 567.2 47.1Q554.6 54.2 547.3 66.7Q540 79.2 540 95.2Q540 111 547.3 123.4Q554.6 135.8 567.2 142.9ZM610 121.4Q603.8 125.4 596 125.4Q588.2 125.4 581.9 121.4Q575.6 117.4 572.1 110.6Q568.6 103.8 568.8 95.2Q568.6 86.2 572.1 79.4Q575.6 72.6 581.9 68.6Q588.2 64.6 596 64.6Q603.8 64.6 610 68.5Q616.2 72.4 619.7 79.3Q623.2 86.2 623 95.2Q623.2 103.8 619.7 110.6Q616.2 117.4 610 121.4Z"/><path d="M673.4 148L702 148L702 93.4Q702 88.2 703.7 84Q705.4 79.8 708.5 76.7Q711.6 73.6 715.7 71.9Q719.8 70.2 724.4 70.2Q728 70.2 731.5 71.1Q735 72 737.2 73L744.8 42Q742.6 41 739.5 40.5Q736.4 40 732.8 40Q724.8 40 717.5 43.9Q710.2 47.8 704.9 54.4Q702.92 56.87 701.31 59.54L700.8 42.2L673.4 42.2L673.4 148Z"/><path d="M761 148L789.4 148L789.4 114.71L798.84 105.89L832.6 148L866.8 148L817.85 88.13L867 42.2L829.6 42.2L789.4 83.05L789.4 0L761 0L761 148Z"/></g><defs><linearGradient id="home-lockup-grad" x1="107.536" y1="186.881" x2="325.073" y2="-31.9278" gradientUnits="userSpaceOnUse"><stop stop-color="#7B00DC"/><stop offset="0.62348" stop-color="#F13C42"/><stop offset="1" stop-color="#FF911F"/></linearGradient></defs></svg></a>
+            <nav class="home-nav" aria-label="Portada">
+                {{#each nav}}<a class="home-nav__link" href="{{url}}">{{label}}</a>{{/each}}
+                <a class="home-btn home-btn--secondary" href="{{sign_in.url}}">
+                    <svg class="home-ic" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3H12c.8 0 1.5.7 1.5 1.5v7c0 .8-.7 1.5-1.5 1.5H9.5M6.5 5l3 3-3 3M9.5 8h-7"/></svg>{{sign_in.label}}</a>
+            </nav>
+        </div>
+    </header>
 
     <main>
-
-        <section class="hero">
-            <div class="hero-frame">
-            <div class="hero-layout">
-                <div class="hero-pane">
-                    <p class="hero-eyebrow" data-reveal style="--reveal-index: 0">{{#if site.homepage.hero.eyebrow}}{{site.homepage.hero.eyebrow}}{{else}}Dynapps{{/if}}</p>
-                    <h1 class="hero-title">
-                        <span class="hero-title-line" data-reveal style="--reveal-index: 1"><span class="hero-title-inner">{{site.homepage.hero.title}}</span></span>
-                        <span class="hero-title-line" data-reveal style="--reveal-index: 2"><span class="hero-title-inner highlight">{{site.homepage.hero.title_highlight}}<span class="hero-title-dot">.</span></span></span>
-                    </h1>
-                    <p class="hero-subtitle" data-reveal style="--reveal-index: 3">{{site.homepage.hero.subtitle}}</p>
-                    <div class="hero-ctas" data-reveal style="--reveal-index: 4">
-                        {{#if site.homepage.hero.cta_url}}
-                        <a href="{{site.homepage.hero.cta_url}}" class="hero-cta hero-cta-primary">{{site.homepage.hero.cta}}</a>
-                        {{/if}}
-                        {{#if site.homepage.hero.cta_secondary_url}}
-                        <a href="{{site.homepage.hero.cta_secondary_url}}" class="hero-cta hero-cta-secondary">{{site.homepage.hero.cta_secondary}}</a>
-                        {{/if}}
-                    </div>
-                    <div class="hero-downloads" data-reveal style="--reveal-index: 4">
-                        <a href="/files/downloads/dynapps-bridge-windows.exe" class="download-badge" download>
-                            <svg class="download-badge-logo" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-                                <path d="M3 5.1L10.3 4.1V11.1H3V5.1zM3 12.9H10.3V19.9L3 18.9V12.9zM11.2 3.98L21 2.6V11.1H11.2V3.98zM21 12.9V21.4L11.2 20.02V12.9H21z"/>
-                            </svg>
-                            <span class="download-badge-text"><span class="download-badge-prefix">Download for</span><span class="download-badge-platform">Windows</span></span>
-                        </a>
-                        <a href="/files/downloads/dynapps-bridge-macos.dmg" class="download-badge" download>
-                            <svg class="download-badge-logo" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-                                <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.03 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>
-                            </svg>
-                            <span class="download-badge-text"><span class="download-badge-prefix">Download for</span><span class="download-badge-platform">macOS</span></span>
-                        </a>
-                        <a href="/documentation/downloads" class="download-badge">
-                          <svg class="download-badge-logo" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-                            <path d="M12 2c-2.2 0-3.6 1.7-3.6 4.2 0 1.1.2 1.9.4 2.6-.9.9-2.4 2.9-2.9 5.1-.6.4-1.5 1.2-1.5 2.3 0 .5.2 1 .5 1.4-.1.4-.2.8-.2 1.2 0 .3.1.6.2.8.7.3 1.9.6 3.1.7.5.5 1.4.9 2.5.9h3c1.1 0 2-.4 2.5-.9 1.2-.1 2.4-.4 3.1-.7.1-.2.2-.5.2-.8 0-.4-.1-.8-.2-1.2.3-.4.5-.9.5-1.4 0-1.1-.9-1.9-1.5-2.3-.5-2.2-2-4.2-2.9-5.1.2-.7.4-1.5.4-2.6C15.6 3.7 14.2 2 12 2zm-1.4 4.5c.4 0 .7.5.7 1.1s-.3 1.1-.7 1.1-.7-.5-.7-1.1.3-1.1.7-1.1zm2.8 0c.4 0 .7.5.7 1.1s-.3 1.1-.7 1.1-.7-.5-.7-1.1.3-1.1.7-1.1zM12 9.2c.9 0 1.7.4 1.7.8s-.8 1.2-1.7 1.2-1.7-.8-1.7-1.2.8-.8 1.7-.8z"/>
-                          </svg>
-                          <span class="download-badge-text"><span class="download-badge-prefix">Download for</span><span class="download-badge-platform">Linux</span></span>
-                        </a>
+        <section class="home-hero">
+            <img class="home-hero__giant" src="/files/images/dynwork-symbol.svg" alt="" aria-hidden="true">
+            <div class="home-wrap home-hero__wrap">
+                <div class="home-shot" role="img" aria-label="Así se ve Dynwork: una conversación sobre un pedido de Odoo">
+                    <div class="home-shot__bar"><span class="home-shot__dots"><i></i><i></i><i></i></span><span class="home-shot__title">Dynwork</span></div>
+                    <div class="home-shot__body">
+                        <div class="home-shot__side">
+                            <span class="home-shot__brand"><img src="/files/images/dynwork-symbol.svg" alt="" width="18" height="18"><b>dynwork</b></span>
+                            <span class="home-shot__new"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Nueva sesión</span>
+                            <span class="home-shot__label">Recientes</span>
+                            <span class="home-shot__recent home-shot__recent--on"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>Resumen del pedido S00042</span>
+                            <span class="home-shot__recent"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="8.5" rx="1.4"/><path d="M8 11v2.5M5.5 13.5h5"/></svg>Presentación the dynapps club</span>
+                            <span class="home-shot__recent"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="4" height="7.5" rx="2"/><path d="M3.8 7.8a4.2 4.2 0 0 0 8.4 0M8 12v2"/></svg>Guion del podcast</span>
+                            <span class="home-shot__recent"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.6"/><path d="M2.5 4.5L8 8.6l5.5-4.1"/></svg>Correo a Eva</span>
+                            <span class="home-shot__recent"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V7.2a4 4 0 0 1 8 0V11l1 1.3H3zM6.6 13.8a1.5 1.5 0 0 0 2.8 0"/></svg>Recordatorio de fichaje</span>
+                        </div>
+                        <div class="home-shot__main">
+                            <div class="home-shot__chat">
+                                <div class="home-shot__user">Prepárame un resumen del pedido S00042 para enviárselo al cliente</div>
+                                <div class="home-shot__tool"><svg class="home-ic" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.5a3 3 0 0 0-3.9 3.9L2.5 10.5l3 3 4.1-4.1a3 3 0 0 0 3.9-3.9l-1.8 1.8-1.7-.4-.4-1.7z"/></svg>Consultado en <b>Odoo</b></div>
+                                <div class="home-shot__answer">
+                                    <p>Aquí tienes el resumen del pedido <b>S00042</b> de <b>Verde Bioleta</b>:</p>
+                                    <div class="home-shot__table"><span>Productos</span><b>6 líneas</b><span>Total</span><b>3.480,00 €</b><span>Entrega</span><b>12 dic</b><span>Estado</span><b class="home-shot__ok">Confirmado</b></div>
+                                    <p>¿Lo convierto en un correo para el cliente?</p>
+                                </div>
+                            </div>
+                            <div class="home-shot__composer"><span class="home-shot__placeholder">Responde a Dynwork…</span><span class="home-shot__chips"><i>Opus 5.5</i><i>Odoo</i></span><span class="home-shot__send"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span></div>
+                        </div>
                     </div>
                 </div>
-                <figure class="hero-media">
-                    <img src="/files/images/hero-home.jpg" alt="Two colleagues chatting on an office staircase" width="2000" height="1334" fetchpriority="high" decoding="async">
-                    <svg class="hero-media-crescent" aria-hidden="true" viewBox="0 0 174 714" preserveAspectRatio="none"><path d="M86.2891 0C9.33448 111.91 -11.5561 259.162 43.5703 394.315L173.963 714H0V0H86.2891Z"/></svg>
-                </figure>
-            </div>
+
+                <div class="home-hero__text">
+                    {{#if hero.badge_text}}<span class="home-pill">{{#if hero.badge}}<i>{{hero.badge}}</i>{{/if}}{{hero.badge_text}}</span>{{/if}}
+                    <h1 class="home-hero__title">{{hero.title}}{{#if hero.title_highlight}} <span>{{hero.title_highlight}}</span>{{/if}}.</h1>
+                    <p class="home-hero__lead">{{hero.subtitle}}</p>
+                    <div class="home-hero__ctas">
+                        {{#each downloads.platforms}}{{#if @first}}
+                        <a class="home-btn home-btn--lg" href="{{url}}" data-home-main data-os="{{os}}"><svg class="home-ic" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8.5M4.5 7.5L8 11l3.5-3.5M3 13.5h10"/></svg><span>{{../hero.download_label}} <b data-home-main-name>{{name}}</b></span></a>
+                        {{/if}}{{/each}}
+                        {{#if hero.secondary}}<a class="home-btn home-btn--secondary home-btn--lg" href="{{hero.secondary.url}}">{{hero.secondary.label}}</a>{{/if}}
+                    </div>
+                    <div class="home-hero__alt">
+                        {{#if hero.also_label}}<span>{{hero.also_label}}</span>{{/if}}
+                        {{#each downloads.platforms}}<a class="home-os" href="{{url}}" data-os="{{os}}" data-name="{{name}}"><span class="home-glyph" data-glyph="{{os}}" aria-hidden="true"></span>{{name}}</a>{{/each}}
+                    </div>
+                    {{#if hero.meta}}
+                    <div class="home-hero__meta">
+                        {{#each hero.meta}}<span><svg class="home-ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.4"/></svg>{{this}}</span>{{/each}}
+                    </div>
+                    {{/if}}
+                </div>
             </div>
         </section>
 
+        <section class="home-section" id="como">
+            <div class="home-wrap">
+                <p class="home-eyebrow">{{steps.eyebrow}}</p>
+                <h2 class="home-h2">{{steps.title}}</h2>
+                {{#if steps.subtitle}}<p class="home-sub">{{steps.subtitle}}</p>{{/if}}
+                <div class="home-steps">
+                    {{#each steps.items}}
+                    <div class="home-step"><span class="home-step__n">{{number}}</span><h3>{{title}}</h3><p>{{description}}</p></div>
+                    {{/each}}
+                </div>
+            </div>
+        </section>
 
+        <section class="home-section" id="que">
+            <div class="home-wrap">
+                <p class="home-eyebrow">{{features.eyebrow}}</p>
+                <h2 class="home-h2">{{features.title}}</h2>
+                {{#if features.subtitle}}<p class="home-sub">{{features.subtitle}}</p>{{/if}}
+                <div class="home-feats">
+                    {{#each features.items}}
+                    <div class="home-feat"><span class="home-feat__icon"><span class="home-glyph home-glyph--feat" data-glyph="{{icon}}" aria-hidden="true"></span></span><h3>{{title}}</h3><p>{{description}}</p></div>
+                    {{/each}}
+                </div>
+            </div>
+        </section>
+
+        <section class="home-section" id="descargar">
+            <div class="home-wrap">
+                <div class="home-band">
+                    <div><h2 class="home-h2">{{downloads.title}}</h2>{{#if downloads.subtitle}}<p class="home-sub">{{downloads.subtitle}}</p>{{/if}}</div>
+                    <div class="home-dls">
+                        {{#each downloads.platforms}}
+                        <a class="home-dl" href="{{url}}" data-os="{{os}}"><span class="home-glyph home-glyph--lg" data-glyph="{{os}}" aria-hidden="true"></span><b>{{name}}</b><small>{{detail}}</small><em><svg class="home-ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8.5M4.5 7.5L8 11l3.5-3.5M3 13.5h10"/></svg>{{../downloads.action}}</em></a>
+                        {{/each}}
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
-    {{! No footer on the homepage: the hero is a single full-screen frame. }}
+    <footer class="home-footer">
+        <div class="home-wrap home-footer__row">
+            <span>{{footer.text}}</span>
+            <span class="home-footer__links">{{#each footer.links}}<a href="{{url}}">{{label}}</a>{{/each}}</span>
+        </div>
+    </footer>
+{{/with}}
     {{{SCRIPTS}}}
-    <script src="{{JS_BASE_PATH}}/homepage.js" type="module"></script>
+    <script>
+    (function () {
+        // G87: the visitor's own system becomes the main button and the highlighted card; the other two
+        // stay one click away under «También para».
+        var ua = navigator.userAgent || '';
+        var os = /Win/.test(ua) ? 'win' : (/Linux|X11/.test(ua) && !/Android/.test(ua)) ? 'linux' : 'mac';
+        var mine = document.querySelector('.home-os[data-os="' + os + '"]');
+        var main = document.querySelector('[data-home-main]');
+        if (mine && main) {
+            main.href = mine.href;
+            main.setAttribute('data-os', os);
+            main.querySelector('[data-home-main-name]').textContent = mine.getAttribute('data-name');
+            mine.classList.add('is-current');
+        }
+        var card = document.querySelector('.home-dl[data-os="' + os + '"]');
+        if (card) card.classList.add('is-current');
+        var header = document.querySelector('[data-home-header]');
+        if (header) {
+            var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 4); };
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+        }
+    })();
+    </script>
 </body>
 </html>

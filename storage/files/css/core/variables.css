@@ -50,6 +50,9 @@
   --sp-color-warning-rgb: 251, 191, 36;
   --sp-color-error-rgb: 239, 68, 68;
   --sp-color-info-rgb: 59, 130, 246;
+  /* Phase 10 (entry screens): Elena's primary violet (G11), additive — --sp-color-accent above
+     is already the deep hover step (G12) and is used too widely on this site to repoint. */
+  --sp-color-violet: #951CF3;
   --sp-color-accent-blue: #0071ce;
   --sp-color-accent-blue-rgb: 0, 113, 206;
   --sp-color-accent-sky: #60a5fa;
@@ -224,4 +227,61 @@
 
   --sp-text-xs: 0.75rem;
   --sp-text-sm: 0.875rem;
+
+  /* The front page (Elena Soler's «portada», G86–G88). Its values are the console's: the same
+     Midnight, violet, greys and radii as admin/01-tokens-*, written here because the public site
+     does not load the admin bundle. A literal belongs in a token file; these are those literals. */
+  --sp-home-ink: #050543;
+  --sp-home-text-2: #5E5D74;
+  --sp-home-text-3: #8E8DA3;
+  --sp-home-line: #ECEBF0;
+  --sp-home-line-strong: #DAD9E0;
+  --sp-home-chip: #F4F4F6;
+  --sp-home-mist: #EDEDED;
+  --sp-home-panel: #F7F7F9;
+  --sp-home-white: #FFFFFF;
+  --sp-home-accent: #951CF3;
+  --sp-home-accent-hover: #7B00DC;
+  --sp-home-accent-soft: rgba(149, 28, 243, 0.09);
+  --sp-home-ok: #1E8F62;
+  --sp-home-ink-on-dark: #FFFFFF;
+  --sp-home-header-bg: rgba(255, 255, 255, 0.88);
+  --sp-home-gradient: linear-gradient(45deg, #951CF3, #FF575D 52%, #FF7759);
+  --sp-home-dot-red: #EC6A5E;
+  --sp-home-dot-amber: #F4BF4F;
+  --sp-home-dot-green: #61C554;
+  --sp-home-shadow-shot: 0 0 0 1px rgba(5, 5, 67, 0.08), 0 30px 80px rgba(5, 5, 67, 0.20);
+  --sp-home-shadow-row: 0 1px 2px rgba(5, 5, 67, 0.06);
+  --sp-home-shadow-card: 0 1px 2px rgba(5, 5, 67, 0.05);
+  --sp-home-ring-line: 0 0 0 1px #ECEBF0;
+  --sp-home-ring-strong: inset 0 0 0 1px #DAD9E0;
+  --sp-home-ring-accent: 0 0 0 3px rgba(149, 28, 243, 0.09);
+  --sp-home-font: "Readex Pro", system-ui, sans-serif;
+  --sp-home-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --sp-home-text-body: 15px;
+  --sp-home-text-xs: 11px;
+  --sp-home-text-sm: 12.5px;
+  --sp-home-text-md: 13.5px;
+  --sp-home-text-nav: 14px;
+  --sp-home-text-card: 14.5px;
+  --sp-home-text-sub: 16.5px;
+  --sp-home-text-step: 18px;
+  --sp-home-text-lead: 18px;
+  --sp-home-text-h1: clamp(38px, 5vw, 64px);
+  --sp-home-text-h2: clamp(28px, 3.2vw, 40px);
+  --sp-home-text-num: 40px;
+  --sp-home-leading: 1.55;
+  --sp-home-leading-tight: 1.04;
+  --sp-home-leading-h2: 1.1;
+  --sp-home-tracking-h1: -0.03em;
+  --sp-home-tracking-h2: -0.02em;
+  --sp-home-radius-sm: 8px;
+  --sp-home-radius-md: 10px;
+  --sp-home-radius-lg: 14px;
+  --sp-home-radius-xl: 16px;
+  --sp-home-radius-2xl: 18px;
+  --sp-home-radius-band: 24px;
+  --sp-home-radius-pill: 999px;
+  --sp-home-header-h: 68px;
+  --sp-home-blur: blur(12px);
 }

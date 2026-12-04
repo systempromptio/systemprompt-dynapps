@@ -1,16 +1,95 @@
 # Homepage Configuration
 #
-# Front page for the Dynapps AI control plane. The page is this hero plus the
-# client download buttons (services/web/templates/homepage.html), so the hero
-# carries the whole pitch: the control plane every AI client, model, skill
-# and tool goes through, not one assistant.
+# The front page is Elena Soler's «portada» (G86–G88): the place a Dynapps person goes to install
+# Dynwork. Every line of copy, the version and the three download links live under `landing`, so
+# the page changes with a config edit and a site render, never with a template change.
 
-hero:
-  title: "One control plane"
-  title_highlight: "for all of Dynapps' AI"
-  subtitle: "Every AI client, model, skill and tool at Dynapps runs through one place. Claude Code, Cowork, Claude Desktop, OpenCode and any Anthropic- or OpenAI-compatible app sign in with the corporate account and inherit the same entitlements, skills and governed tools, including live Odoo and DynBrain as the user's own account. The gateway routes every request to the approved model, then attributes, costs and audits it per user and project. The Agent Farm runs the same skills unattended and scores the results. Nothing about Dynapps' AI happens off the record."
-  eyebrow: "Dynapps · AI Control Plane"
-  cta: "Set up in 10 minutes"
-  cta_url: "/documentation/setup"
-  cta_secondary: "Documentation"
-  cta_secondary_url: "/documentation/"
+landing:
+  nav:
+    - label: "Cómo empezar"
+      url: "#como"
+    - label: "Qué incluye"
+      url: "#que"
+    - label: "Documentación"
+      url: "/documentation/"
+  sign_in:
+    label: "Iniciar sesión"
+    url: "/admin/login"
+
+  hero:
+    badge: "Nuevo"
+    badge_text: "Dynwork 0.10 ya disponible"
+    title: "Toda la IA de Dynapps, en un"
+    title_highlight: "solo sitio"
+    subtitle: "Instala Dynwork, entra con tu cuenta de empresa y ten tus skills, agentes, Odoo y DynBrain listos desde el primer minuto."
+    download_label: "Descargar para"
+    secondary:
+      label: "Cómo empezar"
+      url: "#como"
+    also_label: "También para"
+    meta:
+      - "Lista en 10 minutos"
+      - "Con tu cuenta de Dynapps"
+      - "Sin configurar nada"
+
+  steps:
+    eyebrow: "Cómo empezar"
+    title: "Tres pasos y a trabajar"
+    subtitle: "No hace falta tocar la terminal ni pedir nada a IT."
+    items:
+      - number: "01"
+        title: "Descarga Dynwork"
+        description: "Para Mac, Windows o Linux. Se instala como cualquier app."
+      - number: "02"
+        title: "Inicia sesión"
+        description: "Con tu cuenta de Dynapps, desde el navegador. Sin contraseñas nuevas."
+      - number: "03"
+        title: "Empieza a trabajar"
+        description: "Tus skills, agentes y conectores ya están dentro, listos."
+
+  features:
+    eyebrow: "Qué incluye"
+    title: "Lo mismo en todas partes"
+    subtitle: "Uses Dynwork, Claude Code o Cowork, trabajas con las mismas herramientas y las mismas reglas."
+    items:
+      - icon: skills
+        title: "Tus skills y agentes"
+        description: "Los mismos en Dynwork, Claude Code y Cowork, siempre en su última versión."
+      - icon: connectors
+        title: "Odoo y DynBrain conectados"
+        description: "La IA trabaja con tus datos reales, con tu usuario y tus permisos."
+      - icon: shield
+        title: "Seguro y con registro"
+        description: "Cada petición pasa por la pasarela de Dynapps: nada sale de lo acordado."
+      - icon: usage
+        title: "Uso y coste a la vista"
+        description: "Ves lo que usas y lo que cuesta, por persona y por proyecto."
+
+  # G88. The version and the links are data: when Dynwork ships, this block changes, not the page.
+  downloads:
+    title: "Descarga Dynwork"
+    subtitle: "Versión 0.10.1 · gratis para todo el equipo de Dynapps."
+    action: "Descargar"
+    platforms:
+      - os: mac
+        name: "macOS"
+        detail: "Apple Silicon e Intel · 92 MB"
+        url: "https://github.com/dynapps-es/dynwork/releases/latest"
+      - os: win
+        name: "Windows"
+        detail: "Windows 10 y 11 · 88 MB"
+        url: "https://github.com/dynapps-es/dynwork/releases/latest"
+      - os: linux
+        name: "Linux"
+        detail: ".deb y .AppImage · 95 MB"
+        url: "https://github.com/dynapps-es/dynwork/releases/latest"
+
+  footer:
+    text: "Dynwork 0.10.1 · Dynapps España"
+    links:
+      - label: "Documentación"
+        url: "/documentation/"
+      - label: "Soporte: soporte@dynapps.es"
+        url: "mailto:soporte@dynapps.es"
+      - label: "www.dynapps.es"
+        url: "https://www.dynapps.es"

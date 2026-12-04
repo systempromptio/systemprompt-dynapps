@@ -159,3 +159,17 @@ skills:
     assert_eq!(round_tripped.skills[0].tags, vec!["crm", "sales"]);
     assert_eq!(round_tripped.skills[0].category.as_deref(), Some("CRM"));
 }
+
+#[test]
+fn the_shipped_homepage_yaml_is_the_landing_page() {
+    let path = crate::support::repo_root().join("services/web/config/homepage.yaml");
+    let text = std::fs::read_to_string(&path).expect("services/web/config/homepage.yaml");
+    let config: HomepageConfig = serde_yaml::from_str(&text).expect("homepage.yaml parses");
+
+    let landing = config.landing.expect("the front page is the landing page");
+    assert_eq!(landing.steps.items.len(), 3);
+    assert_eq!(landing.features.items.len(), 4);
+    let systems: Vec<&str> = landing.downloads.platforms.iter().map(|p| p.os.as_str()).collect();
+    assert_eq!(systems, ["mac", "win", "linux"]);
+    assert!(landing.downloads.platforms.iter().all(|p| !p.url.is_empty()));
+}
