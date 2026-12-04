@@ -79,7 +79,11 @@ treat a group it does not know as no role at all.
 4. Add `<id>` to `IDENTITY_SERVERS` in
    `tests/unit/web/src/downstream_credential_configs.rs`.
 
-Code: `extensions/web/admin/platform/src/services/identity_token.rs` (claims and
-signing), `extensions/web/admin/platform/src/handlers/connector_auth/identity.rs`
+Code: `extensions/web/shared/admin-core/src/auth/identity_token.rs` (`issue`: the
+live-session, active-account and entitlement checks, the claims and the signing,
+shared by the accessor and the Farm console),
+`extensions/web/admin/platform/src/handlers/connector_auth/identity.rs`
 (accessor). Contract tests:
-`tests/contract/admin/src/identity_token_contract.rs`.
+`tests/contract/admin/src/identity_token_contract.rs` (accessor) and
+`tests/contract/admin/src/identity_issue_contract.rs` (`issue`: revoked,
+expired, foreign or unknown session and inactive account get no token).

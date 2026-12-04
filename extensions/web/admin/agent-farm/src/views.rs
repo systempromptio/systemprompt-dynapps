@@ -13,7 +13,8 @@ use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
 
 use crate::client::is_all_tenants;
 use crate::models::{TaskList, TaskOut, TenantRef};
-use crate::usage::{format_usd, gateway_session_id};
+use crate::sp::TaskLink;
+use crate::usage::{format_usd, task_link};
 pub use crate::views_task::{
     LogsView, ResultView, TaskDetailView, TaskInput, TaskPageContext, identity, limits, logs_view,
     result_note, result_note_view, result_view, task_detail, task_page, times, usage,
@@ -161,14 +162,9 @@ pub fn short_id(id: &str) -> String {
     id.chars().take(8).collect()
 }
 
-fn row_cost<H: BuildHasher>(task: &TaskOut, costs: Option<&HashMap<String, i64, H>>) -> String {
-    let session = gateway_session_id(
-        task.usage
-            .as_ref()
-            .and_then(|u| u.gateway_session_id.as_deref()),
-    );
-    match (session, costs) {
-        (Some(id), Some(costs)) => format_usd(costs.get(&id).copied().unwrap_or(0)),
+fn row_cost<H: BuildHasher>(task: &TaskOut, costs: Option<&HashMap<TaskLink, i64, H>>) -> String {
+    match (task_link(task), costs) {
+        (Some(link), Some(costs)) => format_usd(costs.get(&link).copied().unwrap_or(0)),
         _ => NONE.to_owned(),
     }
 }
@@ -176,7 +172,7 @@ fn row_cost<H: BuildHasher>(task: &TaskOut, costs: Option<&HashMap<String, i64, 
 pub fn task_row<H: BuildHasher>(
     task: &TaskOut,
     tenant: &str,
-    costs: Option<&HashMap<String, i64, H>>,
+    costs: Option<&HashMap<TaskLink, i64, H>>,
 ) -> TaskRowView {
     let (agent, is_prompt) = agent_label(task);
     let own = row_tenant(task.tenant.as_deref(), tenant);
@@ -206,7 +202,7 @@ pub struct TasksInput<'a> {
     pub tenants: &'a [TenantRef],
     pub cursor: Option<&'a str>,
     pub list: Option<&'a TaskList>,
-    pub costs: Option<&'a HashMap<String, i64>>,
+    pub costs: Option<&'a HashMap<TaskLink, i64>>,
 }
 
 pub fn tasks_page(input: &TasksInput<'_>) -> TasksPageContext {

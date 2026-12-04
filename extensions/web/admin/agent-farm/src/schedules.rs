@@ -1,7 +1,6 @@
 //! Schedules: cron, next firing and the outcome of the last one. The stored
 //! task body carries the prompt, so only the agent and scope it names are read.
 
-use axum::Extension;
 use axum::extract::Query;
 use axum::response::Response;
 use serde::Serialize;
@@ -10,8 +9,7 @@ use systemprompt_web_admin_core::ssr::helpers::{Viewer, render_page_with_faults}
 use systemprompt_web_admin_core::ssr::page::Page;
 use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
 
-use crate::client::FarmApi;
-use crate::handlers::{TenantQuery, require_console, scope};
+use crate::handlers::{FarmFor, TenantQuery, scope};
 use crate::models::{ScheduleOut, TenantRef};
 use crate::views::{
     TenantSelect, format_time, opt_text, row_tenant, short_id, tenant_label, tenant_select,
@@ -146,11 +144,10 @@ pub fn schedules_view(
 
 pub async fn schedules_page(
     shell: Page,
-    Extension(api): Extension<FarmApi>,
+    FarmFor(mut api): FarmFor,
     Query(query): Query<TenantQuery>,
 ) -> AdminHtmlResult<Response> {
-    require_console(&shell)?;
-    let mut s = scope(&api, &query).await;
+    let mut s = scope(&mut api, &query).await;
     let list = if s.ready {
         match api.list_schedules(&s.tenant).await {
             Ok(list) => Some(list.items),

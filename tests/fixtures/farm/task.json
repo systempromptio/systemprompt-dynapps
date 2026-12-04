@@ -1,5 +1,6 @@
 {
   "task_id": "01a17751-467a-7792-b87c-8b67e9d8fa36",
+  "run_as": "runner@example.invalid",
   "tenant": "dynapps-internal",
   "scope": null,
   "agent_id": "developer-skills:code-reviewer",

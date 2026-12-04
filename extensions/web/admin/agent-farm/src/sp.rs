@@ -13,6 +13,13 @@
 //!   session, shared by a resume chain. This is the key for the conversation,
 //!   never for cost.
 //!
+//! Both keys reach farm-api from inside the task's pod, which runs whatever
+//! the launcher asked for, so neither is trusted alone: every query also
+//! requires the rows to belong to the systemprompt account the task ran as
+//! (farm-api's `run_as`, an e-mail), and a task that names no such account
+//! reads nothing here. A session id copied from someone else's run therefore
+//! adds up to nothing.
+//!
 //! Costs stay in what systemprompt stores: USD, as `cost_microdollars`.
 //!
 //! The pages read through [`SpUsage`], so tests can serve fixed rows; the
@@ -59,6 +66,14 @@ pub struct SpModelTotal {
     pub cost_microdollars: i64,
 }
 
+/// A task's gateway session and the account it ran as: the pair every cost
+/// read is keyed by.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct TaskLink {
+    pub gateway_session: String,
+    pub run_as: String,
+}
+
 /// systemprompt's tables could not be read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SpError(pub String);
@@ -83,17 +98,14 @@ impl From<sqlx::Error> for SpError {
 /// swap in a fake): a dyn-compatible trait cannot use native async fns.
 #[async_trait]
 pub trait SpUsage: Send + Sync {
-    async fn calls(&self, gateway_session_id: &str) -> Result<Vec<SpCall>, SpError>;
+    async fn calls(&self, link: &TaskLink) -> Result<Vec<SpCall>, SpError>;
 
-    async fn totals_by_model(&self, gateway_session_id: &str)
-    -> Result<Vec<SpModelTotal>, SpError>;
+    async fn totals_by_model(&self, link: &TaskLink) -> Result<Vec<SpModelTotal>, SpError>;
 
-    async fn contexts(&self, client_session_id: &str) -> Result<Vec<String>, SpError>;
+    async fn contexts(&self, client_session_id: &str, run_as: &str)
+    -> Result<Vec<String>, SpError>;
 
-    async fn session_totals(
-        &self,
-        gateway_session_ids: &[String],
-    ) -> Result<Vec<SessionTotalRow>, SpError>;
+    async fn session_totals(&self, links: &[TaskLink]) -> Result<Vec<SessionTotalRow>, SpError>;
 }
 
 /// The handle the pages share.
@@ -120,46 +132,49 @@ impl fmt::Debug for PgSpUsage {
 
 #[async_trait]
 impl SpUsage for PgSpUsage {
-    async fn calls(&self, gateway_session_id: &str) -> Result<Vec<SpCall>, SpError> {
+    async fn calls(&self, link: &TaskLink) -> Result<Vec<SpCall>, SpError> {
         Ok(sqlx::query_file_as!(
             SpCall,
             "src/sql/task_calls.sql",
-            gateway_session_id,
+            link.gateway_session,
             MAX_CALLS,
+            link.run_as,
         )
         .fetch_all(self.pool.as_ref())
         .await?)
     }
 
-    async fn totals_by_model(
-        &self,
-        gateway_session_id: &str,
-    ) -> Result<Vec<SpModelTotal>, SpError> {
+    async fn totals_by_model(&self, link: &TaskLink) -> Result<Vec<SpModelTotal>, SpError> {
         Ok(sqlx::query_file_as!(
             SpModelTotal,
             "src/sql/task_totals_by_model.sql",
-            gateway_session_id,
+            link.gateway_session,
+            link.run_as,
         )
         .fetch_all(self.pool.as_ref())
         .await?)
     }
 
-    async fn contexts(&self, client_session_id: &str) -> Result<Vec<String>, SpError> {
+    async fn contexts(
+        &self,
+        client_session_id: &str,
+        run_as: &str,
+    ) -> Result<Vec<String>, SpError> {
         Ok(
-            sqlx::query_file_scalar!("src/sql/task_contexts.sql", client_session_id)
+            sqlx::query_file_scalar!("src/sql/task_contexts.sql", client_session_id, run_as)
                 .fetch_all(self.pool.as_ref())
                 .await?,
         )
     }
 
-    async fn session_totals(
-        &self,
-        gateway_session_ids: &[String],
-    ) -> Result<Vec<SessionTotalRow>, SpError> {
+    async fn session_totals(&self, links: &[TaskLink]) -> Result<Vec<SessionTotalRow>, SpError> {
+        let sessions: Vec<String> = links.iter().map(|l| l.gateway_session.clone()).collect();
+        let accounts: Vec<String> = links.iter().map(|l| l.run_as.clone()).collect();
         Ok(sqlx::query_file_as!(
             SessionTotalRow,
             "src/sql/session_totals.sql",
-            gateway_session_ids,
+            &sessions,
+            &accounts,
         )
         .fetch_all(self.pool.as_ref())
         .await?)

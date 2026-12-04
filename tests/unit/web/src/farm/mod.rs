@@ -18,4 +18,5 @@ mod tasks_pages;
 mod tenant_links;
 mod tenants;
 mod usage_pure;
+mod viewer;
 mod views_pure;

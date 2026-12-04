@@ -3,8 +3,9 @@
 
 use crate::client::is_all_tenants;
 use crate::models::TaskOut;
+use crate::sp::TaskLink;
 use crate::types::SessionTotalRow;
-use crate::usage::{count_label, format_usd, gateway_session_id};
+use crate::usage::{costs_by_link, count_label, format_usd, task_link};
 use serde::Serialize;
 use std::collections::{BTreeMap, HashMap};
 
@@ -88,28 +89,17 @@ pub fn rows(buckets: BTreeMap<String, Bucket>) -> Vec<CostRow> {
     out
 }
 
-pub fn sessions(tasks: &[(String, TaskOut)]) -> Vec<String> {
+pub fn sessions(tasks: &[(String, TaskOut)]) -> Vec<TaskLink> {
     let mut seen = std::collections::HashSet::new();
     tasks
         .iter()
-        .filter_map(|(_, t)| task_session(t))
+        .filter_map(|(_, t)| task_link(t))
         .filter(|s| seen.insert(s.clone()))
         .collect()
 }
 
-pub fn task_session(task: &TaskOut) -> Option<String> {
-    gateway_session_id(
-        task.usage
-            .as_ref()
-            .and_then(|u| u.gateway_session_id.as_deref()),
-    )
-}
-
 pub fn aggregate(tasks: &[(String, TaskOut)], totals: &[SessionTotalRow]) -> CostReport {
-    let by_session: HashMap<&str, &SessionTotalRow> = totals
-        .iter()
-        .map(|t| (t.gateway_session.as_str(), t))
-        .collect();
+    let by_session: HashMap<TaskLink, &SessionTotalRow> = costs_by_link(totals);
     let mut agents: BTreeMap<String, Bucket> = BTreeMap::new();
     let mut tenants: BTreeMap<String, Bucket> = BTreeMap::new();
     let mut people: BTreeMap<String, Bucket> = BTreeMap::new();
@@ -132,8 +122,8 @@ pub fn aggregate(tasks: &[(String, TaskOut)], totals: &[SessionTotalRow]) -> Cos
             .clone()
             .filter(|o| !o.is_empty())
             .unwrap_or_else(|| "unknown".to_owned());
-        let session = task_session(task);
-        let total = session.as_deref().and_then(|s| by_session.get(s).copied());
+        let session = task_link(task);
+        let total = session.as_ref().and_then(|s| by_session.get(s).copied());
         let linked = session.is_some();
         if linked && total.is_none() {
             empty += 1;

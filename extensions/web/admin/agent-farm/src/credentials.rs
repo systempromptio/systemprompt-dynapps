@@ -4,7 +4,6 @@
 //! field for a value, the fingerprint or the free-form metadata, so none of
 //! them can reach a page whatever farm-api sends; the template has no input.
 
-use axum::Extension;
 use axum::extract::Query;
 use axum::response::Response;
 use serde::Serialize;
@@ -13,8 +12,7 @@ use systemprompt_web_admin_core::ssr::helpers::{Viewer, render_page_with_faults}
 use systemprompt_web_admin_core::ssr::page::Page;
 use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
 
-use crate::client::FarmApi;
-use crate::handlers::{TenantQuery, require_console, scope};
+use crate::handlers::{FarmFor, TenantQuery, scope};
 use crate::models::{CredentialOut, TenantRef};
 use crate::views::{TenantSelect, format_time, opt_text, row_tenant, tenant_label, tenant_select};
 
@@ -90,11 +88,10 @@ pub fn credentials_view(
 
 pub async fn credentials_page(
     shell: Page,
-    Extension(api): Extension<FarmApi>,
+    FarmFor(mut api): FarmFor,
     Query(query): Query<TenantQuery>,
 ) -> AdminHtmlResult<Response> {
-    require_console(&shell)?;
-    let mut s = scope(&api, &query).await;
+    let mut s = scope(&mut api, &query).await;
     let mut all: Option<Vec<CredentialOut>> = None;
     if s.ready {
         for kind in ["personal", "shared"] {

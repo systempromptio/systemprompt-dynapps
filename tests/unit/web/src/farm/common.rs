@@ -15,9 +15,13 @@ use axum::routing::get;
 use axum::{Extension, Router};
 use chrono::{DateTime, Utc};
 use systemprompt::identifiers::{Email, UserId};
-use systemprompt_web_admin_agent_farm::client::FarmApi;
+use systemprompt_web_admin_agent_farm::client::{
+    FarmApi, ViewerRequest, ViewerTokenError, ViewerTokens,
+};
 use systemprompt_web_admin_agent_farm::routes::routes_with;
-use systemprompt_web_admin_agent_farm::sp::{SharedSp, SpCall, SpError, SpModelTotal, SpUsage};
+use systemprompt_web_admin_agent_farm::sp::{
+    SharedSp, SpCall, SpError, SpModelTotal, SpUsage, TaskLink,
+};
 use systemprompt_web_admin_agent_farm::types::SessionTotalRow;
 use systemprompt_web_admin_core::repositories::scope::Participation;
 use systemprompt_web_admin_core::templates::AdminTemplateEngine;
@@ -28,6 +32,25 @@ use tower::ServiceExt;
 pub(crate) type TestResult = Result<(), Box<dyn Error>>;
 
 pub(crate) const TOKEN: &str = "test-token-not-a-secret";
+// The account every recorded task ran as (`run_as` in the fixtures), and so
+// the owner of every row the fake systemprompt holds.
+pub(crate) const RUN_AS: &str = "runner@example.invalid";
+
+// A token source that hands everyone the same token: the tests' stand-in for
+// the signed identity, so a page can be read without an identity server.
+struct SameToken(String);
+
+#[async_trait::async_trait]
+impl ViewerTokens for SameToken {
+    async fn token_for(&self, _viewer: ViewerRequest<'_>) -> Result<String, ViewerTokenError> {
+        Ok(self.0.clone())
+    }
+}
+
+// A client against `base` that reads with `token` whoever looks.
+pub(crate) fn fixed_api(base: &str, token: &str) -> FarmApi {
+    FarmApi::for_viewers(base, Arc::new(SameToken(token.to_owned())))
+}
 pub(crate) const TASK_OK: &str = "01a17751-467a-7792-b87c-8b67e9d8fa36";
 pub(crate) const TASK_FAILED: &str = "01a167f2-0f8f-7e40-b9cb-9f1db758922a";
 
@@ -43,6 +66,10 @@ pub(crate) enum Mode {
     Endless,
     // farm-api before 16a: it knows no `tenant=*` and answers 422 to it.
     NoWildcard,
+    // whoami says the caller leads a department (`reads: department`).
+    Lead,
+    // whoami says the caller reads only their own and shared rows.
+    Own,
 }
 
 #[derive(Clone)]
@@ -101,7 +128,12 @@ fn record(state: &FakeState, uri: &Uri, headers: &HeaderMap) -> Option<Response>
 }
 
 async fn whoami(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
-    record(&s, &uri, &headers).unwrap_or_else(|| json(StatusCode::OK, "whoami_platform.json"))
+    let body = match s.mode {
+        Mode::Lead => "whoami_lead.json",
+        Mode::Own => "whoami_own.json",
+        _ => "whoami_platform.json",
+    };
+    record(&s, &uri, &headers).unwrap_or_else(|| json(StatusCode::OK, body))
 }
 
 fn task_gate(s: &FakeState, uri: &Uri, headers: &HeaderMap) -> Option<Response> {
@@ -325,10 +357,15 @@ pub(crate) async fn dead_url() -> Result<String, Box<dyn Error>> {
 }
 
 fn user(is_console: bool) -> Result<UserContext, Box<dyn Error>> {
+    viewer("admin@example.com", is_console)
+}
+
+// A signed-in viewer with `email`, an admin of the console or not.
+pub(crate) fn viewer(email: &str, is_console: bool) -> Result<UserContext, Box<dyn Error>> {
     Ok(UserContext {
         user_id: UserId::generate(),
-        username: "admin".to_owned(),
-        email: Email::try_new("admin@example.com")?,
+        username: email.split('@').next().unwrap_or_default().to_owned(),
+        email: Email::try_new(email)?,
         roles: if is_console {
             vec!["admin".to_owned()]
         } else {
@@ -417,10 +454,21 @@ pub(crate) async fn get_page_sp(
     uri: &str,
     is_console: bool,
 ) -> Result<Page, Box<dyn Error>> {
+    let viewer = user(is_console)?;
+    get_page_as(api, sp, uri, viewer).await
+}
+
+// GET `uri` (relative to `/admin`) through the farm routes as `viewer`.
+pub(crate) async fn get_page_as(
+    api: FarmApi,
+    sp: Arc<FakeSp>,
+    uri: &str,
+    viewer: UserContext,
+) -> Result<Page, Box<dyn Error>> {
     let sp: SharedSp = sp;
     let app: Router = routes_with(api, sp)
         .layer(Extension(engine()?))
-        .layer(Extension(user(is_console)?))
+        .layer(Extension(viewer))
         .layer(Extension(marketplace()));
     let response = app
         .oneshot(Request::builder().uri(uri).body(Body::empty())?)
@@ -485,6 +533,16 @@ impl FakeSp {
             return Err(SpError("connection refused".to_owned()));
         }
         Ok(())
+    }
+
+    // The rows `run_as` made: all of them for the recorded account, none for
+    // anyone else, as systemprompt keeps each call under its account.
+    fn rows_of(&self, run_as: &str) -> Vec<(&'static str, SpCall)> {
+        if run_as.eq_ignore_ascii_case(RUN_AS) {
+            self.rows()
+        } else {
+            Vec::new()
+        }
     }
 
     fn rows(&self) -> Vec<(&'static str, SpCall)> {
@@ -580,22 +638,24 @@ fn sum(calls: &[&SpCall], f: impl Fn(&SpCall) -> Option<i32>) -> i64 {
 
 #[async_trait::async_trait]
 impl SpUsage for FakeSp {
-    async fn calls(&self, gateway_session_id: &str) -> Result<Vec<SpCall>, SpError> {
-        self.note(format!("calls {gateway_session_id}"))?;
+    async fn calls(&self, link: &TaskLink) -> Result<Vec<SpCall>, SpError> {
+        let gateway_session_id = link.gateway_session.as_str();
+        self.note(format!("calls {gateway_session_id} {}", link.run_as))?;
         Ok(self
-            .rows()
+            .rows_of(&link.run_as)
             .into_iter()
             .filter(|(s, _)| *s == gateway_session_id)
             .map(|(_, c)| c)
             .collect())
     }
 
-    async fn totals_by_model(
-        &self,
-        gateway_session_id: &str,
-    ) -> Result<Vec<SpModelTotal>, SpError> {
-        self.note(format!("totals_by_model {gateway_session_id}"))?;
-        let rows = self.rows();
+    async fn totals_by_model(&self, link: &TaskLink) -> Result<Vec<SpModelTotal>, SpError> {
+        let gateway_session_id = link.gateway_session.as_str();
+        self.note(format!(
+            "totals_by_model {gateway_session_id} {}",
+            link.run_as
+        ))?;
+        let rows = self.rows_of(&link.run_as);
         let calls: Vec<&SpCall> = rows
             .iter()
             .filter(|(s, _)| *s == gateway_session_id)
@@ -623,23 +683,26 @@ impl SpUsage for FakeSp {
         Ok(out)
     }
 
-    async fn contexts(&self, client_session_id: &str) -> Result<Vec<String>, SpError> {
-        self.note(format!("contexts {client_session_id}"))?;
-        if self.mode == SpMode::Normal && client_session_id == CLIENT_TASK_OK {
+    async fn contexts(
+        &self,
+        client_session_id: &str,
+        run_as: &str,
+    ) -> Result<Vec<String>, SpError> {
+        self.note(format!("contexts {client_session_id} {run_as}"))?;
+        if self.mode == SpMode::Normal && client_session_id == CLIENT_TASK_OK && run_as == RUN_AS {
             return Ok(vec![CONTEXT_TASK_OK.to_owned()]);
         }
         Ok(Vec::new())
     }
 
-    async fn session_totals(
-        &self,
-        gateway_session_ids: &[String],
-    ) -> Result<Vec<SessionTotalRow>, SpError> {
-        self.note(format!("session_totals {}", gateway_session_ids.join(",")))?;
-        let rows = self.rows();
-        Ok(gateway_session_ids
+    async fn session_totals(&self, links: &[TaskLink]) -> Result<Vec<SessionTotalRow>, SpError> {
+        let ids: Vec<&str> = links.iter().map(|l| l.gateway_session.as_str()).collect();
+        self.note(format!("session_totals {}", ids.join(",")))?;
+        Ok(links
             .iter()
-            .filter_map(|id| {
+            .filter_map(|link| {
+                let rows = self.rows_of(&link.run_as);
+                let id = &link.gateway_session;
                 let of: Vec<&SpCall> = rows
                     .iter()
                     .filter(|(s, _)| *s == id.as_str())
@@ -647,6 +710,7 @@ impl SpUsage for FakeSp {
                     .collect();
                 (!of.is_empty()).then(|| SessionTotalRow {
                     gateway_session: id.clone(),
+                    run_as: link.run_as.clone(),
                     calls: of.len() as i64,
                     input_tokens: sum(&of, |c| c.input_tokens),
                     output_tokens: sum(&of, |c| c.output_tokens),

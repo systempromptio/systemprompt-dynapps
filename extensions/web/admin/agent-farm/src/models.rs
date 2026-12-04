@@ -15,6 +15,10 @@ pub struct WhoAmI {
     pub tenant: String,
     #[serde(default)]
     pub tenants: Vec<TenantRef>,
+    #[serde(default)]
+    pub reads: Option<String>,
+    #[serde(default)]
+    pub departments: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -50,6 +54,10 @@ pub struct TaskOut {
     pub origin: Option<String>,
     #[serde(default)]
     pub owner: Option<String>,
+    #[serde(default)]
+    pub launched_by: Option<String>,
+    #[serde(default)]
+    pub run_as: Option<String>,
     #[serde(default)]
     pub limits: Option<TaskLimits>,
     #[serde(default)]

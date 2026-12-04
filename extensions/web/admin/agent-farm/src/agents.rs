@@ -5,7 +5,6 @@
 //! name only (farm-api sends no values); a personal agent's instructions are
 //! private to its owner and are not shown.
 
-use axum::Extension;
 use axum::extract::{Path, Query};
 use axum::response::Response;
 use serde::Serialize;
@@ -15,8 +14,7 @@ use systemprompt_web_admin_core::ssr::page::Page;
 use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
 
 pub use crate::agents_detail::{AgentDetailView, NamePair, agent_detail, limit_rows};
-use crate::client::FarmApi;
-use crate::handlers::{TenantQuery, require_console, scope};
+use crate::handlers::{FarmFor, TenantQuery, scope};
 use crate::models::{AgentOut, TenantRef};
 use crate::views::{TenantSelect, href, opt_text, row_tenant, tenant_label, tenant_select};
 
@@ -146,11 +144,10 @@ pub fn agent_view(slug: &str, tenant: &str, agent: Option<&AgentOut>) -> AgentPa
 
 pub async fn agents_page(
     shell: Page,
-    Extension(api): Extension<FarmApi>,
+    FarmFor(mut api): FarmFor,
     Query(query): Query<TenantQuery>,
 ) -> AdminHtmlResult<Response> {
-    require_console(&shell)?;
-    let mut s = scope(&api, &query).await;
+    let mut s = scope(&mut api, &query).await;
     let agents = if s.ready {
         match api.list_agents(&s.tenant).await {
             Ok(list) => Some(list.items),
@@ -174,12 +171,11 @@ pub async fn agents_page(
 
 pub async fn agent_page(
     shell: Page,
-    Extension(api): Extension<FarmApi>,
+    FarmFor(mut api): FarmFor,
     Path(slug): Path<String>,
     Query(query): Query<TenantQuery>,
 ) -> AdminHtmlResult<Response> {
-    require_console(&shell)?;
-    let mut s = scope(&api, &query).await;
+    let mut s = scope(&mut api, &query).await;
     let tenant = s.concrete().to_owned();
     let agent = if s.ready {
         match api.get_agent(&tenant, &slug).await {

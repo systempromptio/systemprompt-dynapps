@@ -59,6 +59,10 @@ const EXPORT_SRC: &str =
 const SSR_REDIRECT_SRC: &str =
     include_str!("../../../../extensions/web/src/router/admin/redirects.rs");
 
+// The Farm console, merged into the SSR router from its own crate.
+const AGENT_FARM_SRC: &str =
+    include_str!("../../../../extensions/web/admin/agent-farm/src/routes/mod.rs");
+
 // The user-facing Drive pages, nested at `/drive` outside the admin plane.
 const DRIVE_USER_SRC: &str =
     include_str!("../../../../extensions/web/admin/platform/src/routes/drive_user.rs");
@@ -126,6 +130,7 @@ pub(crate) fn mounted_routes() -> Vec<MountedRoute> {
         (ANALYTICS_OBSERVABILITY_SRC, SSR_PREFIX),
         (EXPORT_SRC, SSR_PREFIX),
         (SSR_REDIRECT_SRC, SSR_PREFIX),
+        (AGENT_FARM_SRC, SSR_PREFIX),
         (DRIVE_USER_SRC, USER_BASE_URL),
     ] {
         parse(src, prefix, &mut routes);

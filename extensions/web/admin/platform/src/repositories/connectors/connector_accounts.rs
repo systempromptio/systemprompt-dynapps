@@ -8,6 +8,8 @@ use chrono::{DateTime, Utc};
 use sqlx::{PgPool, Postgres, Transaction};
 use systemprompt::identifiers::UserId;
 
+pub use systemprompt_web_admin_core::repositories::principal::session::is_live_session;
+
 #[derive(Debug, Clone)]
 pub struct ProviderConnection {
     pub provider: String,
@@ -106,20 +108,4 @@ pub async fn delete_pending(
     .execute(&mut **tx)
     .await?;
     Ok(())
-}
-
-pub async fn is_live_session(
-    pool: &PgPool,
-    user: &UserId,
-    session: &str,
-) -> Result<bool, sqlx::Error> {
-    sqlx::query_scalar!(
-        r#"SELECT EXISTS(SELECT 1 FROM user_sessions s JOIN users u ON u.id = s.user_id
-        WHERE s.session_id = $1 AND s.user_id = $2 AND s.revoked_at IS NULL
-        AND s.expires_at > NOW() AND u.status = 'active') AS "live!""#,
-        session,
-        user.as_str()
-    )
-    .fetch_one(pool)
-    .await
 }

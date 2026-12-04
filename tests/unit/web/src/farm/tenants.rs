@@ -5,10 +5,9 @@
 use std::sync::Arc;
 
 use super::common::{
-    FakeSp, Mode, SpMode, TOKEN, TestResult, dead_url, fake_farm, get_page, get_page_sp,
+    FakeSp, Mode, SpMode, TOKEN, TestResult, dead_url, fake_farm, fixed_api, get_page, get_page_sp,
 };
 use axum::http::StatusCode;
-use systemprompt_web_admin_agent_farm::client::FarmApi;
 
 // The cells of the table row that mentions `slug`.
 fn row(html: &str, slug: &str) -> String {
@@ -24,7 +23,7 @@ fn row(html: &str, slug: &str) -> String {
 #[tokio::test]
 async fn tenants_page_has_a_row_per_tenant_with_counts_states_and_cost() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm/tenants", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm/tenants", true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(!page.has_fault_notice(), "unexpected fault notice");
@@ -85,7 +84,7 @@ async fn tenants_page_has_a_row_per_tenant_with_counts_states_and_cost() -> Test
 #[tokio::test]
 async fn the_farm_api_budget_does_not_grow_with_the_tenants() -> TestResult {
     let farm = fake_farm(Mode::Endless).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm/tenants", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm/tenants", true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     let seen = farm.seen();
@@ -108,7 +107,7 @@ async fn the_farm_api_budget_does_not_grow_with_the_tenants() -> TestResult {
 async fn systemprompt_failing_leaves_the_rows_with_a_dash_for_cost() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let page = get_page_sp(
-        FarmApi::new(&farm.base, TOKEN),
+        fixed_api(&farm.base, TOKEN),
         Arc::new(FakeSp::new(SpMode::Broken)),
         "/farm/tenants",
         true,
@@ -126,13 +125,13 @@ async fn systemprompt_failing_leaves_the_rows_with_a_dash_for_cost() -> TestResu
 #[tokio::test]
 async fn tenants_page_survives_farm_api_failing() -> TestResult {
     let dead = dead_url().await?;
-    let page = get_page(FarmApi::new(&dead, TOKEN), "/farm/tenants", true).await?;
+    let page = get_page(fixed_api(&dead, TOKEN), "/farm/tenants", true).await?;
     assert_eq!(page.status, StatusCode::OK);
     assert!(page.has_fault_notice());
     assert!(page.has("Tenants unavailable"));
 
     let farm = fake_farm(Mode::NoPlatformScope).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm/tenants", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm/tenants", true).await?;
     assert_eq!(page.status, StatusCode::OK);
     assert!(page.has_fault_notice());
     // The tenants are known from whoami: the rows stay, their numbers are dashes.
@@ -141,25 +140,5 @@ async fn tenants_page_survives_farm_api_failing() -> TestResult {
     assert!(lab.contains("agents?tenant=lab-b\">—<"), "{lab}");
     assert!(lab.contains("schedules?tenant=lab-b\">—<"), "{lab}");
     assert!(lab.contains("tasks?tenant=lab-b\">—<"), "{lab}");
-    Ok(())
-}
-
-#[tokio::test]
-async fn tenants_page_is_for_admins_only() -> TestResult {
-    let farm = fake_farm(Mode::Normal).await?;
-    let sp = Arc::new(FakeSp::new(SpMode::Normal));
-    let page = get_page_sp(
-        FarmApi::new(&farm.base, TOKEN),
-        Arc::clone(&sp),
-        "/farm/tenants",
-        false,
-    )
-    .await?;
-    assert_eq!(page.status, StatusCode::FORBIDDEN);
-    assert!(farm.seen().is_empty(), "farm-api was read for a non-admin");
-    assert!(
-        sp.seen().is_empty(),
-        "systemprompt was read for a non-admin"
-    );
     Ok(())
 }

@@ -2,8 +2,9 @@
 //! is chosen, and links to each view.
 //!
 //! Tenants, agents, schedules, credentials,
-//! the tasks of the last seven days by state, and what systemprompt recorded
-//! they cost.
+//! the tasks of the last seven days by state and by person, and what
+//! systemprompt recorded they cost. Everything is what farm-api lets the person
+//! looking read, and the page says how far that is.
 //!
 //! The number of farm-api calls is fixed and small: `whoami`, one list each
 //! for agents and schedules, the two credential scopes, and at most
@@ -26,10 +27,11 @@ use systemprompt_web_admin_core::ssr::helpers::{Viewer, render_page_with_faults}
 use systemprompt_web_admin_core::ssr::page::Page;
 use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
 
-use crate::client::{FarmApi, is_all_tenants};
+use crate::client::is_all_tenants;
 use crate::cost::{self, CostReport, DayRange, aggregate, resolve_range, session_totals};
-use crate::handlers::{TenantQuery, or_fault, require_console, scope};
+use crate::handlers::{FarmFor, TenantQuery, or_fault, scope};
 use crate::models::{AgentList, CredentialList, ScheduleList, ScheduleOut, TaskOut, TenantRef};
+use crate::people::{PersonRow, by_person, reach};
 use crate::sp::SharedSp;
 use crate::types::SessionTotalRow;
 use crate::usage::count_label;
@@ -58,6 +60,8 @@ pub struct DashboardContext {
     pub overview: Vec<Tile>,
     pub task_tiles: Vec<Tile>,
     pub period: String,
+    pub reach: Option<String>,
+    pub people: Vec<PersonRow>,
     pub partial: Option<String>,
 }
 
@@ -216,17 +220,18 @@ pub fn dashboard_view(input: &DashboardInput<'_>) -> DashboardContext {
             )
         ),
         partial: input.partial.clone(),
+        reach: None,
+        people: Vec::new(),
     }
 }
 
 pub async fn dashboard_page(
     shell: Page,
-    Extension(api): Extension<FarmApi>,
+    FarmFor(mut api): FarmFor,
     Extension(sp): Extension<SharedSp>,
     Query(query): Query<TenantQuery>,
 ) -> AdminHtmlResult<Response> {
-    require_console(&shell)?;
-    let mut s = scope(&api, &query).await;
+    let mut s = scope(&mut api, &query).await;
     let range = resolve_range(None, None, Utc::now().date_naive());
 
     let mut agents = None;
@@ -265,7 +270,7 @@ pub async fn dashboard_page(
         partial = read.1;
     }
     let totals = session_totals(&sp, tasks.as_deref(), &mut s.faults).await;
-    let ctx = dashboard_view(&DashboardInput {
+    let mut ctx = dashboard_view(&DashboardInput {
         tenant: &s.tenant,
         tenants: &s.tenants,
         range: &range,
@@ -276,6 +281,9 @@ pub async fn dashboard_page(
         totals: totals.as_deref(),
         partial,
     });
+    ctx.reach = reach(s.who.as_ref());
+    let period_tasks = tasks.iter().flatten().map(|(_, task)| task);
+    ctx.people = by_person(period_tasks, totals.as_deref());
     Ok(render_page_with_faults(
         &shell.engine,
         "farm",

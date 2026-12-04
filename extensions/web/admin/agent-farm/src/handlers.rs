@@ -1,7 +1,8 @@
-//! The two SSR pages.
+//! What every Farm page shares, and the Tasks list.
 //!
-//! Both are console-only (the same `is_console` check the
-//! other admin domains make in their handlers) and read-only. Anything farm-api
+//! The pages are open to every signed-in person and read-only: each reads
+//! farm-api through [`FarmFor`], the client bound to the person looking, so
+//! what a page shows is what farm-api lets that person read. Anything farm-api
 //! or systemprompt does not deliver is recorded on the page's [`Faults`], so
 //! the shell shows it in its "could not be loaded" notice and the page still
 //! answers 200.
@@ -9,18 +10,22 @@
 use std::collections::HashMap;
 
 use axum::Extension;
-use axum::extract::Query;
+use axum::extract::{FromRequestParts, Query};
+use axum::http::StatusCode;
+use axum::http::request::Parts;
 use axum::response::Response;
 use serde::Deserialize;
-use systemprompt_web_admin_core::error::{AdminError, AdminHtmlResult};
+use systemprompt_web_admin_core::error::AdminHtmlResult;
+use systemprompt_web_admin_core::extension_services::ExtensionServices;
 use systemprompt_web_admin_core::ssr::faults::Faults;
 use systemprompt_web_admin_core::ssr::helpers::{Viewer, render_page_with_faults};
 use systemprompt_web_admin_core::ssr::page::Page;
+use systemprompt_web_admin_core::types::UserContext;
 
-use crate::client::{ALL_TENANTS, FarmApi, FarmApiError, is_all_tenants};
+use crate::client::{ALL_TENANTS, FarmApi, FarmApiError, ViewerRequest, is_all_tenants};
 pub use crate::handlers_task::{TaskRead, read_sp, read_task, result_or_fault, task_page};
 use crate::models::{TaskList, TenantRef, WhoAmI};
-use crate::sp::SharedSp;
+use crate::sp::{SharedSp, TaskLink};
 use crate::usage;
 use crate::views::{self, TasksInput};
 
@@ -56,11 +61,31 @@ impl TenantQuery {
     }
 }
 
-pub fn require_console(shell: &Page) -> Result<(), AdminError> {
-    if shell.user.is_console {
-        Ok(())
-    } else {
-        Err(AdminError::Forbidden("Admin access required.".to_owned()))
+/// The farm-api client bound to the person looking: their own token, minted
+/// for this request ([`FarmApi::as_viewer`]).
+#[derive(Debug)]
+pub struct FarmFor(pub FarmApi);
+
+impl<S: Send + Sync> FromRequestParts<S> for FarmFor {
+    type Rejection = (StatusCode, &'static str);
+
+    async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
+        let api = parts
+            .extensions
+            .get::<FarmApi>()
+            .cloned()
+            .unwrap_or_else(FarmApi::disabled);
+        let user = parts
+            .extensions
+            .get::<UserContext>()
+            .cloned()
+            .ok_or((StatusCode::UNAUTHORIZED, "Sign in to read the farm."))?;
+        let services = parts.extensions.get::<ExtensionServices>().cloned();
+        let viewer = ViewerRequest {
+            user: &user,
+            services: services.as_ref(),
+        };
+        Ok(Self(api.as_viewer(viewer).await))
     }
 }
 
@@ -99,6 +124,7 @@ pub fn tenant_list(who: &WhoAmI) -> Vec<TenantRef> {
 #[derive(Debug)]
 pub struct Scope {
     pub faults: Faults,
+    pub who: Option<WhoAmI>,
     pub tenant: String,
     pub home: String,
     pub tenants: Vec<TenantRef>,
@@ -115,9 +141,12 @@ impl Scope {
     }
 }
 
-pub async fn scope(api: &FarmApi, query: &TenantQuery) -> Scope {
+pub async fn scope(api: &mut FarmApi, query: &TenantQuery) -> Scope {
     let mut faults = Faults::new();
     let who = identify(api, &mut faults).await;
+    if let Some(who) = who.as_ref() {
+        api.reading(who);
+    }
     let ready = who.is_some();
     let (home, tenants) = who.as_ref().map_or_else(
         || (String::new(), Vec::new()),
@@ -125,6 +154,7 @@ pub async fn scope(api: &FarmApi, query: &TenantQuery) -> Scope {
     );
     Scope {
         faults,
+        who,
         tenant: query.filter(),
         home,
         tenants,
@@ -136,26 +166,18 @@ async fn page_costs(
     sp: &SharedSp,
     list: Option<&TaskList>,
     faults: &mut Faults,
-) -> Option<HashMap<String, i64>> {
-    let ids: Vec<String> = list?
-        .items
-        .iter()
-        .filter_map(|t| {
-            usage::gateway_session_id(
-                t.usage
-                    .as_ref()
-                    .and_then(|u| u.gateway_session_id.as_deref()),
-            )
-        })
-        .collect();
-    if ids.is_empty() {
+) -> Option<HashMap<TaskLink, i64>> {
+    let mut links: Vec<TaskLink> = list?.items.iter().filter_map(usage::task_link).collect();
+    links.sort();
+    links.dedup();
+    if links.is_empty() {
         return Some(HashMap::new());
     }
-    match sp.session_totals(&ids).await {
+    match sp.session_totals(&links).await {
         Ok(totals) => Some(
-            totals
+            usage::costs_by_link(&totals)
                 .into_iter()
-                .map(|t| (t.gateway_session, t.cost_microdollars))
+                .map(|(link, row)| (link, row.cost_microdollars))
                 .collect(),
         ),
         Err(e) => {
@@ -181,12 +203,11 @@ pub fn or_fault<T>(
 
 pub async fn tasks_page(
     shell: Page,
-    Extension(api): Extension<FarmApi>,
+    FarmFor(mut api): FarmFor,
     Extension(sp): Extension<SharedSp>,
     Query(query): Query<TenantQuery>,
 ) -> AdminHtmlResult<Response> {
-    require_console(&shell)?;
-    let mut s = scope(&api, &query).await;
+    let mut s = scope(&mut api, &query).await;
     let list = if s.ready {
         match api.list_tasks(&s.tenant, query.cursor()).await {
             Ok(list) => Some(list),
