@@ -33,9 +33,7 @@ pub fn public_js_assets(storage_js: &Path) -> Vec<AssetDefinition> {
         site_js!(&site, "analytics-state.js"),
         site_js!(&site, "analytics-transport.js"),
         site_js!(&site, "copy-buttons.js"),
-        // Why: G87, the front page's own platform picks its main button and download card.
         AssetDefinition::js(storage_js.join("homepage-os.js"), "js/homepage-os.js"),
-        // Why: the device link's two actions, extracted from the template by the inline-code gate.
         AssetDefinition::js(
             storage_js.join("device-link-form.js"),
             "js/device-link-form.js",
