@@ -79,6 +79,13 @@
   color: var(--sp-text-secondary);
 }
 
+.sp-live-page__url {
+  margin: 0;
+  font-family: var(--sp-font-mono);
+  font-size: var(--sp-text-sm);
+  overflow-wrap: anywhere;
+}
+
 .sp-live-page__servers,
 .sp-live-page__permissions {
   display: grid;
