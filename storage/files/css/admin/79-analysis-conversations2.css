@@ -44,7 +44,7 @@
     vertical-align: top;
     max-width: 0;
     font-size: var(--sp-text-sm);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 .sp-aconv-table thead th,
 .sp-aconv-breakdown thead th {
@@ -67,7 +67,7 @@
 }
 .sp-aconv-cell-link:hover,
 .sp-aconv-cell-link:focus-visible {
-    text-decoration: underline;
+    text-decoration: var(--sp-link-decoration);
 }
 .sp-aconv-col-export {
     width: 1.8rem;

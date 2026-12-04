@@ -9,8 +9,7 @@
         max-width: 100vw;
         max-height: 100dvh;
         margin: auto 0 0;
-        border-width: 1px 0 0;
-        border-radius: var(--sp-radius-lg) var(--sp-radius-lg) 0 0;
+        border-radius: var(--sp-radius-2xl) var(--sp-radius-2xl) 0 0;
     }
 
     .sp-dialog-form {
@@ -34,16 +33,14 @@
         min-height: 44px;
     }
 
-    .sp-help__frame {
-        max-height: 100dvh;
-    }
-
-    .sp-help__close,
+    /* `.sp-help__frame` and `.sp-help__close` used to be sized here too, which made this kit
+       stylesheet the second place the help dialog's own classes were defined; both moved to
+       81-analysis-help.css, which owns that dialog. */
     .sp-export__close,
     .sp-panel-close {
-        min-width: 44px;
-        min-height: 44px;
-        justify-content: center;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        place-items: center;
     }
 
     /* The export dialog stacks into one scrolling column. Its "what" pane
@@ -103,11 +100,12 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    /* On a phone the drawer is the screen: the 8px inset that makes it read as a layer over the
+       page has no room, and a 14px corner on a full-bleed sheet is a seam. */
     .sp-side-panel {
+        inset: 0;
         width: 100vw;
         max-width: 100vw;
-        height: 100dvh;
-        border-left: 0;
         border-radius: 0;
     }
 
@@ -136,11 +134,11 @@
     .sp-dropdown-menu.is-sheet {
         inset: auto 0 0;
         width: 100vw;
+        max-width: 100vw;
         max-height: 70dvh;
         overflow-y: auto;
         padding-bottom: calc(var(--sp-space-2) + env(safe-area-inset-bottom, 0px));
-        border-width: 1px 0 0;
-        border-radius: var(--sp-radius-lg) var(--sp-radius-lg) 0 0;
+        border-radius: var(--sp-radius-2xl) var(--sp-radius-2xl) 0 0;
     }
 
     .sp-dropdown-menu.is-sheet > * {

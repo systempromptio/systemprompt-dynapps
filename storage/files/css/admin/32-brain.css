@@ -27,12 +27,12 @@
 }
 
 .sp-brain-node.is-selected > a {
-  font-weight: 600;
+  font-weight: var(--sp-font-semibold);
   color: var(--sp-text-primary);
 }
 
 .sp-brain-space {
-  font-weight: 600;
+  font-weight: var(--sp-font-semibold);
 }
 
 .sp-brain-tabs {
@@ -73,7 +73,7 @@
 }
 
 .sp-brain-drop td {
-  text-decoration: line-through;
+  text-decoration: var(--sp-strike-decoration);
   color: var(--sp-text-tertiary);
 }
 

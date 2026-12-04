@@ -69,7 +69,7 @@
 
 /* Toned numbers: the same value is the same colour on every page. */
 .sp-aconv-num {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 .sp-aconv-num--ok { color: var(--sp-success-strong); }
 .sp-aconv-num--warn { color: var(--sp-warning-strong); }
@@ -88,7 +88,7 @@
     font-weight: var(--sp-font-semibold);
     text-align: center;
     text-decoration: none;
-    line-height: 1.7;
+    line-height: var(--sp-leading-loose);
 }
 .sp-aconv-score--ok { color: var(--sp-success-strong); background: var(--sp-success-dim); }
 .sp-aconv-score--warn { color: var(--sp-warning-strong); background: var(--sp-warning-dim); }
@@ -100,7 +100,7 @@
 }
 a.sp-aconv-score:hover,
 a.sp-aconv-score:focus-visible {
-    outline: 1px solid currentColor;
+    outline: var(--sp-focus-ring-width-thin) solid currentColor;
 }
 
 /* Share and cache bars: a track with a filled inline-start portion, the
@@ -111,7 +111,8 @@ a.sp-aconv-score:focus-visible {
     vertical-align: middle;
     width: 6rem;
     height: 0.45rem;
-    border-radius: 2px;
+    --sp-aconv-bar-radius: 2px;
+    border-radius: var(--sp-aconv-bar-radius);
     background: var(--sp-bg-surface-alt);
     overflow: hidden;
 }
@@ -126,7 +127,7 @@ a.sp-aconv-score:focus-visible {
     margin-inline-start: var(--sp-space-1);
     font-size: var(--sp-text-xs);
     color: var(--sp-text-tertiary);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 .sp-aconv-col-share {
     white-space: nowrap;

@@ -1,0 +1,72 @@
+@layer components {
+
+/* G72. Two bars, 6px tall, 6px cornered, on the chip grey: the share bar, which says how big a
+   slice is, and the progress bar, which says how far along something is. Violet for a share, green
+   for progress — a share is a measurement and progress is a state, and the two must never be
+   mistaken for one another in a column of numbers.
+ 
+   The percentage is computed server-side and arrives as a custom property, so the template does no
+   arithmetic and the bar cannot disagree with the number printed beside it.
+ 
+   `.sp-share-bar` used to be written twice, once on Groups and once on the requests breakdown,
+   with two different implementations of one name (a child fill against a background gradient) —
+   which is how the same partial wore two widths and two radii. It is a shared partial
+   (components/share-bar), so it lives in the kit and both pages render it (decision 15, G74). */
+
+.sp-share-bar {
+    display: inline-block;
+    inline-size: 5.625rem;
+    block-size: var(--sp-space-15);
+    border-radius: var(--sp-radius-xs);
+    background: var(--sp-bg-chip);
+    overflow: hidden;
+    vertical-align: middle;
+}
+
+.sp-share-bar__fill {
+    --sp-share-pct: 0%;
+    display: block;
+    block-size: 100%;
+    inline-size: var(--sp-share-pct);
+    border-radius: var(--sp-radius-xs);
+    background: var(--sp-accent);
+}
+
+/* The number beside the bar. Tabular, so a column of them lines up on the decimal point. */
+.sp-share-bar__value {
+    font-size: var(--sp-text-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--sp-text-secondary);
+}
+
+.sp-prog {
+    display: block;
+    block-size: var(--sp-space-15);
+    border-radius: var(--sp-radius-xs);
+    background: var(--sp-bg-chip);
+    overflow: hidden;
+}
+
+.sp-prog__fill {
+    --sp-prog-pct: 0%;
+    display: block;
+    block-size: 100%;
+    inline-size: var(--sp-prog-pct);
+    border-radius: var(--sp-radius-xs);
+    background: var(--sp-success);
+    transition: inline-size var(--sp-duration-moderate) var(--sp-ease-out);
+}
+
+/* Beside a status strip rather than under it: the bar takes the room that is left on the row and
+   stops at 420px, past which a 6px bar is a line and not a measure. */
+.sp-prog--inline {
+    flex: 1 1 14rem;
+    max-inline-size: 26rem;
+    margin-inline-start: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sp-prog__fill { transition: none; }
+}
+
+}

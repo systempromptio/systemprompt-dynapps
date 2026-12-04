@@ -148,25 +148,32 @@
 /* Values lead, names follow: the reader has the series and wants the number. */
 .sp-chart__tip-row {
     display: grid;
-    grid-template-columns: 0.9rem auto 1fr;
+    grid-template-columns: var(--sp-chart-swatch-size) auto 1fr;
     align-items: center;
     gap: var(--sp-space-2);
     white-space: nowrap;
 }
 
+/* G73. The key beside a series name, in the legend and in the tooltip: the round 7px dot every
+   legend in the console draws. It was a 14 × 9.6px rounded rectangle, which at that size is a
+   chip, and the tooltip then overrode it to a 2px sliver — two shapes for one job, and neither of
+   them the mockup's. A tooltip row's grid column is sized to the dot, so the three columns of a
+   two-series readout still line up. */
 .sp-chart__tip-row i,
 .sp-chart__key {
     display: inline-block;
-    width: 0.9rem;
-    height: 0.6rem;
-    border-radius: 2px;
+    width: var(--sp-chart-swatch-size);
+    height: var(--sp-chart-swatch-size);
+    border-radius: var(--sp-radius-full);
     background: var(--sp-series);
 }
 
-.sp-chart__tip-row i,
+/* A line series keeps its own key: a short rule rather than a dot, so a combo chart's legend says
+   which series is a bar and which is drawn as a line. The mockup has no combo chart and so says
+   nothing about this; the rule is the console's own value, kept (sistema.md §1). */
 .sp-chart__key--line {
+    width: var(--sp-space-3);
     height: 2px;
-    border-radius: 1px;
 }
 
 .sp-chart__tip-row b {

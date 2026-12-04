@@ -78,11 +78,15 @@ export const attachHover = ({ host, svg, tip, model, geo }) => {
 // alone because the name sits beside every swatch.
 export const buildLegend = (model, onToggle) => {
   if (model.series.length < 2) return null;
-  const list = node('ul', 'sp-chart__legend');
+  // A group of real toggle buttons, not a list of items that claim to be buttons: an <li> given
+  // role=button stops being a list item, and the <ul> around it is then a list of nothing (axe
+  // `list`). The button brings focus, Enter and Space with it.
+  const list = node('div', 'sp-chart__legend');
+  list.setAttribute('role', 'group');
+  list.setAttribute('aria-label', 'Series');
   for (const s of model.series) {
-    const item = node('li', 'sp-chart__legend-item');
-    item.setAttribute('role', 'button');
-    item.tabIndex = 0;
+    const item = node('button', 'sp-chart__legend-item');
+    item.type = 'button';
     item.setAttribute('aria-pressed', 'true');
     const swatch = node('i', model.kind === 'line' ? 'sp-chart__key sp-chart__key--line' : 'sp-chart__key');
     swatch.style.setProperty('--sp-series', `var(${s.color})`);
@@ -94,11 +98,6 @@ export const buildLegend = (model, onToggle) => {
       onToggle();
     };
     item.addEventListener('click', toggle);
-    item.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      toggle();
-    });
     list.append(item);
   }
   return list;

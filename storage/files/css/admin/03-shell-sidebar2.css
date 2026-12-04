@@ -2,12 +2,12 @@
 
 @layer components {
 
-/* The open record sits on an inset branch; only the record is selected. The
-   ancestor link is emboldened but carries no background and no bar. */
+/* The open record sits on an inset pill; only the record is selected. The
+   ancestor link is emboldened but carries no background. */
 .sp-admin-sidebar nav a.is-ancestor {
     background: transparent;
     color: var(--sp-sidebar-text-hover);
-    font-weight: 600;
+    font-weight: var(--sp-font-medium);
 }
 
 .sp-admin-sidebar nav a.is-ancestor:hover {
@@ -16,33 +16,15 @@
 
 .sp-admin-sidebar nav a.is-ancestor .sp-icon { opacity: 1; }
 
-/* The branch hangs off the group rail: a horizontal tick runs from the rail
-   (20px) to the row (40px), accent-coloured because the open record is the
-   active page. */
 .sp-nav-branch {
-    position: relative;
-    margin: 0 var(--sp-space-2) var(--sp-space-1) var(--sp-space-10);
+    margin: 0 0 var(--sp-space-05) var(--sp-space-5);
     min-width: 0;
-}
-
-.sp-nav-branch::before {
-    content: '';
-    position: absolute;
-    left: calc(-1 * var(--sp-space-5));
-    top: 50%;
-    width: var(--sp-space-4);
-    height: 1px;
-    background: var(--sp-accent);
 }
 
 .sp-admin-sidebar nav a.sp-nav-child {
     margin: 0;
-    min-height: 2rem;
-    padding: var(--sp-space-1) var(--sp-space-2);
-}
-
-.sp-admin-sidebar nav a.sp-nav-child.is-active::before {
-    content: none;
+    min-height: 34px;
+    padding: var(--sp-space-15) var(--sp-space-2);
 }
 
 .sp-nav-child__text {
@@ -71,8 +53,9 @@
 /* The drawer stops short of the full width so the dimmed page stays visible as
    the tap target that closes it, and uses dvh so the iOS toolbar cannot hide
    its last links. Overscroll is contained because a flick past the end of the
-   nav would otherwise scroll the page underneath. */
-@media (max-width: 48rem) {
+   nav would otherwise scroll the page underneath. The window folds here, at
+   860px, not at the components' 48rem (decision 18). */
+@media (max-width: 53.75rem) {
     .sp-topbar__nav-toggle {
         display: flex;
     }
@@ -86,7 +69,7 @@
         position: fixed;
         top: 0;
         left: 0;
-        width: min(20rem, 85vw);
+        width: min(var(--sp-sidebar-width-mobile), 85vw);
         height: 100dvh;
         overscroll-behavior: contain;
         z-index: var(--sp-z-sidebar-drawer);
@@ -112,7 +95,7 @@
     }
 }
 
-@media (max-width: 48rem) and (prefers-reduced-motion: reduce) {
+@media (max-width: 53.75rem) and (prefers-reduced-motion: reduce) {
     .sp-admin-sidebar {
         transition: none;
     }

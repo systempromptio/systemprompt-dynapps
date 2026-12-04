@@ -1,5 +1,18 @@
 @layer tokens {
 
+/* What each colour is FOR. The values live in 01-tokens-primitives.css; this file decides which of
+   them dresses a surface, a border, a word or a state, and it is the layer the redesign actually
+   turned: the console's ~85 pages already name these tokens 2 291 times, so pointing them at
+   Elena's palette restyles the pages without opening them.
+ 
+   Two rules run through it:
+ 
+   1. A CTA is violet. The logo's red-orange gradient stays in the mark and the avatar and never
+      reaches a control (spec §2.2).
+   2. A state's colour dresses the thing — fill, dot, border, icon, bar, tint — and a measured
+      companion carries the words. Elena's #1E8F62, #B57400 and #E5343A are 4.1, 3.8 and 4.3:1 on
+      white, so none of the three is text; -text is, on white, on mist and on its own tint. */
+
 :root {
     color-scheme: light;
 
@@ -7,7 +20,9 @@
     --sp-font-body: var(--sp-font-family);
     --sp-font-heading: var(--sp-font-family);
     --sp-font-brand: var(--sp-font-family);
-    --sp-font-mono: "Roboto Mono", "SF Mono", "Cascadia Code", "Fira Code", monospace;
+    /* The desktop app's mono. core/fonts.css declares it again, unlayered, because an unlayered
+       declaration beats a layered one and would otherwise keep Roboto Mono here. */
+    --sp-font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 
     --sp-primary-50:  var(--sp-primitive-brand-50);
     --sp-primary-100: var(--sp-primitive-brand-100);
@@ -33,96 +48,143 @@
     --sp-warm-900: var(--sp-primitive-warm-900);
     --sp-warm-950: var(--sp-primitive-warm-950);
 
-    --sp-bg-base:            var(--sp-primitive-brand-100);
-    --sp-bg-canvas:          var(--sp-primitive-brand-50);
+    /* The window is mist and the panel is a white card on it. There is no off-white card in this
+       design: a second surface is the chip grey, never a paler white. */
+    --sp-bg-base:            var(--sp-primitive-mist);
+    --sp-bg-canvas:          var(--sp-primitive-mist);
+    --sp-bg-main:            var(--sp-primitive-mist);
     --sp-bg-surface:         var(--sp-primitive-white);
     --sp-bg-surface-raised:  var(--sp-primitive-white);
     --sp-bg-surface-overlay: var(--sp-primitive-white);
-    --sp-bg-surface-alt:     var(--sp-primitive-brand-50);
     --sp-bg-input:           var(--sp-primitive-white);
-    --sp-bg-tertiary:        var(--sp-primitive-brand-100);
-    --sp-bg-main:            var(--sp-primitive-brand-100);
+    /* The grey fill behind a chip, a search pill, a segmented control and a code block. */
+    --sp-bg-chip:            var(--sp-primitive-chip);
+    --sp-bg-tertiary:        var(--sp-primitive-chip);
+    /* The second surface. Not white: its 41 declarations are hovers and inset panels inside a card
+       that white would erase (.sp-bell__link:hover, the connect code block, the document desk). */
+    --sp-bg-surface-alt:     var(--sp-bg-chip);
+    --sp-bg-sunken:          var(--sp-primitive-chip);
 
-    --sp-border-subtle:  color-mix(in oklch, var(--sp-primitive-brand-700) 8%, transparent);
-    --sp-border-default: var(--sp-primitive-brand-200);
-    --sp-border-strong:  var(--sp-primitive-brand-300);
+    /* Three hairlines, two points of lightness apart, each with one job: the cell rule inside a
+       table, the card border and separator, and the edge of something you can type in or press. */
+    --sp-border-subtle:  var(--sp-primitive-rule);
+    --sp-border-default: var(--sp-primitive-line);
+    --sp-border-strong:  var(--sp-primitive-line-strong);
+    /* The ⌘K key's own ring, one step lighter than a field border: a keycap, not a control. */
+    --sp-kbd-ring:       var(--sp-primitive-kbd-ring);
 
-    /* 4.5:1 body minimum, measured against --sp-bg-base rather than the white
-       card: the footer and the muted badge sit on the page ground, and a value
-       that clears 4.5 only on white fails everywhere else. On --sp-bg-base
-       --sp-text-primary measures 14.5:1, --sp-text-secondary 8.2:1 and
-       --sp-text-tertiary 4.8:1. --sp-text-disabled is 2.4:1 and therefore never
-       carries meaning on its own.
+    /* Measured on white (the card) and on --sp-bg-base (the window ground), because the sidebar
+       footer and a muted badge sit on the ground and a value that clears 4.5 only on white fails
+       there. Midnight 18.9:1 / 16.2:1, secondary 6.4 / 5.5, tertiary 5.4 / 4.6. Tertiary was
+       Elena's #8E8DA3 (3.2:1) until phase 11 measured it on 2 900 labels with axe: a label is
+       text for WCAG 1.4.3, so it now writes with the grey's measured companion (B01, the pattern
+       of decision 22) and #8E8DA3 stays for what is not words. Placeholder is 2.5:1: a prompt
+       inside an empty field, which 1.4.3 leaves out. */
+    --sp-text-primary:     var(--sp-primitive-midnight);
+    --sp-text-secondary:   var(--sp-primitive-grey-mid);
+    --sp-text-tertiary:    var(--sp-primitive-grey-label);
+    --sp-text-placeholder: var(--sp-primitive-grey-faint);
+    --sp-text-disabled:    var(--sp-primitive-grey-faint);
+    --sp-text-on-accent:   var(--sp-primitive-white);
+    --sp-text-on-dark:     var(--sp-primitive-violet-ink);
 
-       The tone text values below are measured the same way: each against its
-       own 12-14% tint composited over --sp-bg-base, the darkest ground a badge
-       lands on. The lowest in the family is 4.8:1. They are separate from the
-       tone fills because a fill that reads well as a 2px bar is far too light
-       to be 11px text on a tint of itself. */
-    --sp-text-primary:   var(--sp-primitive-brand-700);
-    --sp-text-secondary: var(--sp-primitive-brand-500);
-    --sp-text-tertiary:  oklch(0.520 0 0);
-    --sp-text-disabled:  var(--sp-primitive-brand-300);
-    --sp-text-on-accent: var(--sp-primitive-white);
-    --sp-text-on-dark:   var(--sp-primitive-brand-50);
-
-    --sp-interactive:   var(--sp-primitive-accent-navy);
-    --sp-accent:        var(--sp-primitive-accent-navy);
-    --sp-accent-hover:  var(--sp-primitive-accent-purple);
-    /* Dynapps CTAs are a navy fill that turns purple on hover; the logo's
-       red-orange gradient stays in the mark and never reaches a control. Navy
-       clears 4.5:1 as text and behind --sp-text-on-accent on every ground, so
-       --sp-accent-text and --sp-accent-fill are the brand value itself. */
-    --sp-accent-text:   var(--sp-primitive-accent-navy);
-    --sp-accent-fill:   var(--sp-primitive-accent-navy);
-    --sp-accent-dim:    color-mix(in oklch, var(--sp-accent) 10%, transparent);
+    /* Violet carries the CTA, the link, the active item and a type icon. 5.6:1 on white both as
+       ink and under white ink, so the same value writes a label and fills a button; the hover is
+       the gradient's first stop, 7.3:1. */
+    --sp-interactive:   var(--sp-primitive-violet);
+    --sp-accent:        var(--sp-primitive-violet);
+    --sp-accent-hover:  var(--sp-primitive-violet-deep);
+    --sp-accent-text:   var(--sp-primitive-violet);
+    /* Phase 11 (B06): violet words on the violet tint (a selected chip, an accent badge). The violet
+       is 5.6:1 on white but 4.2 on its own 9% tint (axe, /admin/users); the deep violet is 7.3:1 on
+       white and stays above 5.8 on a 12% tint. */
+    --sp-accent-ink:    var(--sp-primitive-violet-deep);
+    --sp-accent-fill:   var(--sp-primitive-violet);
+    --sp-accent-dim:    color-mix(in oklch, var(--sp-accent) 9%, transparent);
     --sp-accent-strong: color-mix(in oklch, var(--sp-accent) 18%, transparent);
-    --sp-accent-surface: color-mix(in oklch, var(--sp-accent) 6%, var(--sp-bg-surface));
+    /* The AI box's paper, #FBF8FF, mixed rather than written so it follows the accent. */
+    --sp-accent-surface: color-mix(in oklch, var(--sp-accent) 3.5%, var(--sp-bg-surface));
+    --sp-accent-border:  var(--sp-primitive-violet-200);
 
-    --sp-success: var(--sp-primitive-green-500);
-    --sp-success-dim: color-mix(in oklch, var(--sp-success) 14%, transparent);
-    --sp-success-strong: oklch(0.480 0.120 149);
+    /* The mark's gradient. In the avatar and the brand lockup only. */
+    --sp-brand-gradient: linear-gradient(45deg, var(--sp-primitive-grad-1) 0%, var(--sp-primitive-grad-2) 60%, var(--sp-primitive-grad-3) 100%);
 
-    --sp-warning: var(--sp-primitive-amber-500);
-    --sp-warning-dim: color-mix(in oklch, var(--sp-warning) 14%, transparent);
-    --sp-warning-strong: oklch(0.500 0.100 82);
-    --sp-bg-warning: color-mix(in oklch, var(--sp-warning) 10%, var(--sp-bg-surface));
+    --sp-success:        var(--sp-primitive-green);
+    --sp-success-dim:    color-mix(in oklch, var(--sp-success) 10%, transparent);
+    --sp-success-text:   var(--sp-primitive-green-deep);
+    --sp-success-strong: var(--sp-success-text);
+    /* Connected: a 7px dot with a 4px halo at 10%. Its own value, brighter than success, because a
+       live dot reads as light and not as a tick. 2.6:1 — never text. */
+    --sp-online:         var(--sp-primitive-green-bright);
+    --sp-online-dim:     color-mix(in oklch, var(--sp-online) 10%, transparent);
+    --sp-dot-size:       7px;
 
-    --sp-info: var(--sp-primitive-blue-500);
-    --sp-info-strong: oklch(0.500 0.140 259);
-    --sp-danger: var(--sp-primitive-red-500);
-    --sp-danger-dim: color-mix(in oklch, var(--sp-danger) 12%, transparent);
-    --sp-danger-strong: oklch(0.505 0.140 25);
+    /* The tint is mixed from the lighter amber, which is what the mockup tints with; the ochre
+       outlines and icons it and never writes it. */
+    --sp-warning:        var(--sp-primitive-ochre);
+    --sp-warning-dim:    color-mix(in oklch, var(--sp-primitive-amber) 12%, transparent);
+    --sp-warning-text:   var(--sp-primitive-ochre-deep);
+    --sp-warning-strong: var(--sp-warning-text);
+    --sp-bg-warning:     color-mix(in oklch, var(--sp-primitive-amber) 12%, var(--sp-bg-surface));
+
+    /* Error. The fill is the companion, not Elena's red: white on #E5343A is 4.3:1, so a
+       destructive button labelled in white has to sit on #C80321 (6.0:1). The red itself still
+       dots, outlines and tints. */
+    --sp-danger:        var(--sp-primitive-red);
+    --sp-danger-dim:    color-mix(in oklch, var(--sp-danger) 10%, transparent);
+    --sp-danger-text:   var(--sp-primitive-red-deep);
+    --sp-danger-strong: var(--sp-danger-text);
+    --sp-danger-fill:   var(--sp-primitive-red-deep);
+
+    --sp-info:        var(--sp-primitive-blue);
+    --sp-info-strong: color-mix(in oklch, var(--sp-info) 70%, var(--sp-primitive-midnight));
+    --sp-info-dim:    color-mix(in oklch, var(--sp-info) 10%, transparent);
+
     --sp-border-primary: color-mix(in oklch, var(--sp-accent) 30%, var(--sp-border-default));
 
-    --sp-focus-ring: color-mix(in oklch, var(--sp-accent) 55%, transparent);
+    /* Focus is an outline plus a halo: 2px violet offset 2px, and the 4px ring in
+       --sp-shadow-focus-ring. */
+    --sp-focus-ring: var(--sp-accent);
 
-    --sp-sidebar-bg: var(--sp-primitive-brand-50);
-    --sp-sidebar-border: var(--sp-primitive-brand-200);
-    --sp-sidebar-text: var(--sp-primitive-brand-500);
-    --sp-sidebar-text-muted: var(--sp-primitive-brand-400);
-    --sp-sidebar-text-hover: var(--sp-primitive-brand-700);
-    --sp-sidebar-hover-bg: var(--sp-primitive-brand-100);
-    --sp-sidebar-active-bg: color-mix(in oklch, var(--sp-accent) 8%, transparent);
-    --sp-sidebar-active-color: var(--sp-accent-text);
+    /* A transparent control darkens rather than taking a fill, so the same hover works on the
+       card, on mist and on a tint. The navigation uses a lighter one because its items sit on
+       mist, where 6% already reads as a pressed state. */
+    --sp-hover-bg: color-mix(in oklch, var(--sp-primitive-midnight) 6%, transparent);
+
+    /* A table row under the pointer. Opaque on purpose, unlike --sp-hover-bg: a row hover is drawn
+       on the cells, and a translucent darkening stacked with the one the sticky actions column
+       repaints showed as a seam down the right edge of every table. #FAFAFC is the mockup's, two
+       points off white — enough to follow a row across twelve columns, not enough to read as a
+       selection, which is --sp-accent-dim and means something else (G71). */
+    --sp-bg-row-hover: var(--sp-primitive-row);
+
+    /* The sidebar is the window ground with no fill of its own; the active item is the white card
+       that the panel is made of, which is what makes it read as selected without a tint. */
+    --sp-sidebar-bg: var(--sp-bg-base);
+    --sp-sidebar-border: var(--sp-border-default);
+    --sp-sidebar-text: var(--sp-primitive-midnight-soft);
+    --sp-sidebar-text-muted: var(--sp-text-tertiary);
+    --sp-sidebar-text-hover: var(--sp-text-primary);
+    --sp-sidebar-hover-bg: color-mix(in oklch, var(--sp-primitive-midnight) 5%, transparent);
+    --sp-sidebar-active-bg: var(--sp-bg-surface);
+    --sp-sidebar-active-color: var(--sp-text-primary);
+    --sp-sidebar-active-icon: var(--sp-accent);
 
     --sp-section-dashboard: var(--sp-accent);
-    --sp-section-users:     oklch(0.55 0.22 295);
+    --sp-section-users:     var(--sp-accent);
     --sp-section-plugins:   var(--sp-info);
     --sp-section-skills:    var(--sp-success);
     --sp-section-export:    var(--sp-warning);
     --sp-section-audit:     var(--sp-danger);
-    --sp-section-dashboard-dim: color-mix(in oklch, var(--sp-section-dashboard) 14%, transparent);
-    --sp-section-users-dim: color-mix(in oklch, var(--sp-section-users) 14%, transparent);
-    --sp-section-plugins-dim: color-mix(in oklch, var(--sp-section-plugins) 14%, transparent);
-    --sp-section-skills-dim: color-mix(in oklch, var(--sp-section-skills) 14%, transparent);
-    --sp-section-export-dim: color-mix(in oklch, var(--sp-section-export) 14%, transparent);
-    --sp-section-audit-dim: color-mix(in oklch, var(--sp-section-audit) 14%, transparent);
+    --sp-section-dashboard-dim: color-mix(in oklch, var(--sp-section-dashboard) 12%, transparent);
+    --sp-section-users-dim: color-mix(in oklch, var(--sp-section-users) 12%, transparent);
+    --sp-section-plugins-dim: color-mix(in oklch, var(--sp-section-plugins) 12%, transparent);
+    --sp-section-skills-dim: color-mix(in oklch, var(--sp-section-skills) 12%, transparent);
+    --sp-section-export-dim: color-mix(in oklch, var(--sp-section-export) 12%, transparent);
+    --sp-section-audit-dim: color-mix(in oklch, var(--sp-section-audit) 12%, transparent);
     --sp-section-color: var(--sp-accent);
 
-    /* The federated-identity button must carry the provider's own brand blue;
-       it is the one colour in the product we do not get to choose. */
-    --sp-sso-brand: oklch(0.663 0.147 235);
+    --sp-sso-brand: var(--sp-primitive-sso-blue);
     --sp-sso-brand-hover: color-mix(in oklch, var(--sp-sso-brand) 88%, var(--sp-primitive-black));
 }
 

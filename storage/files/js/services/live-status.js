@@ -38,7 +38,7 @@ export const createLiveStatus = (root, { onToggle }) => {
   };
 
   const paint = () => {
-    for (const name of STATES) root.classList.toggle(`sp-live--${name}`, state === name);
+    for (const name of STATES) root.classList.toggle(`sp-live-indicator--${name}`, state === name);
     if (text) text.textContent = label();
   };
 

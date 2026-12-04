@@ -131,8 +131,8 @@
     color: var(--sp-text-tertiary);
     font-size: var(--sp-text-2xs);
     font-weight: var(--sp-font-semibold);
-    letter-spacing: var(--sp-tracking-wide);
-    text-transform: uppercase;
+    letter-spacing: var(--sp-tracking-normal);
+    text-transform: none;
 }
 
 .sp-p-report__fact dd {
@@ -172,7 +172,7 @@
 
     .sp-p-report__facts {
         box-shadow: none;
-        border: 1px solid #ccc;
+        border: 1px solid var(--sp-border-default);
     }
 
     /* A4 is too narrow for two tables side by side at a readable size. */

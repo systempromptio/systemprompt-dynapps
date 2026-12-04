@@ -20,9 +20,17 @@
 --}}
 <aside class="sp-admin-sidebar" id="sp-admin-sidebar">
     <button class="sp-sidebar-close-btn" type="button" aria-label="Close menu">&times;</button>
-    <a href="/admin" class="sp-admin-sidebar-brand" aria-label="{{default branding.domain "dynapps.es"}} - Go to admin">
-        <img src="{{default branding.logo_light "/files/images/logo.svg"}}" alt="{{default branding.domain "dynapps.es"}}" class="sp-admin-logo sp-admin-logo--light" />
-        <img src="{{default branding.logo_dark "/files/images/logo-white.svg"}}" alt="{{default branding.domain "dynapps.es"}}" class="sp-admin-logo sp-admin-logo--dark" />
+    {{!--
+      The mark: one SVG (the isotype, decision 5) plus plain text, so a later rename is a text edit
+      and an asset swap, not a second image to keep in sync. "Dynapps" + "Governance" is provisional
+      (decision 5 supersedes decision 1's "DynGovern"): Marketing has not named this console yet.
+    --}}
+    <a href="/admin" class="sp-admin-sidebar-brand" aria-label="Dynapps Governance, go to the console home ({{default branding.domain "dynapps.es"}})">
+        <img src="/files/images/dynwork-symbol.svg" alt="" class="sp-admin-logo-mark" aria-hidden="true" />
+        <span class="sp-admin-sidebar-brand__text">
+            <span class="sp-admin-sidebar-brand__name">Dynapps</span>
+            <span class="sp-admin-sidebar-brand__subtitle">Governance</span>
+        </span>
     </a>
     <nav aria-label="Admin navigation" data-nav>
         {{#if current_user.is_console}}
@@ -387,5 +395,12 @@
         {{/if}}
     </nav>
 
-    <p class="sp-nav-version">v{{app_version}}</p>
+    {{!-- G47: the signed-in person over the release, instead of the version alone. --}}
+    <div class="sp-nav-version">
+        <div class="sp-avatar sp-avatar--md sp-avatar--tone-{{avatar_tone current_user.username}}" aria-hidden="true">{{initials current_user.username}}</div>
+        <div class="sp-nav-version__text">
+            <p class="sp-nav-version__name">{{current_user.username}}</p>
+            <p class="sp-nav-version__meta">{{#if current_user.is_platform_admin}}Platform admin{{else if current_user.is_admin}}Admin{{else}}Member{{/if}} &middot; v{{app_version}}</p>
+        </div>
+    </div>
 </aside>

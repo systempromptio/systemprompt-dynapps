@@ -30,7 +30,7 @@
     font-weight: var(--sp-font-semibold);
     line-height: var(--sp-leading-snug);
     color: var(--sp-text-primary);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 
 .sp-connect-health__next {
@@ -84,8 +84,8 @@
 .sp-connect-health__stat dt {
     font-size: var(--sp-text-2xs);
     font-weight: var(--sp-font-semibold);
-    letter-spacing: var(--sp-tracking-wide);
-    text-transform: uppercase;
+    letter-spacing: var(--sp-tracking-normal);
+    text-transform: none;
     color: var(--sp-text-tertiary);
 }
 
@@ -93,9 +93,9 @@
     margin: 0;
     font-size: var(--sp-text-xl);
     font-weight: var(--sp-font-semibold);
-    line-height: 1;
+    line-height: var(--sp-leading-tight);
     color: var(--sp-text-primary);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 
 .sp-p-connectors__message { margin-block: 0 var(--sp-space-3); }
@@ -106,7 +106,7 @@
 
 .sp-connector-group + .sp-connector-group { margin-top: var(--sp-density-section); }
 
-.sp-connector-group[data-group="quiet"] .sp-connector { opacity: 0.82; }
+.sp-connector-group[data-group="quiet"] .sp-connector { --sp-connector-quiet-dim: 0.82; opacity: var(--sp-connector-quiet-dim); }
 
 }
 

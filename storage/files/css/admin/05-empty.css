@@ -1,12 +1,17 @@
 @layer components {
 
+/* G75. Nothing here, said quietly: 28px of padding, centred, grey, 12.5px, and no decorative
+   icon. Twelve of the console's 56 routes have no rows on a fresh instance, so this is a
+   first-class state and not an afterthought — but it is also the state a reader should be able to
+   skip past, which is why it is a line of text and not an illustration. */
+
 .sp-empty {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: var(--sp-space-1);
-    padding: var(--sp-space-8) var(--sp-space-4);
+    padding: var(--sp-space-7) var(--sp-space-4);
     text-align: center;
     color: var(--sp-text-tertiary);
     font-size: var(--sp-text-sm);
@@ -16,7 +21,7 @@
 
 .sp-empty__title {
     font-size: var(--sp-text-base);
-    font-weight: var(--sp-font-semibold);
+    font-weight: var(--sp-font-medium);
     color: var(--sp-text-secondary);
 }
 
@@ -27,13 +32,13 @@
     text-align: left;
 }
 
-/* A section whose absence is the normal case: one quiet line under the
-   section head, so a page of empty sections reads as a checklist, not a void. */
+/* A section whose absence is the normal case: one quiet line under the section head, so a page of
+   empty sections reads as a checklist, not a void. */
 .sp-empty--compact {
     align-items: flex-start;
     padding: var(--sp-space-3) var(--sp-space-4);
     text-align: left;
-    border: 1px dashed var(--sp-border-default);
+    border: 1px solid var(--sp-border-default);
     border-radius: var(--sp-radius-md);
 }
 
@@ -44,9 +49,8 @@
 
 @layer responsive {
 
-/* A centred empty state sized for a desktop fold filled half a phone screen
-   with white space; the inline and compact variants already fit and keep
-   their own padding. */
+/* A centred empty state sized for a desktop fold filled half a phone screen with white space; the
+   inline and compact variants already fit and keep their own padding. */
 @media (max-width: 48rem) {
     .sp-empty:not(.sp-empty--inline, .sp-empty--compact) {
         padding: var(--sp-space-5) var(--sp-space-3);

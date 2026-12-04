@@ -1,31 +1,37 @@
 @layer components {
 
+/* G81: a file category is a label, not a heading. */
 .sp-skill-file-category {
     font-size: var(--sp-text-xs);
-    font-weight: 700;
-    color: var(--sp-text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-weight: var(--sp-font-normal);
+    color: var(--sp-text-tertiary);
     padding: var(--sp-space-2) var(--sp-space-3);
     margin-top: var(--sp-space-2);
 }
 
+/* G66, the hash: a short mono value as a chip-grey pill with a 6px corner — the smallest corner in
+   the console, because a hash is read as a token and not as a box. Tabular, so a column of them
+   lines up. */
 .sp-code-inline {
-    background: var(--sp-bg-surface-raised);
-    padding: 0.125rem var(--sp-space-2);
+    font-family: var(--sp-font-mono);
+    font-size: var(--sp-text-2xs);
+    font-weight: var(--sp-font-medium);
+    font-variant-numeric: tabular-nums;
+    padding: var(--sp-space-05) var(--sp-space-15);
     border-radius: var(--sp-radius-xs);
-    font-size: var(--sp-text-xs);
+    background: var(--sp-bg-chip);
+    color: var(--sp-text-primary);
 }
 
 .sp-code-block {
     margin: 0;
-    padding: var(--sp-space-3);
-    background: var(--sp-bg-surface-raised);
-    border: 1px solid var(--sp-border-subtle);
+    padding: var(--sp-space-3) var(--sp-space-4);
+    background: var(--sp-bg-chip);
+    border: 0;
     border-radius: var(--sp-radius-md);
     font-family: var(--sp-font-mono);
-    font-size: var(--sp-text-xs);
-    line-height: 1.5;
+    font-size: var(--sp-text-sm);
+    line-height: var(--sp-leading-relaxed);
     color: var(--sp-text-secondary);
     white-space: pre-wrap;
     word-break: break-word;
@@ -38,23 +44,22 @@
 }
 
 .sp-section__foot a {
-    color: var(--sp-info-strong);
+    color: var(--sp-accent-text);
+    text-decoration: none;
 }
+
+.sp-section__foot a:hover { text-decoration: underline; }
 
 .is-clickable {
     cursor: pointer;
 }
-
-}
-
-@layer components {
 
 .sp-table__cell--flush {
     padding: 0;
 }
 
 .sp-col-chevron {
-    width: 32px;
+    width: 2rem;
 }
 
 }

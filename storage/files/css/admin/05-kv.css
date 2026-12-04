@@ -1,41 +1,87 @@
 @layer components {
 
-/* A record's facts as a definition list: one row per fact, label left, value
-   right, an optional action beside the value. A table for six fixed rows spent
-   a header and an empty actions column on what is a list. */
+/* A record's facts as a definition list: the mockup's `dl` — the label in a fixed 150px column,
+   the value immediately after it, 12.5px, six points between rows. A table for six fixed rows
+   spent a header and an empty actions column on what is a list.
+ 
+   The label column is fixed and the value is left-aligned against it. It used to be
+   `justify-content: space-between` with the value flush right, which on a drawer 460px wide put
+   eight values on eight different left edges — the reader's eye had to find each one. One column
+   for the questions and one for the answers is what makes a list of facts readable at a glance,
+   and it is also what lets a value carry a badge or a chip without the pill drifting across the
+   row as the text beside it changes length. */
 
 .sp-kv-list {
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-space-2);
+    display: grid;
+    gap: var(--sp-space-15);
 }
 
 .sp-kv-row {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--sp-space-3);
+    align-items: baseline;
+    gap: var(--sp-space-2);
     font-size: var(--sp-text-sm);
+    min-width: 0;
 }
 
 .sp-kv-row dt {
+    flex: none;
+    inline-size: 9.375rem;
     color: var(--sp-text-tertiary);
-    flex-shrink: 0;
 }
 
 .sp-kv-row dd {
     margin: 0;
-    color: var(--sp-text-primary);
-    text-align: right;
     min-width: 0;
+    color: var(--sp-text-primary);
     overflow-wrap: anywhere;
 }
 
+/* A value that carries a pill, a chip or a copy button rather than plain text. Centred on the
+   line, because a badge aligned on its own baseline sits a point low beside the label. */
 .sp-kv-row__value {
     display: inline-flex;
     align-items: center;
-    gap: var(--sp-space-3);
+    gap: var(--sp-space-15);
+    flex-wrap: wrap;
+}
+
+/* Narrow: the mockup's `.cx dt`, for a list inside a card that is itself in a column — a
+   connector's facts beside its logo, where 150px of label leaves the value no room. */
+.sp-kv-list--narrow .sp-kv-row dt { inline-size: 5.625rem; }
+
+/* Stacked: the mockup's `.meta`, where the facts are laid out as a grid of small blocks instead of
+   a column of rows — a routine's schedule, owner and last run across the top of its card. The
+   label sits above its value and the fixed column goes away, because there is no column to line
+   up with. */
+.sp-kv-list--stacked {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--sp-density-gap);
+}
+
+.sp-kv-list--stacked .sp-kv-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-space-05);
+}
+
+.sp-kv-list--stacked .sp-kv-row dt { inline-size: auto; }
+
+}
+
+@layer responsive {
+
+/* On a phone 150px of a 358px card is 42% of the row spent on the label. The list stacks instead,
+   which is the same shape the --stacked variant draws on purpose. */
+@media (max-width: 48rem) {
+    .sp-kv-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+    }
+
+    .sp-kv-row dt { inline-size: auto; }
 }
 
 }

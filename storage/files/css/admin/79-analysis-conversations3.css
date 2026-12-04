@@ -99,7 +99,7 @@
     padding: 0 var(--sp-space-2);
     border-radius: var(--sp-radius-sm);
     font-size: var(--sp-text-xs);
-    line-height: 1.6;
+    line-height: var(--sp-leading-relaxed);
 }
 .sp-aconv-tag {
     color: var(--sp-text-secondary);
@@ -118,6 +118,6 @@
 }
 a.sp-aconv-skill:hover,
 a.sp-aconv-skill:focus-visible {
-    text-decoration: underline;
+    text-decoration: var(--sp-link-decoration);
 }
 }

@@ -1,7 +1,7 @@
 @layer components {
 
 .sp-p-mcp__rate {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 
 .sp-p-mcp__rate--ok {

@@ -1,57 +1,120 @@
 @layer tokens {
+
+/* Colour that stands for a datum: a chart series, a bar, a progress fill, a group label, a rank.
+   The redesign narrows this a long way. One chart per screen, drawn in violet; a bar at rest is the
+   palest violet and only lights up under the pointer; a group label in the sidebar is grey, not one
+   of seven colours. What is left of the wider palette is for a chart that genuinely plots several
+   series at once, and it is Elena's palette rotated, not a second set of colours. */
+
 :root {
-    --sp-chart-purple: oklch(0.55 0.22 295);
-    --sp-chart-blue:   oklch(0.62 0.18 260);
-    --sp-chart-green:  oklch(0.69 0.17 165);
-    --sp-chart-amber:  oklch(0.76 0.16 75);
-    --sp-chart-red:    oklch(0.63 0.21 25);
-    --sp-chart-cyan:   oklch(0.72 0.12 200);
-    --sp-chart-indigo: oklch(0.57 0.18 280);
+    /* A series. The first is the accent, which is the only one most screens use. */
+    --sp-chart-purple: var(--sp-accent);
+    --sp-chart-indigo: var(--sp-primitive-violet-deep);
+    --sp-chart-green:  var(--sp-success);
+    --sp-chart-amber:  var(--sp-warning);
+    --sp-chart-red:    var(--sp-danger);
+    --sp-chart-cyan:   var(--sp-online);
+    --sp-chart-blue:   var(--sp-info);
+    /* The two warm hues the mockup's own multi-series chart plots beside the violet: the
+       distribution ring is #951CF3, #FF575D, #FF7E23 and its legend dots repeat them in that order.
+       They are the second and third stops of the mark's gradient, which is why three slices of one
+       chart read as one family rather than as a traffic light — and it is also why they appear
+       nowhere else: the gradient belongs to the brand, and a control may not wear it (spec §2.2).
+       3.0:1 and 2.4:1 on white: an arc, a bar and a dot, never a word. */
+    --sp-chart-carmine:   var(--sp-primitive-carmine);
+    --sp-chart-tangerine: var(--sp-primitive-tangerine);
 
-    --sp-progress-green-from: oklch(0.69 0.17 165);
-    --sp-progress-green-to:   oklch(0.78 0.16 165);
-    --sp-progress-amber-from: oklch(0.76 0.16 75);
-    --sp-progress-amber-to:   oklch(0.83 0.16 85);
-    --sp-progress-red-from:   oklch(0.63 0.21 25);
-    --sp-progress-red-to:     oklch(0.70 0.17 20);
+    /* The order a chart hands colours out in. Every multi-series chart in the console — the
+       distribution ring, the line chart's legend, the waterfall's phases — reads this ramp instead
+       of picking from the seven names above, so two charts on one page cannot disagree about what
+       the first series looks like, and a theme that rotates the hues rotates every chart at once.
+       Violet, carmine and tangerine first, because those are the three the mockup draws; the status
+       hues follow, for the rare chart that plots more than three things at a time. */
+    --sp-chart-series-1: var(--sp-chart-purple);
+    --sp-chart-series-2: var(--sp-chart-carmine);
+    --sp-chart-series-3: var(--sp-chart-tangerine);
+    --sp-chart-series-4: var(--sp-chart-green);
+    --sp-chart-series-5: var(--sp-chart-amber);
+    --sp-chart-series-6: var(--sp-chart-indigo);
+    --sp-chart-series-7: var(--sp-chart-cyan);
+    /* A legend's swatch and a tooltip's key: a 7px round dot, the mockup's `.leg i`. */
+    --sp-chart-swatch-size: 7px;
+    /* A bar chart: pale violet at rest, lit under the pointer, and the grid and axis labels that
+       sit behind it. */
+    --sp-chart-bar:       var(--sp-primitive-violet-100);
+    --sp-chart-bar-hover: var(--sp-primitive-violet-300);
+    --sp-chart-grid:      var(--sp-border-default);
+    --sp-chart-axis:      var(--sp-text-placeholder);
+    /* An area chart: a 2px violet stroke over its own 10% wash. */
+    --sp-chart-stroke: var(--sp-accent);
+    --sp-chart-fill:   color-mix(in oklch, var(--sp-accent) 10%, transparent);
 
-    /* Sidebar group labels sit on --sp-sidebar-bg at 11px uppercase, so every
-       one of them is body text for contrast purposes and clears 4.5:1 there. */
-    --sp-nav-label-1: oklch(0.535 0.130 52);
-    --sp-nav-label-2: oklch(0.535 0.110 300);
-    --sp-nav-label-3: oklch(0.520 0.095 255);
-    --sp-nav-label-4: oklch(0.515 0.115 160);
-    --sp-nav-label-5: oklch(0.530 0.105 85);
-    --sp-nav-label-6: oklch(0.525 0.110 200);
-    --sp-nav-label-7: oklch(0.530 0.120 20);
+    /* A progress or share bar is 6px of one colour on the chip grey. The three pairs are kept as
+       pairs because a few bars still name a gradient; both stops are the same value, so they draw
+       flat. */
+    --sp-progress-track: var(--sp-bg-chip);
+    --sp-progress-green-from: var(--sp-success);
+    --sp-progress-green-to:   var(--sp-success);
+    --sp-progress-amber-from: var(--sp-warning);
+    --sp-progress-amber-to:   var(--sp-warning);
+    --sp-progress-red-from:   var(--sp-danger);
+    --sp-progress-red-to:     var(--sp-danger);
 
-    --sp-feed-purple: oklch(0.55 0.22 295);
-    --sp-feed-cyan:   oklch(0.72 0.12 200);
-    --sp-feed-indigo: oklch(0.57 0.18 280);
-    --sp-feed-gold:   oklch(0.76 0.16 75);
-    --sp-badge-purple: oklch(0.68 0.16 295);
-    --sp-badge-purple-dim: color-mix(in oklch, oklch(0.68 0.16 295) 15%, transparent);
+    /* A sidebar group label is 11.5px grey with no uppercase and no tracking. The seven colours
+       are gone; the names stay for the seven groups that ask for one (G38). */
+    --sp-nav-label-1: var(--sp-text-tertiary);
+    --sp-nav-label-2: var(--sp-text-tertiary);
+    --sp-nav-label-3: var(--sp-text-tertiary);
+    --sp-nav-label-4: var(--sp-text-tertiary);
+    --sp-nav-label-5: var(--sp-text-tertiary);
+    --sp-nav-label-6: var(--sp-text-tertiary);
+    --sp-nav-label-7: var(--sp-text-tertiary);
 
-    --sp-rank-tier-1-color: oklch(0.72 0.03 250);
-    --sp-rank-tier-1-bg:    oklch(0.50 0.03 250);
-    --sp-rank-tier-2-color: oklch(0.70 0.14 250);
-    --sp-rank-tier-2-bg:    oklch(0.55 0.14 250);
-    --sp-rank-tier-3-color: oklch(0.78 0.16 165);
-    --sp-rank-tier-3-bg:    oklch(0.58 0.16 165);
-    --sp-rank-tier-4-color: oklch(0.68 0.16 295);
-    --sp-rank-tier-4-bg:    oklch(0.55 0.16 295);
-    --sp-rank-tier-5-color: oklch(0.76 0.16 75);
-    --sp-rank-tier-5-bg:    oklch(0.56 0.16 75);
-    --sp-rank-tier-6-color: oklch(0.65 0.20 345);
-    --sp-rank-tier-6-bg:    oklch(0.52 0.18 345);
-    --sp-rank-tier-7-color: oklch(0.70 0.18 45);
-    --sp-rank-tier-7-bg:    oklch(0.55 0.18 45);
-    --sp-rank-tier-8-color: oklch(0.55 0.22 295);
-    --sp-rank-tier-8-bg:    oklch(0.45 0.20 295);
-    --sp-rank-tier-9-color: oklch(0.72 0.12 200);
-    --sp-rank-tier-9-bg:    oklch(0.52 0.14 200);
-    --sp-rank-tier-10-color: oklch(0.82 0.17 95);
-    --sp-rank-tier-10-bg:    oklch(0.58 0.17 95);
+    /* An activity feed's marker. Four hues off the same palette. */
+    --sp-feed-purple: var(--sp-accent);
+    --sp-feed-cyan:   var(--sp-online);
+    --sp-feed-indigo: var(--sp-primitive-violet-deep);
+    --sp-feed-gold:   var(--sp-warning);
+
+    --sp-badge-purple: var(--sp-accent);
+    --sp-badge-purple-dim: var(--sp-accent-dim);
+    --sp-badge-accent-bg: var(--sp-accent-dim);
+    --sp-badge-accent-fg: var(--sp-accent-text);
+    --sp-badge-warning-bg: var(--sp-warning-dim);
+    --sp-badge-warning-fg: var(--sp-warning-text);
+    --sp-badge-danger-bg: var(--sp-danger-dim);
+    --sp-badge-danger-fg: var(--sp-danger-text);
+    --sp-badge-success-bg: var(--sp-success-dim);
+    --sp-badge-success-fg: var(--sp-success-text);
+    --sp-badge-neutral-bg: var(--sp-bg-chip);
+    --sp-badge-neutral-fg: var(--sp-text-secondary);
+
+    --sp-rarity-epic-bg: var(--sp-accent-dim);
+    --sp-rarity-epic-fg: var(--sp-accent-text);
+
+    /* Ten tiers for a leaderboard. The ramp walks the palette rather than the colour wheel: the
+       low tiers are grey, the middle ones the status colours, the top ones the brand's own. Each
+       -color is text on white and each -bg is a fill under white, so both clear AA. */
+    --sp-rank-tier-1-color: var(--sp-text-secondary);
+    --sp-rank-tier-1-bg:    var(--sp-primitive-grey-mid);
+    --sp-rank-tier-2-color: var(--sp-info-strong);
+    --sp-rank-tier-2-bg:    var(--sp-info-strong);
+    --sp-rank-tier-3-color: var(--sp-success-text);
+    --sp-rank-tier-3-bg:    var(--sp-success-text);
+    --sp-rank-tier-4-color: var(--sp-accent-text);
+    --sp-rank-tier-4-bg:    var(--sp-accent-text);
+    --sp-rank-tier-5-color: var(--sp-warning-text);
+    --sp-rank-tier-5-bg:    var(--sp-warning-text);
+    --sp-rank-tier-6-color: var(--sp-danger-text);
+    --sp-rank-tier-6-bg:    var(--sp-danger-text);
+    --sp-rank-tier-7-color: var(--sp-primitive-violet-deep);
+    --sp-rank-tier-7-bg:    var(--sp-primitive-violet-deep);
+    --sp-rank-tier-8-color: var(--sp-primitive-violet-deep);
+    --sp-rank-tier-8-bg:    var(--sp-primitive-violet-deep);
+    --sp-rank-tier-9-color: var(--sp-primitive-midnight-soft);
+    --sp-rank-tier-9-bg:    var(--sp-primitive-midnight-soft);
+    --sp-rank-tier-10-color: var(--sp-text-primary);
+    --sp-rank-tier-10-bg:    var(--sp-primitive-midnight);
 
     --sp-rank-1-color: var(--sp-rank-tier-1-color);
     --sp-rank-2-color: var(--sp-rank-tier-1-color);
@@ -78,15 +141,5 @@
     --sp-rank-5-ladder-bg: var(--sp-rank-tier-3-bg);
     --sp-rank-7-ladder-bg: var(--sp-rank-tier-4-bg);
     --sp-rank-10-ladder-bg: var(--sp-rank-tier-7-bg);
-
-    --sp-rarity-epic-bg: color-mix(in oklch, oklch(0.60 0.20 295) 15%, transparent);
-    --sp-rarity-epic-fg: oklch(0.65 0.20 295);
-
-    --sp-badge-accent-bg: color-mix(in oklch, var(--sp-accent) 8%, var(--sp-bg-surface));
-    --sp-badge-accent-fg: var(--sp-accent-hover);
-    --sp-badge-warning-bg: color-mix(in oklch, var(--sp-warning) 8%, var(--sp-bg-surface));
-    --sp-badge-warning-fg: oklch(0.52 0.10 80);
-    --sp-badge-danger-bg: color-mix(in oklch, var(--sp-danger) 8%, var(--sp-bg-surface));
-    --sp-badge-danger-fg: oklch(0.48 0.12 20);
 }
 }

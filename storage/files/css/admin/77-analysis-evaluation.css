@@ -21,11 +21,11 @@
 .sp-eval-kpi dd {
     margin: 0;
     font-size: var(--sp-text-lg);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 .sp-eval-delta {
     font-size: var(--sp-text-xs);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 .sp-eval-delta--good {
     color: var(--sp-success-strong);

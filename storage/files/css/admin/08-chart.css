@@ -1,8 +1,19 @@
 @layer components {
 
-.sp-kpi--danger .sp-kpi__value { color: var(--sp-danger-strong); }
 
-.sp-kpi--warning .sp-kpi__value { color: var(--sp-warning-strong); }
+
+/* The chart panel, the distribution ring and the latency histogram. G73 and G74: a chart is drawn
+   in the brand's own hues over a hairline grid, and each of these is a shared partial, so its look
+   is written here once rather than on the pages that happen to draw it.
+ 
+   What used to be in 08-waterfall.css and is not any more: that file carried a second copy of the
+   panel, the panel title, the histogram and its two labels — plus a second definition of
+   .sp-badge--ok/--warn/--err and of .is-disabled. Bundle order gave every one of them to the copy,
+   so the console's badge was the bordered one this redesign replaced, and the histogram was being
+   laid out by the vertical design the markup stopped rendering: a 140px flex row with the labels
+   positioned absolutely outside the grid rows they belong to. The file held no .sp-waterfall rule
+   at all — the waterfall itself is 08-chart2.css and 08-waterfall2.css — so it is gone, and this
+   is the one owner (decision 15, G74). */
 
 .sp-requests-charts {
     display: grid;
@@ -16,9 +27,9 @@
     flex-direction: column;
     gap: var(--sp-space-3);
     background: var(--sp-bg-surface);
-    border: 1px solid var(--sp-border-subtle);
-    border-radius: var(--sp-corners-md);
-    padding: var(--sp-space-5);
+    border: 1px solid var(--sp-border-default);
+    border-radius: var(--sp-radius-lg);
+    padding: var(--sp-space-4) calc(var(--sp-space-4) + var(--sp-space-05));
     min-width: 0;
 }
 
@@ -26,10 +37,15 @@
     margin-block: var(--sp-space-6);
 }
 
+
+/* G81. A panel's title is a card heading: 15px Midnight at weight 500, the same as
+   .sp-section__title, not a tracked-out grey capital. */
 .sp-requests-charts__title {
-    font-size: var(--sp-text-sm);
-    font-weight: 600;
-    color: var(--sp-text-secondary);
+    font-size: var(--sp-text-md);
+    font-weight: var(--sp-font-medium);
+    letter-spacing: var(--sp-tracking-normal);
+    text-transform: none;
+    color: var(--sp-text-primary);
     margin: 0 0 var(--sp-space-3);
 }
 
@@ -51,24 +67,37 @@
     text-overflow: ellipsis;
 }
 
+
+/* G72's track and fill: 6px of chip grey with the bar on top of it. The track was a 12px
+   color-mix on the darkest brand step, which at 6% of Midnight is a cool grey the palette does not
+   contain; --sp-progress-track is the chip grey every other bar in the console sits on. */
 .sp-latency-histogram__track {
     grid-column: 2;
     grid-row: 1;
-    height: 0.75rem;
-    border-radius: var(--sp-radius-sm);
-    background: color-mix(in oklch, var(--sp-warm-900) 6%, transparent);
+    height: var(--sp-space-15);
+    border-radius: var(--sp-radius-xs);
+    background: var(--sp-progress-track);
 }
 
+
+/* G73. A bar at rest is the palest violet and the busiest bin is the accent itself, so the shape
+   of the distribution is read from one hue's two ends rather than from two unrelated colours. It
+   was Elena's blue — which the mockup has no bar in — over a violet peak. */
 .sp-latency-histogram__fill {
     display: block;
     width: var(--v, 0%);
     height: 100%;
-    border-radius: var(--sp-radius-sm);
-    background: var(--sp-chart-blue);
+    border-radius: var(--sp-radius-xs);
+    background: var(--sp-chart-bar);
+    transition: background var(--sp-duration-fast) var(--sp-ease-out);
+}
+
+.sp-latency-histogram__row:hover .sp-latency-histogram__fill {
+    background: var(--sp-chart-bar-hover);
 }
 
 .sp-latency-histogram__row--peak .sp-latency-histogram__fill {
-    background: var(--sp-accent-fill);
+    background: var(--sp-chart-series-1);
 }
 
 .sp-latency-histogram__count {
@@ -108,7 +137,7 @@
 
 .sp-timeseries__title {
     font-size: var(--sp-text-sm);
-    font-weight: 600;
+    font-weight: var(--sp-font-medium);
     color: var(--sp-text-primary);
 }
 }
@@ -133,5 +162,7 @@
 .sp-latency-histogram__row:hover {
     background: color-mix(in oklch, var(--sp-accent) 5%, transparent);
 }
+
+
 
 }

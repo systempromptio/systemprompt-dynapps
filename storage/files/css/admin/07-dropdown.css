@@ -1,5 +1,10 @@
 @layer components {
 
+/* The portalled menu. A menu anchored inside a scrolling table is clipped by the table; this one is
+   appended to a fixed portal at the document root and positioned by dropdown.js, so it escapes
+   every clipping ancestor. Its look is the popup menu's (G77, 07-dialog.css), which also styles
+   the rows of both. */
+
 .sp-dropdown-portal {
     position: fixed;
     top: 0;
@@ -17,12 +22,13 @@
     visibility: visible;
     transform: translateY(0);
     pointer-events: auto;
+    min-width: 13rem;
+    max-width: 20rem;
+    padding: var(--sp-space-15);
     background: var(--sp-bg-surface-overlay);
-    border: 1px solid var(--sp-border-default);
-    border-radius: var(--sp-radius-md);
+    border: 0;
+    border-radius: var(--sp-radius-xl);
     box-shadow: var(--sp-shadow-lg);
-    min-width: 140px;
-    padding: var(--sp-space-1) 0;
     z-index: var(--sp-z-dropdown);
 }
 

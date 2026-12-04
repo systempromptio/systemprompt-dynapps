@@ -1,8 +1,75 @@
 @layer base {
 
-input[type="checkbox"] {
-    accent-color: var(--sp-accent-text);
+/* The browser's own form chrome, pointed at the palette. Everything a native control draws itself —
+   a checkbox's tick, a select's list, the focus ring on anything focusable — is set once here, so a
+   control nobody styled still belongs to this design. */
+
+/* G-check. The checkbox and the radio are drawn, not left to the browser: a 17px box with a 5px
+   corner (a circle for the radio) and the field's strong-line edge; on hover the edge goes violet,
+   checked it fills violet with a white tick (or dot) that pops in. Same in every row, form and
+   dialog, because it is styled here and not by the page. */
+input[type="checkbox"],
+input[type="radio"] {
+    appearance: none;
+    flex: none;
+    inline-size: var(--sp-control-size);
+    block-size: var(--sp-control-size);
+    margin: 0;
+    vertical-align: middle;
+    display: inline-grid;
+    place-content: center;
+    background-color: var(--sp-bg-surface);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 0% 0%;
+    border: 1.5px solid var(--sp-border-strong);
+    border-radius: var(--sp-radius-xs);
     cursor: pointer;
+    transition:
+        background-color var(--sp-duration-fast) var(--sp-ease-out),
+        border-color var(--sp-duration-fast) var(--sp-ease-out),
+        background-size var(--sp-duration-fast) var(--sp-ease-press),
+        box-shadow var(--sp-duration-fast) var(--sp-ease-out);
+}
+
+input[type="radio"] {
+    border-radius: var(--sp-radius-full);
+}
+
+input[type="checkbox"]:hover:not(:disabled),
+input[type="radio"]:hover:not(:disabled) {
+    border-color: var(--sp-accent);
+    box-shadow: 0 0 0 3px var(--sp-accent-dim);
+}
+
+input[type="checkbox"]:checked,
+input[type="checkbox"]:indeterminate {
+    background-color: var(--sp-accent);
+    border-color: var(--sp-accent);
+    background-image: var(--sp-check-mark);
+    background-size: 100% 100%;
+}
+
+input[type="checkbox"]:indeterminate {
+    background-image: var(--sp-check-indeterminate);
+}
+
+input[type="radio"]:checked {
+    border-color: var(--sp-accent);
+    border-width: 5px;
+}
+
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled {
+    background-color: var(--sp-bg-chip);
+    border-color: var(--sp-border-default);
+    cursor: default;
+}
+
+input[type="checkbox"]:checked:disabled,
+input[type="radio"]:checked:disabled {
+    background-color: var(--sp-text-disabled);
+    border-color: var(--sp-text-disabled);
 }
 
 select {
@@ -15,24 +82,18 @@ select option {
     color: var(--sp-text-primary);
 }
 
+/* G60. One focus treatment: a 2px violet outline held 2px off the control. The old pair of rings
+   drawn as a box-shadow could not be seen on a filled button and was clipped by every ancestor
+   with `overflow: hidden`; an outline is neither. */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--sp-bg-canvas), 0 0 0 4px color-mix(in oklch, var(--sp-accent) 50%, transparent);
-}
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}
-
-.sp-skeleton__text { color: var(--sp-text-secondary); padding: var(--sp-space-4); }
-
-@keyframes shimmer {
-    0% { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+    outline: var(--sp-focus-ring-width) solid var(--sp-focus-ring);
+    outline-offset: var(--sp-focus-ring-offset);
 }
 
 .sp-shell {

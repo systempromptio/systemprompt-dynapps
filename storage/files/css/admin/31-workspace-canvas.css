@@ -48,7 +48,7 @@
   box-shadow: var(--sp-doc-shadow);
   font-size: var(--sp-text-2xs);
   font-weight: var(--sp-font-semibold);
-  line-height: 1.25;
+  line-height: var(--sp-leading-snug);
   text-align: start;
   vertical-align: top;
 }
@@ -57,7 +57,7 @@
 
 .sp-ws--slides .sp-ws__outline-link[aria-current="true"] {
   outline: 3px solid var(--sp-office-slides);
-  outline-offset: 1px;
+  outline-offset: var(--sp-focus-ring-offset-tight);
 }
 
 .sp-ws--sheet .sp-ws__format { background: var(--sp-office-sheets-tint); color: var(--sp-office-sheets-ink); }

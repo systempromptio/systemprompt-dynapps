@@ -26,8 +26,8 @@
 .sp-aconvd-facts dt {
     font-size: var(--sp-text-xs);
     color: var(--sp-text-tertiary);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
 }
 .sp-aconvd-facts dd {
     margin: 0;
@@ -58,7 +58,7 @@
 .sp-aconvd-judge__num {
     font-size: var(--sp-text-3xl);
     font-weight: var(--sp-font-bold);
-    line-height: 1;
+    line-height: var(--sp-leading-none);
 }
 .sp-aconvd-judge--ok .sp-aconvd-judge__num { color: var(--sp-success-strong); }
 .sp-aconvd-judge--warn .sp-aconvd-judge__num { color: var(--sp-warning-strong); }

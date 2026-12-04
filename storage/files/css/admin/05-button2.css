@@ -1,0 +1,123 @@
+/* The button's variants and states, split out of 05-button.css to hold the 200-line limit; loads
+   right after it. */
+
+@layer components {
+
+/* G58. Destructive: filled, because deleting is an action and not a note about one. The fill is
+--sp-danger-fill, not Elena's bright red, which carries white at only 4.3:1; the red itself still
+   dots, rings and tints (decision 22). */
+.sp-btn--danger {
+    background: var(--sp-danger-fill);
+    color: var(--sp-text-on-accent);
+    box-shadow: none;
+}
+
+.sp-btn--danger:hover {
+    background: color-mix(in oklch, var(--sp-danger-fill) 88%, var(--sp-primitive-black));
+    box-shadow: none;
+}
+
+/* The quiet destructive: a ringed pill that only turns red on hover, for a delete that sits in a
+   row of neutral actions. */
+.sp-btn--outline-danger {
+    background: var(--sp-bg-surface);
+    color: var(--sp-danger-text);
+    box-shadow: inset 0 0 0 1px var(--sp-border-strong);
+}
+
+.sp-btn--outline-danger:hover {
+    background: var(--sp-danger-dim);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--sp-danger) 40%, transparent);
+}
+
+/* Accent ink on a ring: the second-most-important action on a page that already spent its violet
+   fill. */
+.sp-btn--outline-primary,
+.sp-btn--view {
+    background: var(--sp-bg-surface);
+    color: var(--sp-accent-text);
+    box-shadow: inset 0 0 0 1px var(--sp-accent-border);
+}
+
+.sp-btn--outline-primary:hover,
+.sp-btn--view:hover { background: var(--sp-accent-dim); }
+
+/* G59, the bare one: no fill and no ring until the pointer is on it, which is what a button inside
+   a dense table row or a card header has to be. */
+.sp-btn--ghost {
+    background: transparent;
+    color: var(--sp-text-secondary);
+    box-shadow: none;
+}
+
+.sp-btn--ghost:hover {
+    background: var(--sp-hover-bg);
+    color: var(--sp-text-primary);
+    box-shadow: none;
+}
+
+/* The link that happens to be a button: the mockup's `.lnk`. */
+.sp-btn--tertiary {
+    min-height: 0;
+    padding: 0;
+    gap: var(--sp-space-1);
+    background: transparent;
+    color: var(--sp-accent-text);
+    box-shadow: none;
+}
+
+.sp-btn--tertiary:hover {
+    background: transparent;
+    color: var(--sp-accent-hover);
+    text-decoration: underline;
+}
+
+/* G58. A button that cannot be pressed says so in grey, and keeps the default cursor rather than a
+   "no" sign: nothing is forbidden, there is simply nothing to do yet. */
+.sp-btn:disabled,
+.sp-btn[aria-disabled="true"] {
+    background: var(--sp-border-default);
+    color: var(--sp-text-placeholder);
+    box-shadow: none;
+    cursor: default;
+}
+
+.sp-btn:disabled:hover,
+.sp-btn[aria-disabled="true"]:hover { background: var(--sp-border-default); }
+
+.sp-btn:disabled:active { transform: none; }
+
+/* G59. The three sizes the mockup draws: 36px for a page action, 30px for a toolbar, 28px for a
+   control inside a card header or a table row. */
+.sp-btn--sm {
+    min-height: 1.875rem;
+    padding: 0 var(--sp-space-3);
+    font-size: var(--sp-text-sm);
+}
+
+.sp-btn--xs {
+    min-height: 1.75rem;
+    padding: 0 var(--sp-space-3);
+    font-size: var(--sp-text-xs);
+}
+
+/* Icon only: a square, so a row of them is a row of equal targets. */
+.sp-btn--icon {
+    min-width: 2.125rem;
+    min-height: 2.125rem;
+    padding: 0;
+    border-radius: var(--sp-radius-sm);
+}
+
+.sp-btn--sm.sp-btn--icon,
+.sp-btn--xs.sp-btn--icon {
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+}
+
+.sp-btn--files {
+    flex-shrink: 0;
+    align-self: flex-start;
+}
+
+}

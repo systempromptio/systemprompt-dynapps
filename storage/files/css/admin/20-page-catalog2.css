@@ -55,14 +55,8 @@
     background: var(--sp-bg-surface-alt);
 }
 
-.sp-table__link {
-    color: var(--sp-accent-text);
-    font-weight: var(--sp-font-medium);
-    text-decoration: none;
-}
-
-.sp-table__link:hover {
-    text-decoration: underline;
-}
+/* `.sp-table__link` used to be redeclared here, in violet, which made the catalogue the one place
+   in the console where a row's name was a coloured link. It is the table's own class and
+   06-table.css owns it: Midnight ink, violet on hover. */
 
 }

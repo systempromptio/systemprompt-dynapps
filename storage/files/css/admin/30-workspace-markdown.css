@@ -40,7 +40,7 @@
 
 .sp-doc-md__link {
   color: var(--sp-accent-text);
-  text-decoration: underline;
+  text-decoration: var(--sp-link-decoration);
 }
 
 .sp-doc-thread__system {

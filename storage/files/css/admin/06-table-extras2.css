@@ -2,33 +2,35 @@
 
 @layer components {
 
+/* G64's text half under its old name. `sp-entity-row` is the component — a type glyph, the name at
+   weight 500, a grey second line — and these three classes are the same two lines without the
+   glyph, in five page templates the plan freezes (access-control, group-detail, roles,
+   skills-contexts, devices). They cannot be renamed without editing those templates, so instead
+   they take the entity row's exact values: whatever moves there moves here, and the console has
+   one way of naming a person rather than two that nearly match.
+ 
+   The email was 0.78em of its cell, which on the dense listings resolved to 9px. The scale's own
+   12px is the floor for a line a reader is expected to read. */
 .sp-user-cell-text {
     display: inline-flex;
     flex-direction: column;
-    line-height: 1.2;
+    line-height: var(--sp-leading-snug);
     min-width: 0;
 }
 
 .sp-user-cell-name {
     color: var(--sp-text-primary);
-    font-weight: 500;
+    font-weight: var(--sp-font-medium);
 }
 
 .sp-user-cell-email {
-    font-size: 0.78em;
+    font-size: var(--sp-text-xs);
     color: var(--sp-text-tertiary);
-    margin-top: 0.1rem;
 }
 
 .sp-table__el td.sp-col-model,
 .sp-table__el td.sp-col-client {
     white-space: nowrap;
-}
-
-.sp-pagination__info {
-    font-size: var(--sp-text-sm);
-    color: var(--sp-text-tertiary);
-    font-variant-numeric: tabular-nums;
 }
 
 .sp-session-current {

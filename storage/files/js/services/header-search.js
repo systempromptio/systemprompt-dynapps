@@ -97,15 +97,30 @@ const focusOnSlash = (input) => (event) => {
   input.select();
 };
 
+// G51: Cmd/Ctrl+K reaches the search box from anywhere, typing included — unlike "/", which backs
+// off the moment focus is already in a field.
+const focusOnCombo = (input) => (event) => {
+  if (!(event.metaKey || event.ctrlKey)) return;
+  event.preventDefault();
+  input.focus();
+  input.select();
+};
+
 const bindKeys = (input, list) => {
   input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      if (list.isOpen()) {
+        event.stopPropagation();
+        list.close();
+      } else {
+        input.blur();
+      }
+      return;
+    }
     if (!list.isOpen()) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       list.move(event.key === 'ArrowDown' ? 1 : -1);
-    } else if (event.key === 'Escape') {
-      event.stopPropagation();
-      list.close();
     }
   });
 };
@@ -159,6 +174,7 @@ export const initHeaderSearch = () => {
   bindKeys(input, list);
   bindToggle(form, input);
   onKey('/', focusOnSlash(input));
+  onKey('k', focusOnCombo(input));
   on('click', '[data-action="header-search-pick"]', (e, item) => {
     e.preventDefault();
     window.location.assign(item.dataset.url);

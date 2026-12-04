@@ -25,16 +25,21 @@
 .sp-section__title {
     margin: 0;
     font-size: var(--sp-text-md);
-    font-weight: var(--sp-font-semibold);
+    font-weight: var(--sp-font-medium);
     line-height: var(--sp-leading-snug);
     color: var(--sp-text-primary);
 }
 
+/* G81. The mockup's `.cnt`: 12px grey at weight 400, a hair's breadth after the title. It was
+   11.5px uppercase bold with 0.06em of tracking, which made the count shout louder than the
+   heading it qualifies — and a count is the quietest fact on a card. Tabular, because a heading
+   that re-centres itself as 9 becomes 10 is a heading that moves while you read it. */
 .sp-section__count {
-    font-size: var(--sp-text-2xs);
-    font-weight: var(--sp-font-semibold);
-    letter-spacing: var(--sp-tracking-wide);
-    text-transform: uppercase;
+    margin-inline-start: calc(var(--sp-space-1) - var(--sp-space-3));
+    font-size: var(--sp-text-xs);
+    font-weight: var(--sp-font-normal);
+    letter-spacing: var(--sp-tracking-normal);
+    text-transform: none;
     color: var(--sp-text-tertiary);
     font-variant-numeric: tabular-nums;
 }

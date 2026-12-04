@@ -1,197 +1,125 @@
+
+/* The field. A 12px corner, a #DAD9E0 edge — the one border in the console that is darker than a
+   card's, because it is the edge of something you can type in — 9px/12px of padding, and on focus
+   the edge goes violet with a 4px halo around it.
+ 
+   A select is a pill, not a box: it is a choice among things that exist, where a text field is an
+   empty space you fill. That difference is the whole reason the two shapes differ, and it is why
+   the select carries its own chevron (the native one sits in a square well that fights the pill).
+ 
+   Two groups of selectors, because the console has two generations of form markup —
+   `.sp-form-group` (label + control, one per row) and `.sp-form-field` (the primitives every edit
+   form is built from). Both are styled here, identically, so a page does not have to know which
+   one it inherited. */
+ 
+ 
+
+
+
+
+/* The field's focus is the border plus the halo, so the outline the base layer draws on everything
+   else would be a third ring; it is replaced rather than added. */
+
+
+/* A choice among things that exist: the pill, with its own chevron where the native well was.
+   `.sp-select` is the same control used on its own (25 of them: Drive's sort, the dialogs, the
+   toolbars); it had no rule outside the toolbar and fell back to the browser's box. */
+
+
+
+
+
+/* Every select draws the same chevron, inset from the edge, whatever class it carries. The console
+   has several generations of select markup (.sp-select, .sp-filter-select, .sp-search-input on a
+   select, bare selects), and the ones on the native appearance put the browser's arrow flush
+   against the right edge. Longhands only, and specific enough to beat a class rule's `background`
+   shorthand: a class may still choose the fill, never drop the chevron or its inset. */
+
+/* Bare controls (no class: a page wrote an <input> or <select> and nothing else) get the field
+   above at zero specificity, so any class or context still decides; without this they render as
+   the browser's default box, the one control in the console that ignores the kit. */
+
+
+/* A button that is working: the label goes out and the ring turns in its place, so the button keeps
+   its width and the row does not reflow mid-submit. */
+
+
+
+/* The field primitives every edit form is built from. They used to live on the user-detail page
+   under a page-scoped prefix, which left the same markup on the gateway and access-control pages
+   unstyled. */
+
+
+
+
+
+
+/* iOS Safari zooms the page into any focused control whose text is under 16px and never zooms back
+   out, so every control in the shell reads at least 1rem on a phone and is tall enough to hit with
+   a thumb. */
+
+
 @layer components {
-
 .sp-form-group {
-    margin-bottom: var(--sp-space-5);
-    border-radius: var(--sp-radius-sm);
+    margin-bottom: var(--sp-space-4);
 }
-
-.sp-form-group label {
+.sp-form-group label,
+.sp-form-label {
     display: block;
-    font-size: var(--sp-text-sm);
-    font-weight: 500;
-    color: var(--sp-text-secondary);
     margin-bottom: var(--sp-space-1);
+    font-size: var(--sp-text-sm);
+    font-weight: var(--sp-font-normal);
+    color: var(--sp-text-secondary);
 }
-
 .sp-form-group input,
 .sp-form-group select,
-.sp-form-group textarea {
+.sp-form-group textarea,
+.sp-form-field input:not([type="checkbox"], [type="radio"]),
+.sp-form-field select,
+.sp-form-field textarea,
+.sp-field-input,
+:where(.sp-shell__main) :where(input:not([class]):not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="reset"]), select:not([class]), textarea:not([class])) {
     width: 100%;
-    background: var(--sp-bg-base);
-    border: 1px solid var(--sp-border-default);
-    border-radius: var(--sp-radius-sm);
-    padding: var(--sp-space-2) var(--sp-space-3);
-    color: var(--sp-text-primary);
-    font-size: var(--sp-text-base);
-    font-family: inherit;
-    outline: none;
-    transition: border-color var(--sp-duration-fast), box-shadow var(--sp-duration-fast);
     box-sizing: border-box;
+    padding: var(--sp-space-2) var(--sp-space-3);
+    background: var(--sp-bg-input);
+    border: 1px solid var(--sp-border-strong);
+    border-radius: var(--sp-radius-md);
+    color: var(--sp-text-primary);
+    font-family: inherit;
+    font-size: var(--sp-text-base);
+        border-color var(--sp-duration-fast) var(--sp-ease-out),
+        box-shadow var(--sp-duration-focus) var(--sp-ease-out);
 }
-
 .sp-form-group input:focus-visible,
 .sp-form-group select:focus-visible,
-.sp-form-group textarea:focus-visible {
+.sp-form-group textarea:focus-visible,
+.sp-form-field input:not([type="checkbox"], [type="radio"]):focus-visible,
+.sp-form-field select:focus-visible,
+.sp-form-field textarea:focus-visible,
+.sp-field-input:focus-visible,
+:where(.sp-shell__main) :where(input:not([class]):not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="reset"]), select:not([class]), textarea:not([class])):focus-visible {
+    outline: none;
     border-color: var(--sp-accent);
-    outline: 2px solid var(--sp-accent-dim);
-    outline-offset: -1px;
+    box-shadow: var(--sp-shadow-focus-ring);
 }
-
 .sp-form-group input::placeholder,
-.sp-form-group textarea::placeholder {
-    color: var(--sp-text-disabled);
+.sp-form-group textarea::placeholder,
+.sp-form-field input::placeholder,
+.sp-form-field textarea::placeholder,
+.sp-field-input::placeholder,
+:where(.sp-shell__main) :where(input:not([class]):not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="reset"]), select:not([class]), textarea:not([class]))::placeholder {
+    color: var(--sp-text-placeholder);
 }
-
-.sp-form-group textarea {
-    min-height: 80px;
-    resize: vertical;
-}
-
-.sp-form-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-space-3);
-    margin-top: var(--sp-space-6);
-    padding-top: var(--sp-space-5);
-    border-top: 1px solid var(--sp-border-subtle);
-}
-
-.sp-btn[aria-busy="true"] {
-    position: relative;
-    color: transparent;
-    pointer-events: none;
-}
-
-.sp-btn[aria-busy="true"]::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: 1.125em;
-    height: 1.125em;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    border-radius: var(--sp-radius-full);
-    animation: spin 0.6s linear infinite;
-    color: var(--sp-text-on-accent);
-}
-
-.sp-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.sp-field-input {
-    width: 100%;
-    padding: var(--sp-space-2) var(--sp-space-3);
-    font-size: var(--sp-text-sm);
+.sp-select {
+    box-sizing: border-box;
+    border: 1px solid var(--sp-border-strong);
+    color: var(--sp-text-primary);
     font-family: inherit;
-    color: var(--sp-text-primary);
-    background: var(--sp-bg-surface);
-    border: 1px solid var(--sp-border-default);
-    border-radius: var(--sp-corners-sm);
-    transition: border-color var(--sp-duration-fast);
 }
-.sp-field-input:focus { outline: none; border-color: var(--sp-accent); box-shadow: 0 0 0 2px color-mix(in oklch, var(--sp-accent) 20%, transparent); }
-
-
-/* The field primitives every edit form is built from. They used to live on the
-   user-detail page under a page-scoped prefix, which left the same markup on
-   the gateway and access-control pages unstyled. */
-.sp-form-field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-space-1);
-    min-width: 0;
+.sp-select:focus-visible {
+    outline: none;
+    border-color: var(--sp-accent);
+    box-shadow: var(--sp-shadow-focus-ring);
 }
-
-.sp-form-field--inline {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--sp-space-2);
-    align-self: end;
-}
-
-.sp-form-field--readonly { color: var(--sp-text-tertiary); }
-
-.sp-form-label {
-    font-size: var(--sp-text-xs);
-    font-weight: 600;
-    color: var(--sp-text-secondary);
-}
-
-.sp-form-field input:not([type="checkbox"]):not([type="radio"]),
-.sp-form-field select,
-.sp-form-field textarea {
-    width: 100%;
-    padding: var(--sp-space-2) var(--sp-space-3);
-    border: 1px solid var(--sp-border-default);
-    border-radius: var(--sp-radius-sm);
-    background: var(--sp-bg-surface);
-    color: var(--sp-text-primary);
-    font: inherit;
-    font-size: var(--sp-text-sm);
-    transition: border-color var(--sp-duration-fast);
-}
-
-.sp-form-field input:disabled,
-.sp-form-field select:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-}
-
-.sp-form-status {
-    font-size: var(--sp-text-sm);
-    color: var(--sp-text-tertiary);
-}
-
-}
-
-@layer responsive {
-
-/* iOS Safari zooms the page into any focused control whose text is under
-   16px and never zooms back out, so every control in the shell reads at
-   least 1rem on a phone and is tall enough to hit with a thumb. */
-@media (max-width: 48rem) {
-    .sp-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-    .sp-shell select,
-    .sp-shell textarea {
-        font-size: max(1rem, var(--sp-text-base));
-        min-height: 44px;
-    }
-
-    .sp-form-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .sp-form-field--inline {
-        flex-wrap: wrap;
-        align-self: stretch;
-    }
-
-    .sp-form-actions {
-        flex-wrap: wrap;
-    }
-
-    .sp-form-actions .sp-btn {
-        flex: 1 1 100%;
-        justify-content: center;
-        min-width: 0;
-        min-height: 44px;
-    }
-
-    /* A long value (a hash, a URL) beside its label squeezed the label to a
-       sliver, so on a phone the label sits above the value it names. */
-    .sp-kv-row {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--sp-space-1);
-    }
-
-    .sp-kv-row dd {
-        text-align: left;
-        max-width: 100%;
-    }
-}
-
 }

@@ -12,6 +12,17 @@
     grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
 }
 
+/* The same folds the shared KPI grid takes, restated for this page's own grid. They used to sit in
+   05-kpi.css, which made a kit stylesheet the second place `.sp-p-overview__kpis` was defined; a
+   page's grid is the page's to decide. */
+@media (max-width: 48rem) {
+    .sp-p-overview__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 22rem) {
+    .sp-p-overview__kpis { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Six charts on one x axis, always three to a row so the six read as two
    bands — volume, models, clients / tokens, work, latency — never six thin
    strips across an ultrawide. They fold to two, then one. The card has a
@@ -45,11 +56,23 @@
     box-shadow: var(--sp-shadow-card);
 }
 
+/* The phone fold for this page's chart card and its two-up row. Both used to sit in
+   08-chart-mobile.css, which made a kit stylesheet the second place each was defined. */
+@media (max-width: 48rem) {
+    .sp-p-overview__chart {
+        block-size: auto;
+        min-block-size: 18rem;
+        overflow: visible;
+    }
+
+    .sp-p-overview__two-up { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Unattributed is a real row with no page behind it, so it reads as a value
    rather than as a link that lost its href. */
 .sp-p-overview__unattributed {
     color: var(--sp-text-tertiary);
-    font-style: italic;
+    font-style: var(--sp-emphasis-style);
 }
 
 /* Two panels to a row. A dashboard read in one column spends its fold on
