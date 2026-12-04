@@ -278,6 +278,8 @@ mod boot_fixture;
 #[cfg(test)]
 mod config_gateway_pure;
 #[cfg(test)]
+mod design_rules;
+#[cfg(test)]
 mod frontend_standards;
 #[cfg(test)]
 mod gates_check_claude_code_version;
