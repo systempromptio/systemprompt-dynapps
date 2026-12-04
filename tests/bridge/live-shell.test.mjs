@@ -43,8 +43,9 @@ const prompts = (answers = {}) => {
     consented,
     consent: async (servers, call) => { asked.push(['consent', servers]); consented.push(call); return answers.consent ?? true; },
     confirm: async (call) => { asked.push(['confirm', call]); return answers.confirm ?? true; },
+    link: async (url) => { asked.push(['link', url]); return answers.link ?? true; },
     panel: async () => { asked.push(['panel']); },
-    busy: () => false,
+    busy: () => answers.busy ?? false,
   };
 };
 
@@ -100,7 +101,7 @@ test('MCP Apps: ui/initialize is answered, tools/call runs on the one server dec
     bridge: {
       served: () => [],
       serverOf: (tool) => (tool === 'search' ? 'odoo' : null),
-      handle: async (method, params) => { calls.push([method, params]); return { content: [{ type: 'text', text: 'hit' }] }; },
+      handle: async (method, params) => { calls.push([method, params]); return method === 'link.open' ? { opened: true } : { content: [{ type: 'text', text: 'hit' }] }; },
     },
     onSize: () => {},
     onActivity: () => {},
@@ -108,14 +109,55 @@ test('MCP Apps: ui/initialize is answered, tools/call runs on the one server dec
   route({ source: frame, data: { jsonrpc: '2.0', id: 1, method: 'ui/initialize', params: {} } });
   route({ source: frame, data: { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'search', arguments: { q: 'acme' } } } });
   route({ source: frame, data: { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'unknown' } } });
-  route({ source: frame, data: { jsonrpc: '2.0', id: 4, method: 'ui/open-link', params: {} } });
+  route({ source: frame, data: { jsonrpc: '2.0', id: 4, method: 'ui/download-file', params: {} } });
   await new Promise((resolve) => setImmediate(resolve));
   const byId = Object.fromEntries(frame.posted.map((message) => [message.id, message]));
   assert.equal(byId[1].result.protocolVersion, '2026-01-26');
+  assert.deepEqual(byId[1].result.hostCapabilities, { openLinks: {} }, 'the host says it opens links');
   assert.deepEqual(calls, [['mcp.callTool', { server: 'odoo', tool: 'search', input: { q: 'acme' } }]]);
   assert.deepEqual(byId[2].result, { content: [{ type: 'text', text: 'hit' }] });
   assert.equal(byId[3].error.code, -32602);
   assert.equal(byId[4].error.code, -32601);
+});
+
+test('MCP Apps: ui/open-link goes to the bridge, and answers -32000 when the link stays closed', async () => {
+  const frame = { posted: [], postMessage(message) { this.posted.push(message); } };
+  const outcomes = [{ opened: true }, { opened: false }, Promise.reject({ code: 'bad_request', message: 'only an http or https link without credentials can be opened' })];
+  const handled = [];
+  const route = createRouter({
+    frame: () => frame,
+    bridge: { served: () => [], serverOf: () => null, handle: async (method, params) => { handled.push([method, params]); return outcomes.shift(); } },
+    onSize: () => {},
+    onActivity: () => {},
+  });
+  route({ source: frame, data: { jsonrpc: '2.0', id: 1, method: 'ui/open-link', params: { url: 'https://example.test/' } } });
+  route({ source: frame, data: { jsonrpc: '2.0', id: 2, method: 'ui/open-link', params: { url: 'https://example.test/' } } });
+  route({ source: frame, data: { jsonrpc: '2.0', id: 3, method: 'ui/open-link', params: { url: 'javascript:alert(1)' } } });
+  await new Promise((resolve) => setImmediate(resolve));
+  const byId = Object.fromEntries(frame.posted.map((message) => [message.id, message]));
+  assert.deepEqual(handled[0], ['link.open', { url: 'https://example.test/' }]);
+  assert.deepEqual(byId[1].result, {}, 'an opened link answers the empty result');
+  assert.deepEqual(byId[2].error, { code: -32000, message: 'Link opening denied by user' });
+  assert.equal(byId[3].error.code, -32000);
+  assert.match(byId[3].error.message, /http or https/);
+});
+
+test('a link the page asks to open is shown to the viewer whole, and only a web link is', async () => {
+  const run = await bridgeWith({}, {});
+  assert.deepEqual(await run.bridge.handle('link.open', { url: 'https://www.odoo.com/documentation/19.0/', shift: true }), { opened: true });
+  assert.deepEqual(run.asked, [['link', 'https://www.odoo.com/documentation/19.0/']]);
+  const refused = ['javascript:alert(1)', 'data:text/html,x', 'file:///etc/passwd', 'https://user:secret@example.test/', '/relative', 7, undefined, `https://example.test/${'x'.repeat(5000)}`];
+  for (const url of refused) {
+    await assert.rejects(run.bridge.handle('link.open', { url }), { code: 'bad_request' }, String(url).slice(0, 40));
+  }
+  assert.equal(run.asked.length, 1, 'nothing refused reaches the viewer');
+  assert.equal(run.calls.filter((call) => call.url.includes('/mcp/')).length, 0, 'opening a link calls no broker route');
+
+  const closed = await bridgeWith({}, { link: false });
+  assert.deepEqual(await closed.bridge.handle('link.open', { url: 'https://example.test/' }), { opened: false });
+  const busy = await bridgeWith({}, { busy: true });
+  await assert.rejects(busy.bridge.handle('link.open', { url: 'https://example.test/' }), { code: 'unavailable' });
+  assert.deepEqual(busy.asked, [], 'a link asked while another prompt is open is not queued');
 });
 
 test('a first call asks the viewer for the connector once, records the grant, then runs', async () => {
@@ -274,6 +316,11 @@ class Drawn {
 
   showModal() { this.opened = true; }
 
+  close(value) {
+    this.returnValue = value;
+    this.listeners.close();
+  }
+
   remove() { this.removed = true; }
 
   text() { return [this.textContent || '', ...this.children.map((child) => child.text())].filter(Boolean).join(' | '); }
@@ -328,4 +375,25 @@ test('the consent prompt, the confirmation and the panel name each server, never
   assert.deepEqual(rows.labels(), ['Access to Dynapps Odoo', 'Access to dynbrain']);
   await drawn.answer('close');
   await panel;
+});
+
+test('the link prompt shows the whole address and opens it only through its own link, in a new tab', async (t) => {
+  const drawn = drawnPrompts();
+  t.after(drawn.restore);
+  const url = 'https://example.test/a?b=1';
+
+  const kept = drawn.prompts.link(url);
+  await settled();
+  const dialog = drawn.root.children.at(-1);
+  assert.match(dialog.text(), /Open this link\? \| The page links to: \| https:\/\/example\.test\/a\?b=1/);
+  const follow = dialog.children[0].children.at(-1).children.at(-1);
+  assert.equal(follow.tag, 'a');
+  assert.deepEqual([follow.href, follow.target, follow.rel], [url, '_blank', 'noopener noreferrer']);
+  await drawn.answer('cancel');
+  assert.equal(await kept, false, 'Cancel opens nothing');
+
+  const opened = drawn.prompts.link(url);
+  await settled();
+  drawn.root.children.at(-1).children[0].children.at(-1).children.at(-1).listeners.click();
+  assert.equal(await opened, true, 'following the link closes the prompt as opened');
 });
