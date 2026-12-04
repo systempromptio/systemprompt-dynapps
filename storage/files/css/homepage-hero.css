@@ -83,10 +83,14 @@ body.home main {
   color: var(--sp-home-ink);
 }
 
-.home-brand__lockup {
-  height: 26px;
-  width: auto;
-}
+.home-brand { gap: 10px; }
+
+.home-brand__mark { width: 30px; height: 30px; flex: none; }
+
+/* The console's own name, as the admin sidebar draws it: Dynapps over Governance. */
+.home-brand__text { display: flex; flex-direction: column; line-height: 1.1; }
+.home-brand__name { font-weight: var(--sp-font-weight-medium); font-size: var(--sp-home-text-sub); }
+.home-brand__sub { font-size: var(--sp-home-text-xs); color: var(--sp-home-text-3); margin-top: 3px; }
 
 .home-nav {
   margin-left: auto;
@@ -293,7 +297,7 @@ body.home .home-os:hover { background: var(--sp-home-chip); color: var(--sp-home
 }
 
 .home-shot__brand { display: flex; align-items: center; gap: 7px; padding: 2px 6px 10px; }
-.home-shot__brand b { font-weight: var(--sp-font-weight-medium); font-size: var(--sp-home-text-md); }
+.home-shot__wordmark { height: 13px; width: auto; color: var(--sp-home-ink); }
 
 .home-shot__new {
   display: flex;

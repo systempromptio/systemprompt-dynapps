@@ -29,6 +29,9 @@ pub struct LandingHero {
     pub badge: Option<String>,
     #[serde(default)]
     pub badge_text: Option<String>,
+    /// Where the badge leads: the release page, which lists every build.
+    #[serde(default)]
+    pub badge_url: Option<String>,
     pub title: String,
     #[serde(default)]
     pub title_highlight: Option<String>,

@@ -172,4 +172,5 @@ fn the_shipped_homepage_yaml_is_the_landing_page() {
     let systems: Vec<&str> = landing.downloads.platforms.iter().map(|p| p.os.as_str()).collect();
     assert_eq!(systems, ["mac", "win", "linux"]);
     assert!(landing.downloads.platforms.iter().all(|p| !p.url.is_empty()));
+    assert!(landing.hero.badge_url.is_some_and(|u| u.contains("dynwork-desktop")));
 }

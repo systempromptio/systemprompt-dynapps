@@ -18,10 +18,11 @@ landing:
 
   hero:
     badge: "Nuevo"
-    badge_text: "Dynwork 0.10 ya disponible"
+    badge_text: "Descarga la última versión de Dynwork"
+    badge_url: "https://github.com/dynapps-es/dynwork-desktop/releases/latest"
     title: "Toda la IA de Dynapps, en un"
     title_highlight: "solo sitio"
-    subtitle: "Instala Dynwork, entra con tu cuenta de empresa y ten tus skills, agentes, Odoo y DynBrain listos desde el primer minuto."
+    subtitle: "Instala Dynwork, entra con tu cuenta de empresa y ten tus skills, agentes, conectores y DynBrain listos desde el primer minuto."
     download_label: "Descargar para"
     secondary:
       label: "Cómo empezar"
@@ -56,8 +57,8 @@ landing:
         title: "Tus skills y agentes"
         description: "Los mismos en Dynwork, Claude Code y Cowork, siempre en su última versión."
       - icon: connectors
-        title: "Odoo y DynBrain conectados"
-        description: "La IA trabaja con tus datos reales, con tu usuario y tus permisos."
+        title: "Tus herramientas conectadas"
+        description: "DynBrain y tus conectores, con tus datos reales, tu usuario y tus permisos."
       - icon: shield
         title: "Seguro y con registro"
         description: "Cada petición pasa por la pasarela de Dynapps: nada sale de lo acordado."
@@ -65,27 +66,29 @@ landing:
         title: "Uso y coste a la vista"
         description: "Ves lo que usas y lo que cuesta, por persona y por proyecto."
 
-  # G88. The version and the links are data: when Dynwork ships, this block changes, not the page.
+  # G88. The links point at the latest GitHub release of dynapps-es/dynwork-desktop, whose asset names carry no
+  # version: a new Dynwork changes nothing here. Intel Macs, ARM Linux, .deb and .rpm are on the release page
+  # the «Descarga la última versión» pill opens.
   downloads:
     title: "Descarga Dynwork"
-    subtitle: "Versión 0.10.1 · gratis para todo el equipo de Dynapps."
+    subtitle: "Siempre la última versión · gratis para todo el equipo de Dynapps."
     action: "Descargar"
     platforms:
       - os: mac
         name: "macOS"
-        detail: "Apple Silicon e Intel · 92 MB"
-        url: "https://github.com/dynapps-es/dynwork/releases/latest"
+        detail: "Apple Silicon · .dmg"
+        url: "https://github.com/dynapps-es/dynwork-desktop/releases/latest/download/dynwork-desktop-mac-arm64.dmg"
       - os: win
         name: "Windows"
-        detail: "Windows 10 y 11 · 88 MB"
-        url: "https://github.com/dynapps-es/dynwork/releases/latest"
+        detail: "Windows 10 y 11 · .exe"
+        url: "https://github.com/dynapps-es/dynwork-desktop/releases/latest/download/dynwork-desktop-win-x64.exe"
       - os: linux
         name: "Linux"
-        detail: ".deb y .AppImage · 95 MB"
-        url: "https://github.com/dynapps-es/dynwork/releases/latest"
+        detail: "x86_64 · .AppImage"
+        url: "https://github.com/dynapps-es/dynwork-desktop/releases/latest/download/dynwork-desktop-linux-x86_64.AppImage"
 
   footer:
-    text: "Dynwork 0.10.1 · Dynapps España"
+    text: "Dynapps Governance · Dynapps España"
     links:
       - label: "Documentación"
         url: "/documentation/"
