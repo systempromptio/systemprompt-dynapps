@@ -21,10 +21,6 @@ pub fn configuration_routes() -> Router<Arc<PgPool>> {
         )
 }
 
-/// The live kit at `/admin/design-system`: the components, their variants and
-/// their states, drawn by the same partials the real pages use. Administrators
-/// only, reads nothing, and absent from the sidebar on purpose — it is a
-/// developer's reference rather than a feature.
 pub fn design_system_routes() -> Router<Arc<PgPool>> {
     handlers::ssr::design_system_routes()
 }

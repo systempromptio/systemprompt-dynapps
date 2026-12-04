@@ -46,8 +46,6 @@ pub struct HomepageConfig {
     pub faq: Option<FaqConfig>,
     #[serde(default)]
     pub final_cta: Option<FinalCtaConfig>,
-    /// The front page as Dynwork's download page (G86–G88). When present the template draws it
-    /// instead of the older sections.
     #[serde(default)]
     pub landing: Option<LandingConfig>,
 }

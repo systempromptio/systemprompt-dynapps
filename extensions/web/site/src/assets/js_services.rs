@@ -28,8 +28,6 @@ pub fn public_js_assets(storage_js: &Path) -> Vec<AssetDefinition> {
         AssetDefinition::js(storage_js.join("analytics.js"), "js/analytics.js"),
         AssetDefinition::js(storage_js.join("docs.js"), "js/docs.js"),
         AssetDefinition::js(storage_js.join("mobile-menu.js"), "js/mobile-menu.js"),
-        AssetDefinition::js(storage_js.join("homepage.js"), "js/homepage.js"),
-        AssetDefinition::js(storage_js.join("motion-flag.js"), "js/motion-flag.js"),
         site_js!(&site, "analytics-handlers.js"),
         site_js!(&site, "analytics-metrics.js"),
         site_js!(&site, "analytics-state.js"),
@@ -41,10 +39,6 @@ pub fn public_js_assets(storage_js: &Path) -> Vec<AssetDefinition> {
         site_js!(&site, "docs-pagination.js"),
         site_js!(&site, "docs-toc.js"),
         site_js!(&site, "dom-throttle.js"),
-        site_js!(&site, "mcp-connect-modal.js"),
-        site_js!(&site, "status-api.js"),
-        site_js!(&site, "status-card.js"),
-        site_js!(&site, "status-render.js"),
     ]
 }
 
@@ -197,8 +191,6 @@ fn service_core_js(p: &Path) -> Vec<AssetDefinition> {
         svc_js!(p, "flash.js"),
         svc_js!(p, "form-confirm.js"),
         svc_js!(p, "header-actions.js"),
-        // bootstrap.js imports this statically: unregistered, its 404 would abort every console
-        // script, not just this one.
         svc_js!(p, "header-scroll.js"),
         svc_js!(p, "header-search-list.js"),
         svc_js!(p, "header-search.js"),

@@ -60,6 +60,6 @@ pub(crate) async fn design_system_page(shell: Page) -> AdminHtmlResult<Response>
     )
 }
 
-pub fn routes() -> Router<Arc<PgPool>> {
+pub(crate) fn routes() -> Router<Arc<PgPool>> {
     Router::new().route("/design-system", get(design_system_page))
 }

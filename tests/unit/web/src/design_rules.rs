@@ -11,13 +11,13 @@
 //!
 //! Three rules, all held at zero, with no exemption list:
 //!
-//! - literal: a colour, radius, shadow or font value written out by hand in
-//!   any admin stylesheet other than the token files. A value is judged after
-//!   its token references are taken out, so `color-mix(in oklch,
-//!   var(--sp-accent) 8%, transparent)` and `oklch(from var(--sp-warning) l c
-//!   h / .25)` are not literals, while the fallback in `var(--sp-x, #fff)` is.
-//!   A `font-size` in `px`, `rem`, `pt` or `ch` is a literal; one in `em` or
-//!   `%` is a relation to the parent and is not.
+//! - literal: a colour, radius, shadow or font value written out by hand in any
+//!   admin stylesheet other than the token files. A value is judged after its
+//!   token references are taken out, so `color-mix(in oklch, var(--sp-accent)
+//!   8%, transparent)` and `oklch(from var(--sp-warning) l c h / .25)` are not
+//!   literals, while the fallback in `var(--sp-x, #fff)` is. A `font-size` in
+//!   `px`, `rem`, `pt` or `ch` is a literal; one in `em` or `%` is a relation
+//!   to the parent and is not.
 //! - visual-literal: a page stylesheet deciding how something looks (colour,
 //!   border, type, opacity…) with a fixed value. With a token it is allowed.
 //! - collision: one `.sp-x` or `.sp-x__y` block defined as a standalone
@@ -211,7 +211,8 @@ fn is_property_name(prop: &str) -> bool {
         && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
 }
 
-// ---- token references --------------------------------------------------------
+// ---- token references
+// --------------------------------------------------------
 
 // End (exclusive) of a bare `var(--name)` starting at `at`. A reference with a
 // fallback is not bare: its fallback is a value written by hand.
@@ -272,7 +273,8 @@ fn without_tokens(value: &str) -> String {
     replace_spans(&relative_gone, var_end)
 }
 
-// ---- detectors ---------------------------------------------------------------
+// ---- detectors
+// ---------------------------------------------------------------
 
 fn has_hex(value: &str) -> bool {
     value.match_indices('#').any(|(at, _)| {
@@ -441,7 +443,8 @@ fn is_visual_property(prop: &str) -> bool {
             .is_some_and(|r| all(r, |c| c.is_ascii_lowercase()))
 }
 
-// ---- roles and zones ---------------------------------------------------------
+// ---- roles and zones
+// ---------------------------------------------------------
 
 fn is_token_sheet(name: &str) -> bool {
     name.starts_with("01-tokens-")
@@ -586,7 +589,8 @@ fn block_definitions(css: &str) -> Vec<(String, usize)> {
     out
 }
 
-// ---- gates over the repository -----------------------------------------------
+// ---- gates over the repository
+// -----------------------------------------------
 
 struct Sheet {
     name: String,
@@ -706,7 +710,8 @@ fn every_component_name_is_defined_in_one_zone() {
     );
 }
 
-// ---- the detectors themselves ------------------------------------------------
+// ---- the detectors themselves
+// ------------------------------------------------
 
 #[test]
 fn a_token_is_not_a_literal_and_a_hand_written_value_is() {
