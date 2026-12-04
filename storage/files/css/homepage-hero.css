@@ -297,7 +297,18 @@ body.home .home-os:hover { background: var(--sp-home-chip); color: var(--sp-home
 }
 
 .home-shot__brand { display: flex; align-items: center; gap: 7px; padding: 2px 6px 10px; }
-.home-shot__wordmark { height: 13px; width: auto; color: var(--sp-home-ink); }
+/* Dynwork's wordmark (Elena Soler's), drawn in the text colour from one SVG file. */
+.home-wordmark {
+  display: inline-block;
+  flex: none;
+  width: 92px;
+  height: 23px;
+  background-color: currentColor;
+  -webkit-mask: url("/files/images/dynwork-wordmark.svg") left center / contain no-repeat;
+  mask: url("/files/images/dynwork-wordmark.svg") left center / contain no-repeat;
+}
+
+.home-wordmark--sm { width: 54px; height: 14px; }
 
 .home-shot__new {
   display: flex;

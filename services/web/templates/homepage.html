@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,7 +31,7 @@
     <header class="home-header" data-home-header>
         <div class="home-wrap home-header__row">
             <a class="home-brand" href="/" aria-label="Dynapps Governance"><img class="home-brand__mark" src="/files/images/dynwork-symbol.svg" alt="" width="30" height="30"><span class="home-brand__text"><span class="home-brand__name">Dynapps</span><span class="home-brand__sub">Governance</span></span></a>
-            <nav class="home-nav" aria-label="Portada">
+            <nav class="home-nav" aria-label="Front page">
                 {{#each nav}}<a class="home-nav__link" href="{{url}}">{{label}}</a>{{/each}}
                 <a class="home-btn home-btn--secondary" href="{{sign_in.url}}">
                     <svg class="home-ic" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3H12c.8 0 1.5.7 1.5 1.5v7c0 .8-.7 1.5-1.5 1.5H9.5M6.5 5l3 3-3 3M9.5 8h-7"/></svg>{{sign_in.label}}</a>
@@ -43,30 +43,30 @@
         <section class="home-hero">
             <img class="home-hero__giant" src="/files/images/dynwork-symbol.svg" alt="" aria-hidden="true">
             <div class="home-wrap home-hero__wrap">
-                <div class="home-shot" role="img" aria-label="Así se ve Dynwork: una conversación sobre una reunión">
+                <div class="home-shot" role="img" aria-label="What Dynwork looks like: a conversation about a meeting">
                     <div class="home-shot__bar"><span class="home-shot__dots"><i></i><i></i><i></i></span><span class="home-shot__title">Dynwork</span></div>
                     <div class="home-shot__body">
                         <div class="home-shot__side">
-                            <span class="home-shot__brand"><img src="/files/images/dynwork-symbol.svg" alt="" width="18" height="18"><svg class="home-shot__wordmark" role="img" aria-label="dynwork" viewBox="0 0 867 194" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M23.7 143Q34.8 150 48.6 150Q56 150 62.7 147.9Q69.4 145.8 74.7 142.1Q78.77 139.26 81.6 135.88L82.2 148L109 148L109 0L80.8 0L80.8 53.55Q78.34 50.92 75.2 48.6Q69.8 44.6 62.9 42.3Q56 40 48.6 40Q34.6 40 23.6 47.2Q12.6 54.4 6.3 66.8Q0 79.2 0 95.2Q0 111 6.3 123.5Q12.6 136 23.7 143ZM68.9 122.4Q63 126.4 54.8 126.4Q47 126.4 41 122.4Q35 118.4 31.7 111.4Q28.4 104.4 28.4 95.2Q28.4 85.8 31.7 78.7Q35 71.6 41 67.7Q47 63.8 54.8 63.8Q63 63.8 68.9 67.7Q74.8 71.6 78.2 78.7Q81.6 85.8 81.6 95.2Q81.6 104.4 78.2 111.4Q74.8 118.4 68.9 122.4Z"/><path d="M151.4 194L180.2 194L198.4 148L242.8 42.2L210.2 42.2L188 105Q186.53 109.59 185.15 113.67Q184.8 112.55 184.4 111.4Q182.8 106.8 181.4 103.6L155.4 42.2L123.2 42.2L171.14 147.89L151.4 194Z"/><path d="M258 42.2L258 148L286.4 148L286.4 84.6Q286.4 80.2 288 76.6Q289.6 73 292.7 70.2Q295.8 67.4 299.8 65.9Q303.8 64.4 308.6 64.4Q314.8 64.2 318.8 66.4Q322.8 68.6 324.8 73.4Q326.8 78.2 326.8 85.4L326.8 148L355.2 148L355.2 83.4Q355.2 69 351.1 59.3Q347 49.6 338.9 44.8Q330.8 40 318.8 40Q310.2 40 302.2 43.6Q294.2 47.2 288.4 53.1Q287.05 54.47 285.91 55.91L285.4 42.2L258 42.2Z"/><path d="M406.6 148L427 148L449.84 92.2L473.2 148L493.8 148L529.6 42.2L500.2 42.2L480.69 107.06L458.6 57.4L442 57.4L420.48 107.62L400.8 42.2L371.4 42.2L406.6 148Z"/><path d="M567.2 142.9Q579.8 150 596 150Q612.2 150 624.8 142.9Q637.4 135.8 644.7 123.4Q652 111 652 95.2Q652 79.2 644.7 66.7Q637.4 54.2 624.8 47.1Q612.2 40 596 40Q579.8 40 567.2 47.1Q554.6 54.2 547.3 66.7Q540 79.2 540 95.2Q540 111 547.3 123.4Q554.6 135.8 567.2 142.9ZM610 121.4Q603.8 125.4 596 125.4Q588.2 125.4 581.9 121.4Q575.6 117.4 572.1 110.6Q568.6 103.8 568.8 95.2Q568.6 86.2 572.1 79.4Q575.6 72.6 581.9 68.6Q588.2 64.6 596 64.6Q603.8 64.6 610 68.5Q616.2 72.4 619.7 79.3Q623.2 86.2 623 95.2Q623.2 103.8 619.7 110.6Q616.2 117.4 610 121.4Z"/><path d="M673.4 148L702 148L702 93.4Q702 88.2 703.7 84Q705.4 79.8 708.5 76.7Q711.6 73.6 715.7 71.9Q719.8 70.2 724.4 70.2Q728 70.2 731.5 71.1Q735 72 737.2 73L744.8 42Q742.6 41 739.5 40.5Q736.4 40 732.8 40Q724.8 40 717.5 43.9Q710.2 47.8 704.9 54.4Q702.92 56.87 701.31 59.54L700.8 42.2L673.4 42.2L673.4 148Z"/><path d="M761 148L789.4 148L789.4 114.71L798.84 105.89L832.6 148L866.8 148L817.85 88.13L867 42.2L829.6 42.2L789.4 83.05L789.4 0L761 0L761 148Z"/></svg></span>
-                            <span class="home-shot__new"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Nueva sesión</span>
-                            <span class="home-shot__label">Recientes</span>
-                            <span class="home-shot__recent home-shot__recent--on"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>Resumen de la reunión de ventas</span>
-                            <span class="home-shot__recent"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="8.5" rx="1.4"/><path d="M8 11v2.5M5.5 13.5h5"/></svg>Presentación the dynapps club</span>
-                            <span class="home-shot__recent"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="4" height="7.5" rx="2"/><path d="M3.8 7.8a4.2 4.2 0 0 0 8.4 0M8 12v2"/></svg>Guion del podcast</span>
-                            <span class="home-shot__recent"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.6"/><path d="M2.5 4.5L8 8.6l5.5-4.1"/></svg>Correo a Eva</span>
-                            <span class="home-shot__recent"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V7.2a4 4 0 0 1 8 0V11l1 1.3H3zM6.6 13.8a1.5 1.5 0 0 0 2.8 0"/></svg>Recordatorio de fichaje</span>
+                            <span class="home-shot__brand"><img src="/files/images/dynwork-symbol.svg" alt="" width="18" height="18"><span class="home-wordmark home-wordmark--sm" role="img" aria-label="dynwork"></span></span>
+                            <span class="home-shot__new"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>New session</span>
+                            <span class="home-shot__label">Recent</span>
+                            <span class="home-shot__recent home-shot__recent--on"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>Sales meeting summary</span>
+                            <span class="home-shot__recent"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="8.5" rx="1.4"/><path d="M8 11v2.5M5.5 13.5h5"/></svg>The dynapps club deck</span>
+                            <span class="home-shot__recent"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="4" height="7.5" rx="2"/><path d="M3.8 7.8a4.2 4.2 0 0 0 8.4 0M8 12v2"/></svg>Podcast script</span>
+                            <span class="home-shot__recent"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.6"/><path d="M2.5 4.5L8 8.6l5.5-4.1"/></svg>Email to Eva</span>
+                            <span class="home-shot__recent"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V7.2a4 4 0 0 1 8 0V11l1 1.3H3zM6.6 13.8a1.5 1.5 0 0 0 2.8 0"/></svg>Clock-in reminder</span>
                         </div>
                         <div class="home-shot__main">
                             <div class="home-shot__chat">
-                                <div class="home-shot__user">Prepárame un resumen de la reunión de ventas para enviárselo al equipo</div>
-                                <div class="home-shot__tool"><svg class="home-ic" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.5a3 3 0 0 0-3.9 3.9L2.5 10.5l3 3 4.1-4.1a3 3 0 0 0 3.9-3.9l-1.8 1.8-1.7-.4-.4-1.7z"/></svg>Consultado en <b>DynBrain</b></div>
+                                <div class="home-shot__user">Summarise the sales meeting so I can send it to the team</div>
+                                <div class="home-shot__tool"><svg class="home-ic" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.5a3 3 0 0 0-3.9 3.9L2.5 10.5l3 3 4.1-4.1a3 3 0 0 0 3.9-3.9l-1.8 1.8-1.7-.4-.4-1.7z"/></svg>Looked up in <b>DynBrain</b></div>
                                 <div class="home-shot__answer">
-                                    <p>Aquí tienes el resumen de la <b>reunión de ventas</b> del martes:</p>
-                                    <div class="home-shot__table"><span>Asistentes</span><b>6 personas</b><span>Acuerdos</span><b>4</b><span>Próxima cita</span><b>12 dic</b><span>Estado</span><b class="home-shot__ok">Listo</b></div>
-                                    <p>¿Lo convierto en un correo para el equipo?</p>
+                                    <p>Here is the summary of Tuesday's <b>sales meeting</b>:</p>
+                                    <div class="home-shot__table"><span>Attendees</span><b>6 people</b><span>Agreements</span><b>4</b><span>Next meeting</span><b>12 Dec</b><span>Status</span><b class="home-shot__ok">Ready</b></div>
+                                    <p>Shall I turn it into an email for the team?</p>
                                 </div>
                             </div>
-                            <div class="home-shot__composer"><span class="home-shot__placeholder">Responde a Dynwork…</span><span class="home-shot__chips"><i>Opus 5.5</i><i>DynBrain</i></span><span class="home-shot__send"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span></div>
+                            <div class="home-shot__composer"><span class="home-shot__placeholder">Reply to Dynwork…</span><span class="home-shot__chips"><i>Opus 5.5</i><i>DynBrain</i></span><span class="home-shot__send"><svg class="home-ic" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></span></div>
                         </div>
                     </div>
                 </div>
@@ -94,7 +94,7 @@
             </div>
         </section>
 
-        <section class="home-section" id="como">
+        <section class="home-section" id="how">
             <div class="home-wrap">
                 <p class="home-eyebrow">{{steps.eyebrow}}</p>
                 <h2 class="home-h2">{{steps.title}}</h2>
@@ -107,7 +107,7 @@
             </div>
         </section>
 
-        <section class="home-section" id="que">
+        <section class="home-section" id="included">
             <div class="home-wrap">
                 <p class="home-eyebrow">{{features.eyebrow}}</p>
                 <h2 class="home-h2">{{features.title}}</h2>
@@ -120,10 +120,10 @@
             </div>
         </section>
 
-        <section class="home-section" id="descargar">
+        <section class="home-section" id="download">
             <div class="home-wrap">
                 <div class="home-band">
-                    <div><h2 class="home-h2">{{downloads.title}}</h2>{{#if downloads.subtitle}}<p class="home-sub">{{downloads.subtitle}}</p>{{/if}}</div>
+                    <div><h2 class="home-h2 home-h2--lockup">{{downloads.title}} <span class="home-lockup" role="img" aria-label="Dynwork"><img src="/files/images/dynwork-symbol.svg" alt="" width="34" height="34"><span class="home-wordmark"></span></span></h2>{{#if downloads.subtitle}}<p class="home-sub">{{downloads.subtitle}}</p>{{/if}}</div>
                     <div class="home-dls">
                         {{#each downloads.platforms}}
                         <a class="home-dl" href="{{url}}" data-os="{{os}}"><span class="home-glyph home-glyph--lg" data-glyph="{{os}}" aria-hidden="true"></span><b>{{name}}</b><small>{{detail}}</small><em><svg class="home-ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8.5M4.5 7.5L8 11l3.5-3.5M3 13.5h10"/></svg>{{../downloads.action}}</em></a>
@@ -145,7 +145,7 @@
     <script>
     (function () {
         // G87: the visitor's own system becomes the main button and the highlighted card; the other two
-        // stay one click away under «También para».
+        // stay one click away under «Also for».
         var ua = navigator.userAgent || '';
         var os = /Win/.test(ua) ? 'win' : (/Linux|X11/.test(ua) && !/Android/.test(ua)) ? 'linux' : 'mac';
         var mine = document.querySelector('.home-os[data-os="' + os + '"]');

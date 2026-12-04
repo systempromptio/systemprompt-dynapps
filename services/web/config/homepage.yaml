@@ -6,73 +6,73 @@
 
 landing:
   nav:
-    - label: "Cómo empezar"
-      url: "#como"
-    - label: "Qué incluye"
-      url: "#que"
-    - label: "Documentación"
+    - label: "Get started"
+      url: "#how"
+    - label: "What's included"
+      url: "#included"
+    - label: "Documentation"
       url: "/documentation/"
   sign_in:
-    label: "Iniciar sesión"
+    label: "Sign in"
     url: "/admin/login"
 
   hero:
-    badge: "Nuevo"
-    badge_text: "Descarga la última versión de Dynwork"
+    badge: "New"
+    badge_text: "Get the latest version of Dynwork"
     badge_url: "https://github.com/dynapps-es/dynwork-desktop/releases/latest"
-    title: "Toda la IA de Dynapps, en un"
-    title_highlight: "solo sitio"
-    subtitle: "Instala Dynwork, entra con tu cuenta de empresa y ten tus skills, agentes, conectores y DynBrain listos desde el primer minuto."
-    download_label: "Descargar para"
+    title: "All of Dynapps' AI, in"
+    title_highlight: "one place"
+    subtitle: "Install Dynwork, sign in with your work account and have your skills, agents, connectors and DynBrain ready from the first minute."
+    download_label: "Download for"
     secondary:
-      label: "Cómo empezar"
-      url: "#como"
-    also_label: "También para"
+      label: "Get started"
+      url: "#how"
+    also_label: "Also for"
     meta:
-      - "Lista en 10 minutos"
-      - "Con tu cuenta de Dynapps"
-      - "Sin configurar nada"
+      - "Ready in 10 minutes"
+      - "With your Dynapps account"
+      - "Nothing to configure"
 
   steps:
-    eyebrow: "Cómo empezar"
-    title: "Tres pasos y a trabajar"
-    subtitle: "No hace falta tocar la terminal ni pedir nada a IT."
+    eyebrow: "Get started"
+    title: "Three steps and you're working"
+    subtitle: "No terminal, and nothing to ask IT for."
     items:
       - number: "01"
-        title: "Descarga Dynwork"
-        description: "Para Mac, Windows o Linux. Se instala como cualquier app."
+        title: "Download Dynwork"
+        description: "For Mac, Windows or Linux. It installs like any other app."
       - number: "02"
-        title: "Inicia sesión"
-        description: "Con tu cuenta de Dynapps, desde el navegador. Sin contraseñas nuevas."
+        title: "Sign in"
+        description: "With your Dynapps account, in the browser. No new passwords."
       - number: "03"
-        title: "Empieza a trabajar"
-        description: "Tus skills, agentes y conectores ya están dentro, listos."
+        title: "Start working"
+        description: "Your skills, agents and connectors are already there, ready."
 
   features:
-    eyebrow: "Qué incluye"
-    title: "Lo mismo en todas partes"
-    subtitle: "Uses Dynwork, Claude Code o Cowork, trabajas con las mismas herramientas y las mismas reglas."
+    eyebrow: "What's included"
+    title: "The same everywhere"
+    subtitle: "Whether you use Dynwork, Claude Code or Cowork, you work with the same tools and the same rules."
     items:
       - icon: skills
-        title: "Tus skills y agentes"
-        description: "Los mismos en Dynwork, Claude Code y Cowork, siempre en su última versión."
+        title: "Your skills and agents"
+        description: "The same in Dynwork, Claude Code and Cowork, always at their latest version."
       - icon: connectors
-        title: "Tus herramientas conectadas"
-        description: "DynBrain y tus conectores, con tus datos reales, tu usuario y tus permisos."
+        title: "Your tools, connected"
+        description: "DynBrain and your connectors, with your real data, your user and your permissions."
       - icon: shield
-        title: "Seguro y con registro"
-        description: "Cada petición pasa por la pasarela de Dynapps: nada sale de lo acordado."
+        title: "Secure and on the record"
+        description: "Every request goes through the Dynapps gateway: nothing leaves what was agreed."
       - icon: usage
-        title: "Uso y coste a la vista"
-        description: "Ves lo que usas y lo que cuesta, por persona y por proyecto."
+        title: "Usage and cost in sight"
+        description: "See what you use and what it costs, per person and per project."
 
   # G88. The links point at the latest GitHub release of dynapps-es/dynwork-desktop, whose asset names carry no
   # version: a new Dynwork changes nothing here. Intel Macs, ARM Linux, .deb and .rpm are on the release page
-  # the «Descarga la última versión» pill opens.
+  # the badge opens.
   downloads:
-    title: "Descarga Dynwork"
-    subtitle: "Siempre la última versión · gratis para todo el equipo de Dynapps."
-    action: "Descargar"
+    title: "Download"
+    subtitle: "Always the latest version · free for the whole Dynapps team."
+    action: "Download"
     platforms:
       - os: mac
         name: "macOS"
@@ -80,7 +80,7 @@ landing:
         url: "https://github.com/dynapps-es/dynwork-desktop/releases/latest/download/dynwork-desktop-mac-arm64.dmg"
       - os: win
         name: "Windows"
-        detail: "Windows 10 y 11 · .exe"
+        detail: "Windows 10 and 11 · .exe"
         url: "https://github.com/dynapps-es/dynwork-desktop/releases/latest/download/dynwork-desktop-win-x64.exe"
       - os: linux
         name: "Linux"
@@ -90,9 +90,9 @@ landing:
   footer:
     text: "Dynapps Governance · Dynapps España"
     links:
-      - label: "Documentación"
+      - label: "Documentation"
         url: "/documentation/"
-      - label: "Soporte: soporte@dynapps.es"
+      - label: "Support: soporte@dynapps.es"
         url: "mailto:soporte@dynapps.es"
       - label: "www.dynapps.es"
         url: "https://www.dynapps.es"

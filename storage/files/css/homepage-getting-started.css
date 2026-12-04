@@ -28,6 +28,11 @@
   max-width: 560px;
 }
 
+/* «Download» followed by the product's own marks: the isotype and the wordmark. */
+.home-h2--lockup { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; }
+.home-lockup { display: inline-flex; align-items: center; gap: 10px; }
+.home-lockup .home-wordmark { width: 150px; height: 37px; }
+
 /* ---- three steps ------------------------------------------------------------------------ */
 .home-steps {
   display: grid;
