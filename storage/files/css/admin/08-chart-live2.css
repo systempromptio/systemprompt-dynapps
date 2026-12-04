@@ -15,6 +15,12 @@
     display: inline-flex;
     align-items: center;
     gap: var(--sp-space-2);
+    /* A toggle button: 24px is WCAG 2.2's minimum target (2.5.8); the line alone was 17px. */
+    min-block-size: var(--sp-target-min);
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
     font-size: var(--sp-text-xs);
     color: var(--sp-text-secondary);
     cursor: pointer;

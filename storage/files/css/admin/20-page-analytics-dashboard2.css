@@ -6,7 +6,7 @@
     white-space: nowrap;
     font-size: var(--sp-text-xs);
     color: var(--sp-text-tertiary);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 
 /* The seven colour indices used to be here, pairing a slice's swatch and bar with one of the chart

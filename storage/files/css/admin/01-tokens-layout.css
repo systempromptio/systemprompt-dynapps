@@ -16,9 +16,26 @@
     --sp-sidebar-width-mobile: 284px;
     --sp-panel-gap: var(--sp-space-2);
 
+    /* The sidebar's one left edge: a link's padding, so its icon, and a group title's text start at
+       the same x, and a row's trailing count or chevron ends at the same x. */
+    --sp-nav-row-pad-x: 0.625rem; /* 10px, the mockup's .ni and .ns */
+
     /* The focus outline, which 02-reset.css draws on everything focusable. */
     --sp-focus-ring-width: 2px;
+    --sp-focus-ring-width-thin: 1px; /* a tinted chip's own hover/focus ring, self-coloured with currentColor */
     --sp-focus-ring-offset: 2px;
+    /* Phase 11 (B05): the ring of a thing that sits tight (an avatar, a selected slide or figure)
+       and of a thing whose outside is clipped (a list option, an outline link): drawn inside. */
+    --sp-focus-ring-offset-tight: 1px;
+    --sp-focus-ring-offset-inset: -2px;
+    /* A tab or an outline link keeps room for the 2px indicator it shows when active, so the text
+       does not move when it turns on. */
+    --sp-indicator-width: 2px;
+    /* A toggle button keeps a transparent 1px border at rest, so the border it shows when pressed
+       does not move its glyph. */
+    --sp-border-reserve: 1px solid transparent;
+    /* WCAG 2.2 2.5.8: the smallest target a pointer has to hit (B09). */
+    --sp-target-min: 24px;
 
     /* A cell is 9px down and 14px across — the mockup's `th`/`td` padding, which with the 20px line
        box gives the 38px row Elena's tables are set on. It was 6 × 12, tuned when the header was
@@ -37,6 +54,9 @@
     /* The ceiling on a text cell. Wide enough that a name or a description is
        usually whole, narrow enough that one long value cannot take the table. */
     --sp-table-cell-max: 22ch;
+    /* Collapsed borders read as a single ruled line between cells; every hand-rolled list and
+       matrix table in the console shares the component table's own choice. */
+    --sp-table-collapse: collapse;
     --sp-density-gap: 0.75rem;
     --sp-density-section: 1.25rem;
 

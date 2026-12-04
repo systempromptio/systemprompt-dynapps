@@ -1,17 +1,38 @@
 @layer components {
 
+/* G76. A command to run somewhere else: Midnight paper, violet-tinted ink, a 12px corner and a
+   copy button in the corner. It is the one dark surface in the console, and that is the point —
+   a line you are meant to take out of the browser and paste into a terminal should not look like a
+   line you could edit here. #E9E6FF on #050543 is 15.5:1, so the command reads at a glance even
+   though it is set in 12.5px mono.
+ 
+   It was a grey code block with a hairline border, which is what 07-misc.css's .sp-code-block
+   already is: two components for one job, and the one that mattered — the command the whole
+   Connect page exists to hand over — was the quieter of the two. */
+
 .sp-connect__cmd {
     margin: 0;
-    padding: var(--sp-space-3) var(--sp-space-4);
-    background: var(--sp-bg-surface-alt);
-    border: 1px solid var(--sp-border-subtle);
-    border-radius: var(--sp-radius-sm);
-    overflow-x: auto;
+    padding: var(--sp-space-3) var(--sp-space-3) var(--sp-space-3) var(--sp-space-4);
+    background: var(--sp-primitive-midnight);
+    border: 0;
+    border-radius: var(--sp-radius-md);
     font-family: var(--sp-font-mono);
     font-size: var(--sp-text-sm);
-    line-height: 1.6;
-    color: var(--sp-text-primary);
+    line-height: var(--sp-leading-relaxed);
+    color: var(--sp-text-on-dark);
+    /* A command wraps rather than scrolling sideways: a gateway URL inside a flag is longer than
+       any panel, and a reader who has to scroll a code block to see what they are about to run
+       will not scroll it. */
+    white-space: pre-wrap;
+    word-break: break-all;
     user-select: all;
+}
+
+/* The disabled twin: the command is not ready yet (no gateway chosen, no token issued), so it sits
+   on chip grey in the placeholder's ink and says so by being quiet rather than by being hidden. */
+.sp-connect__cmd--off {
+    background: var(--sp-bg-chip);
+    color: var(--sp-text-tertiary);
 }
 
 .sp-copy {
@@ -19,10 +40,13 @@
     min-width: 0;
 }
 
+/* Room for the button, so a long command cannot run underneath it. */
 .sp-copy .sp-connect__cmd {
-    padding-right: calc(var(--sp-space-4) + 2rem);
+    padding-right: calc(var(--sp-space-4) + var(--sp-space-8));
 }
 
+/* 32px, an 8px corner, on white at 8% — the mockup's `.cbtn`. It inherits the block's ink, which
+   is what makes one button work on both the Midnight block and the grey one. */
 .sp-copy__btn {
     position: absolute;
     top: var(--sp-space-2);
@@ -30,40 +54,43 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 1.85rem;
-    height: 1.85rem;
+    width: var(--sp-space-8);
+    height: var(--sp-space-8);
     padding: 0;
-    background: var(--sp-bg-surface);
-    border: 1px solid var(--sp-border-subtle);
-    border-radius: var(--sp-radius-sm);
-    color: var(--sp-text-tertiary);
+    background: color-mix(in oklch, var(--sp-primitive-white) 8%, transparent);
+    border: 0;
+    border-radius: var(--sp-radius-xs);
+    color: inherit;
     cursor: pointer;
-    opacity: 0.75;
-    transition: opacity var(--sp-duration-fast) ease,
-                color var(--sp-duration-fast) ease;
+    transition: background var(--sp-duration-fast) var(--sp-ease-out),
+                color var(--sp-duration-fast) var(--sp-ease-out);
 }
 
 .sp-copy__btn svg {
-    width: 1rem;
-    height: 1rem;
+    width: var(--sp-space-4);
+    height: var(--sp-space-4);
 }
 
-.sp-copy__btn:hover,
-.sp-copy__btn:focus-visible {
-    opacity: 1;
-    color: var(--sp-text-primary);
+.sp-copy__btn:hover {
+    background: color-mix(in oklch, var(--sp-primitive-white) 16%, transparent);
 }
 
+/* On the grey twin the white wash is invisible, so there the button darkens instead. */
+.sp-connect__cmd--off + .sp-copy__btn,
+.sp-copy:has(.sp-connect__cmd--off) .sp-copy__btn {
+    background: var(--sp-hover-bg);
+}
+
+/* Copied, and failed to copy. The tick is the one green in the console that appears on Midnight,
+   so it is the pale green of the toast's tick rather than the measured ink a word would need. */
 .sp-copy__btn.is-copied {
-    opacity: 1;
-    color: var(--sp-success-strong);
-    border-color: var(--sp-success);
+    background: color-mix(in oklch, var(--sp-primitive-green-pale) 22%, transparent);
+    color: var(--sp-primitive-green-pale);
 }
 
 .sp-copy__btn.is-failed {
-    opacity: 1;
-    color: var(--sp-danger-strong);
-    border-color: var(--sp-danger);
+    background: var(--sp-danger-dim);
+    color: var(--sp-danger);
 }
 
 .sp-connect__raw summary {

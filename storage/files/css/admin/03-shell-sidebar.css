@@ -91,7 +91,7 @@
 
 .sp-nav-label {
     margin: 0;
-    padding: 0 var(--sp-space-2);
+    padding: 0 var(--sp-nav-row-pad-x);
     font-size: var(--sp-text-2xs);
     font-weight: var(--sp-font-medium);
     color: var(--sp-sidebar-text-muted);
@@ -121,9 +121,9 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--sp-nav-row-pad-x);
     min-height: 34px;
-    padding: 6px 10px;
+    padding: 6px var(--sp-nav-row-pad-x);
     margin: 0;
     color: var(--sp-sidebar-text);
     text-decoration: none;
@@ -173,4 +173,12 @@
     outline-offset: -2px;
 }
 
+}
+
+@layer components {
+/* A label that holds a group's toggle lends the toggle its edge instead of adding one: the toggle
+   pads itself like a link, so the group title lines up with the icons of the links under it. */
+.sp-nav-label:has(> .sp-nav-group__toggle) {
+    padding-inline: 0;
+}
 }

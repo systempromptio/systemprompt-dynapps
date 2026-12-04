@@ -138,7 +138,7 @@
 
 .sp-ws__person--assistant .sp-avatar {
   outline: 1.5px dashed var(--sp-avatar-tone);
-  outline-offset: 1px;
+  outline-offset: var(--sp-focus-ring-offset-tight);
   font-size: var(--sp-text-2xs);
   letter-spacing: var(--sp-tracking-tight);
 }

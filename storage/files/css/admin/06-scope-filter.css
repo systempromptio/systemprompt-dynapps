@@ -1,7 +1,7 @@
 @layer components {
 
-/* The scope selector the AI-activity pages share. It sits above the page header
-   because the scope decides what the page is about, not how it is filtered. */
+/* The scope selector the AI-activity pages share. The page header draws it at the head of its
+   actions, so the window sits on the title's row with the page it narrows. */
 
 .sp-scope-filter {
     display: flex;
@@ -9,6 +9,12 @@
     flex-wrap: wrap;
     gap: var(--sp-density-gap);
     padding: var(--sp-space-3) 0;
+}
+
+/* In the header it is one more action: no padding of its own, the header's row decides. */
+.sp-page-header__actions > .sp-scope-filter {
+    padding: 0;
+    align-items: center;
 }
 
 .sp-scope-filter__scope {

@@ -104,8 +104,8 @@
 .sp-connector__kind {
     font-size: var(--sp-text-2xs);
     font-weight: var(--sp-font-semibold);
-    letter-spacing: var(--sp-tracking-wide);
-    text-transform: uppercase;
+    letter-spacing: var(--sp-tracking-normal);
+    text-transform: none;
     color: var(--sp-text-tertiary);
 }
 

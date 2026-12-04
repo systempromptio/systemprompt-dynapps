@@ -93,6 +93,272 @@
         {{> components/kpi label="Active filter" value="24" note="this tile is the filter it names" href="#design-system" active=true}}
     </div>
 
+    {{!-- ------------------------------------------- cards and headings --}}
+    {{> components/section title="Card and section heading — G27, G71, G81" count="12" note="A card is white, a hairline border and a 14px corner — no shadow and no hover lift. Its heading carries the count beside the title, because “Requests 1,204” is one fact and not two."}}
+    <div class="sp-card sp-u-mt-2">
+        <div class="sp-card__body">
+            {{> components/section title="A heading inside a card" count="4" note="The same partial, one level down. Cards are never nested: an inner region is a section, not another card."}}
+            <p class="sp-u-text-secondary">16px down and 18px across, so the first glyph of a line clears the corner's curve.</p>
+        </div>
+    </div>
+    <div class="sp-card sp-card--danger sp-u-mt-2">
+        <div class="sp-card__body">
+            <p>A card that holds something destructive: the border carries the state, the inside does not.</p>
+        </div>
+    </div>
+
+    {{!-- ---------------------------------------------------------- table --}}
+    {{> components/section title="Table and pagination — G71, G82" note="The card is the table. An 11.5px grey header in sentence case, rows nine points deep and fourteen across, one hover and no zebra, numbers on the right in tabular figures. The footer's buttons are the kit's pills."}}
+    <div class="sp-u-mt-2">
+        {{#> components/table caption="Table variants"}}
+            <thead>
+                <tr>
+                    <th scope="col">Identity</th>
+                    <th scope="col" aria-sort="descending"><a class="sp-table__sort" href="#design-system">Started<span class="sp-table__sort-icon">↓</span></a></th>
+                    <th scope="col"><a class="sp-table__sort" href="#design-system">Model<span class="sp-table__sort-icon">↕</span></a></th>
+                    <th scope="col" class="sp-table__cell--num">Tokens</th>
+                    <th scope="col" class="sp-table__cell--num">Cost</th>
+                    <th scope="col" class="sp-col-status">Decision</th>
+                    <th scope="col" class="sp-table__cell--actions">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <span class="sp-entity-row">
+                            <span class="sp-entity-row__icon">{{> components/icon name="user"}}</span>
+                            <span class="sp-entity-row__body">
+                                <span class="sp-entity-row__name">Elena Soler</span>
+                                <span class="sp-entity-row__meta">elena@example.test</span>
+                            </span>
+                        </span>
+                    </td>
+                    <td class="sp-table__cell--date">03 Dec 09:14</td>
+                    <td><span class="sp-chip">claude-opus-5</span></td>
+                    <td class="sp-table__cell--num">18,402</td>
+                    <td class="sp-table__cell--num">€0.2964</td>
+                    <td class="sp-col-status">{{> components/badge tone="ok" text="Allowed"}}</td>
+                    <td class="sp-table__cell--actions"><a class="sp-btn sp-btn--xs sp-btn--outline" href="#design-system">Open</a></td>
+                </tr>
+                <tr>
+                    <td class="sp-table__cell--stacked">
+                        <span class="sp-table__cell--primary">governance.sweep</span>
+                        <span class="sp-table__cell--secondary">scheduled · owner admin@example.test</span>
+                    </td>
+                    <td class="sp-table__cell--date">03 Dec 08:00</td>
+                    <td><span class="sp-chip">claude-haiku-5-5</span></td>
+                    <td class="sp-table__cell--num">2,118</td>
+                    <td class="sp-table__cell--num">€0.0041</td>
+                    <td class="sp-col-status">{{> components/badge tone="warn" text="Warned"}}</td>
+                    <td class="sp-table__cell--actions"><a class="sp-btn sp-btn--xs sp-btn--outline" href="#design-system">Open</a></td>
+                </tr>
+                <tr class="is-selected">
+                    <td>
+                        <span class="sp-user-cell-text">
+                            <span class="sp-user-cell-name">David Gómez</span>
+                            <span class="sp-user-cell-email">david@example.test</span>
+                        </span>
+                    </td>
+                    <td class="sp-table__cell--date">02 Dec 17:41</td>
+                    <td><span class="sp-chip">claude-sonnet-5-5</span></td>
+                    <td class="sp-table__cell--num">9,330</td>
+                    <td class="sp-table__cell--num">€0.0812</td>
+                    <td class="sp-col-status">{{> components/badge tone="err" text="Denied"}}</td>
+                    <td class="sp-table__cell--actions"><a class="sp-btn sp-btn--xs sp-btn--outline" href="#design-system">Open</a></td>
+                </tr>
+                <tr>
+                    <td><span class="sp-table__cell--muted">A row whose identity is unknown</span></td>
+                    <td class="sp-table__cell--date">02 Dec 17:38</td>
+                    <td><span class="sp-table__cell--muted">—</span></td>
+                    <td class="sp-table__cell--num">0</td>
+                    <td class="sp-table__cell--num">€0.0000</td>
+                    <td class="sp-col-status">{{> components/badge tone="muted" text="Not started"}}</td>
+                    <td class="sp-table__cell--actions"><span class="sp-btn sp-btn--xs sp-btn--outline is-disabled" aria-disabled="true">Open</span></td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3">Total, this page</td>
+                    <td class="sp-table__cell--num">29,850</td>
+                    <td class="sp-table__cell--num">€0.3817</td>
+                    <td colspan="2"></td>
+                </tr>
+            </tfoot>
+        {{/components/table}}
+    </div>
+    {{!-- The footer in place, and the empty row. Both are written out rather than drawn by
+          components/pagination: that partial takes a Pagination struct a real page builds from a
+          row count, and this page reads no data (decision 38). Same markup, same classes — if the
+          bar changes shape, it changes here too. --}}
+    <div class="sp-table">
+        <div class="sp-table__scroll" tabindex="0">
+            <table class="sp-table__el">
+                <thead><tr><th scope="col">Identity</th><th scope="col" class="sp-col-status">Decision</th></tr></thead>
+                <tbody><tr class="sp-table__empty"><td colspan="2">No requests reached this instance in the window you chose.</td></tr></tbody>
+            </table>
+        </div>
+        <nav class="sp-pagination" aria-label="Pagination">
+            <span class="sp-pagination__info">Showing 51&ndash;100 of 1,204 requests</span>
+            <div class="sp-pagination__controls">
+                <label class="sp-u-sr-only" for="sp-ds-page-size">Rows per page</label>
+                <select class="sp-pagination__size" id="sp-ds-page-size">
+                    <option>25</option><option selected>50</option><option>100</option>
+                </select>
+                <a class="sp-btn sp-btn--sm sp-btn--outline" href="#design-system" rel="prev">&larr; Prev</a>
+                <span class="sp-pagination__current">Page 2 of 25</span>
+                <span class="sp-btn sp-btn--sm sp-btn--outline is-disabled" aria-disabled="true">Next &rarr;</span>
+            </div>
+        </nav>
+    </div>
+
+    {{!-- --------------------------------------------------------- charts --}}
+    {{> components/section title="Charts — G73, G74" note="One chart per screen, drawn in the brand's own hues: a 2px violet stroke over its own 10% wash, a hairline grid, and bars that are the palest violet until the pointer is on them. A multi-series chart hands its colours out in one order — violet, carmine, tangerine — so two charts on a page cannot disagree about what the first series looks like."}}
+    {{!-- The plot and the ring are written geometry. components/svg-line-chart and
+          components/pie-chart precompute their paths in Rust from a database, and this page reads
+          no data (decision 38); the classes, the gutters and the legend are the partials' own, so
+          the stroke weight, the wash, the grid and the swatches are the real thing. --}}
+    <div class="sp-requests-charts sp-u-mt-2">
+        <div class="sp-requests-charts__panel">
+            <figure class="sp-svgchart">
+                <figcaption class="sp-timeseries__head">
+                    <span class="sp-timeseries__title">Requests</span>
+                    <span class="sp-timeseries__subtitle">14 days · 12,480 in total</span>
+                </figcaption>
+                <div class="sp-timeseries__plot">
+                    <div class="sp-timeseries__y-axis" aria-hidden="true"><span>1.4k</span><span>700</span><span>0</span></div>
+                    <svg class="sp-svgchart__plot" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Requests over 14 days, rising from 620 to 1,310">
+                        <path class="sp-svgchart__area" fill="var(--sp-chart-series-1)" d="M0,22 L7.7,20 L15.4,20.3 L23.1,15 L30.8,13.5 L38.5,18.4 L46.2,28.5 L53.8,29.4 L61.5,11 L69.2,6.6 L76.9,4.9 L84.6,7.2 L92.3,12.4 L100,2.6 L100,40 L0,40 Z"/>
+                        <path class="sp-svgchart__line" fill="none" stroke="var(--sp-chart-series-1)" vector-effect="non-scaling-stroke" d="M0,22 L7.7,20 L15.4,20.3 L23.1,15 L30.8,13.5 L38.5,18.4 L46.2,28.5 L53.8,29.4 L61.5,11 L69.2,6.6 L76.9,4.9 L84.6,7.2 L92.3,12.4 L100,2.6"/>
+                        <path class="sp-svgchart__ref" d="M0,8 L100,8"/>
+                    </svg>
+                </div>
+                <div class="sp-timeseries__x-axis" aria-hidden="true"><span>1 Dec</span><span>7 Dec</span><span>14 Dec</span></div>
+                <ul class="sp-svgchart__refs"><li class="sp-svgchart__ref-label">Quota, 1,200 a day</li></ul>
+            </figure>
+        </div>
+        <div class="sp-requests-charts__panel">
+            <figure class="sp-svgchart">
+                <figcaption class="sp-timeseries__head">
+                    <span class="sp-timeseries__title">Decisions by outcome</span>
+                    <span class="sp-timeseries__subtitle">14 days · three series, in the ramp's order</span>
+                </figcaption>
+                <div class="sp-timeseries__plot">
+                    <div class="sp-timeseries__y-axis" aria-hidden="true"><span>1.2k</span><span>600</span><span>0</span></div>
+                    <svg class="sp-svgchart__plot" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Allowed, warned and denied over 14 days">
+                        <path class="sp-svgchart__line" fill="none" stroke="var(--sp-chart-series-1)" vector-effect="non-scaling-stroke" d="M0,21 L7.7,18 L15.4,18.7 L23.1,12.7 L30.8,11 L38.5,16.7 L46.2,27.3 L53.8,28.3 L61.5,8.3 L69.2,3.3 L76.9,1.3 L84.6,4 L92.3,9.7 L100,0.7"/>
+                        <path class="sp-svgchart__line" fill="none" stroke="var(--sp-chart-series-2)" vector-effect="non-scaling-stroke" d="M0,39 L7.7,38.8 L15.4,38.9 L23.1,38.5 L30.8,38.3 L38.5,38.5 L46.2,39.3 L53.8,39.3 L61.5,38.3 L69.2,38.1 L76.9,38.1 L84.6,38.2 L92.3,38.4 L100,37.9"/>
+                        <path class="sp-svgchart__line" fill="none" stroke="var(--sp-chart-series-3)" vector-effect="non-scaling-stroke" d="M0,39.7 L7.7,39.5 L15.4,39.5 L23.1,39.5 L30.8,39.4 L38.5,39.5 L46.2,39.7 L53.8,39.7 L61.5,39.4 L69.2,39.3 L76.9,39.2 L84.6,39.1 L92.3,39.3 L100,39.1"/>
+                    </svg>
+                </div>
+                <div class="sp-timeseries__x-axis" aria-hidden="true"><span>1 Dec</span><span>7 Dec</span><span>14 Dec</span></div>
+                <ul class="sp-pie-chart__legend sp-svgchart__legend">
+                    <li class="sp-pie-chart__item sp-pie-chart__item--inline sp-svgchart__legend-item"><span class="sp-pie-chart__swatch sp-pie-chart__swatch--1"></span><span class="sp-pie-chart__label">Allowed</span><span class="sp-chart__legend-value">11,902</span></li>
+                    <li class="sp-pie-chart__item sp-pie-chart__item--inline sp-svgchart__legend-item"><span class="sp-pie-chart__swatch sp-pie-chart__swatch--2"></span><span class="sp-pie-chart__label">Warned</span><span class="sp-chart__legend-value">412</span></li>
+                    <li class="sp-pie-chart__item sp-pie-chart__item--inline sp-svgchart__legend-item sp-svgchart__legend-item is-hidden"><span class="sp-pie-chart__swatch sp-pie-chart__swatch--3"></span><span class="sp-pie-chart__label">Denied</span><span class="sp-chart__legend-value">166</span></li>
+                </ul>
+            </figure>
+        </div>
+    </div>
+    {{!-- The ring's legend, not the ring. The donut's SVG is sized to a container whose height is
+          definite (Analytics bounds its panels at 26rem), and in a card it draws past the foot —
+          see the note in 08-chart.css. What this phase restyled is all here: the round 7px swatch,
+          the 6px share bar in the slice's colour, and the total set as a tile's number. The ring
+          itself is on /admin/analytics. --}}
+    <div class="sp-card sp-u-mt-2">
+        <div class="sp-card__body sp-u-flex sp-u-flex-wrap sp-u-items-center sp-u-gap-6">
+            <span class="sp-pie-chart__center-value">&euro;1,258</span>
+            <span class="sp-pie-chart__center-label">total</span>
+        </div>
+        <div class="sp-card__body sp-u-mt-4">
+            <ul class="sp-pie-chart__legend">
+                <li class="sp-pie-chart__item">
+                    <span class="sp-pie-chart__swatch sp-pie-chart__swatch--1"></span>
+                    <span class="sp-pie-chart__label"><a href="#design-system">claude-opus-5</a></span>
+                    <span class="sp-pie-chart__share">56.0%</span>
+                    <span class="sp-pie-chart__value">&euro;706</span>
+                    <span class="sp-pie-chart__bar sp-pie-chart__bar--1" style="--v:56%"></span>
+                </li>
+                <li class="sp-pie-chart__item">
+                    <span class="sp-pie-chart__swatch sp-pie-chart__swatch--2"></span>
+                    <span class="sp-pie-chart__label">claude-sonnet-5-5</span>
+                    <span class="sp-pie-chart__share">30.6%</span>
+                    <span class="sp-pie-chart__value">&euro;385</span>
+                    <span class="sp-pie-chart__bar sp-pie-chart__bar--2" style="--v:31%"></span>
+                </li>
+                <li class="sp-pie-chart__item">
+                    <span class="sp-pie-chart__swatch sp-pie-chart__swatch--3"></span>
+                    <span class="sp-pie-chart__label">claude-haiku-5-5</span>
+                    <span class="sp-pie-chart__share">13.4%</span>
+                    <span class="sp-pie-chart__value">&euro;167</span>
+                    <span class="sp-pie-chart__bar sp-pie-chart__bar--3" style="--v:13%"></span>
+                </li>
+                <li class="sp-pie-chart__item">
+                    <span class="sp-pie-chart__swatch sp-pie-chart__swatch--4"></span>
+                    <span class="sp-pie-chart__label">deepseek-v4-flash</span>
+                    <span class="sp-pie-chart__share">0.0%</span>
+                    <span class="sp-pie-chart__value">&euro;0</span>
+                    <span class="sp-pie-chart__bar sp-pie-chart__bar--4" style="--v:0%"></span>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="sp-requests-charts__panel sp-requests-charts__panel--wide">
+        <p class="sp-requests-charts__title">Latency distribution</p>
+        <div class="sp-latency-histogram" role="img" aria-label="Latency distribution, busiest bin 612 requests">
+            <div class="sp-latency-histogram__row" style="--v:34%"><span class="sp-latency-histogram__label">&lt; 250 ms</span><span class="sp-latency-histogram__track"><span class="sp-latency-histogram__fill"></span></span><span class="sp-latency-histogram__count">208</span></div>
+            <div class="sp-latency-histogram__row sp-latency-histogram__row--peak" style="--v:100%"><span class="sp-latency-histogram__label">250–500 ms</span><span class="sp-latency-histogram__track"><span class="sp-latency-histogram__fill"></span></span><span class="sp-latency-histogram__count">612</span></div>
+            <div class="sp-latency-histogram__row" style="--v:48%"><span class="sp-latency-histogram__label">0.5–1 s</span><span class="sp-latency-histogram__track"><span class="sp-latency-histogram__fill"></span></span><span class="sp-latency-histogram__count">294</span></div>
+            <div class="sp-latency-histogram__row" style="--v:11%"><span class="sp-latency-histogram__label">&gt; 1 s</span><span class="sp-latency-histogram__track"><span class="sp-latency-histogram__fill"></span></span><span class="sp-latency-histogram__count">68</span></div>
+            <div class="sp-latency-histogram__axis"><span>0</span><span>612 requests</span></div>
+        </div>
+        <p class="sp-chart-caption">Half of all calls finish inside <strong>412 ms</strong>; 95% finish inside <strong>1.8 s</strong>.</p>
+    </div>
+    <div class="sp-card sp-u-mt-2">
+        <div class="sp-card__body">
+            <figure class="sp-timeseries">
+                <figcaption class="sp-timeseries__head">
+                    <span class="sp-timeseries__title">Requests per day</span>
+                    <span class="sp-timeseries__subtitle">14 days · tinted bars, lit under the pointer</span>
+                </figcaption>
+                <div class="sp-timeseries__plot">
+                    <div class="sp-timeseries__y-axis" aria-hidden="true"><span>1.4k</span><span>700</span><span>0</span></div>
+                    <div class="sp-timeseries__bars" role="img" aria-label="Requests per day over 14 days">
+                        <span class="sp-timeseries__bar" style="--v:44%"></span>
+                        <span class="sp-timeseries__bar" style="--v:51%"></span>
+                        <span class="sp-timeseries__bar" style="--v:49%"></span>
+                        <span class="sp-timeseries__bar" style="--v:63%"></span>
+                        <span class="sp-timeseries__bar" style="--v:67%"></span>
+                        <span class="sp-timeseries__bar" style="--v:54%"></span>
+                        <span class="sp-timeseries__bar" style="--v:29%"></span>
+                        <span class="sp-timeseries__bar" style="--v:27%"></span>
+                        <span class="sp-timeseries__bar" style="--v:73%"></span>
+                        <span class="sp-timeseries__bar" style="--v:84%"></span>
+                        <span class="sp-timeseries__bar" style="--v:89%"></span>
+                        <span class="sp-timeseries__bar" style="--v:83%"></span>
+                        <span class="sp-timeseries__bar" style="--v:70%"></span>
+                        <span class="sp-timeseries__bar" style="--v:94%"></span>
+                    </div>
+                </div>
+                <div class="sp-timeseries__x-axis" aria-hidden="true"><span>1 Dec</span><span>7 Dec</span><span>14 Dec</span></div>
+            </figure>
+        </div>
+        <div class="sp-card__body sp-u-mt-4">
+            <ul class="sp-waterfall__legend">
+                <li><span class="sp-waterfall__swatch sp-waterfall__swatch--model"></span>Model</li>
+                <li><span class="sp-waterfall__swatch sp-waterfall__swatch--tool"></span>Tool</li>
+                <li><span class="sp-waterfall__swatch sp-waterfall__swatch--governance"></span>Governance</li>
+                <li><span class="sp-waterfall__swatch sp-waterfall__swatch--gateway"></span>Gateway</li>
+                <li><span class="sp-waterfall__swatch sp-waterfall__swatch--spawn"></span>Spawn</li>
+            </ul>
+        </div>
+        <div class="sp-card__body sp-u-flex sp-u-flex-wrap sp-u-items-center sp-u-gap-6 sp-u-mt-4">
+            <span class="sp-chart__key" style="--sp-series:var(--sp-chart-series-1)"></span>
+            <span class="sp-chart__key" style="--sp-series:var(--sp-chart-series-2)"></span>
+            <span class="sp-chart__key" style="--sp-series:var(--sp-chart-series-3)"></span>
+            <span class="sp-chart__key sp-chart__key--line" style="--sp-series:var(--sp-chart-series-1)"></span>
+        </div>
+    </div>
+
     {{!-- -------------------------------------------- status and measures --}}
     {{> components/section title="Status strip, meters and the live indicator — G61, G63, G72" note="What something is doing right now: a dot with a halo and a sentence, a bar for a share, a bar for progress."}}
     <div class="sp-card sp-u-mt-2">
@@ -119,7 +385,7 @@
             </span>
         </div>
         <div class="sp-card__body sp-u-mt-4">
-            <div class="sp-kv-list">
+            <dl class="sp-kv-list">
                 <div class="sp-kv-row">
                     <dt>Share of requests</dt>
                     <dd class="sp-kv-row__value">
@@ -133,7 +399,7 @@
                         <span class="sp-prog sp-prog--inline"><span class="sp-prog__fill" style="--sp-prog-pct:58%"></span></span>
                     </dd>
                 </div>
-            </div>
+            </dl>
         </div>
     </div>
 
@@ -379,13 +645,88 @@
             <span class="sp-ai-dot sp-ai-dot--muted" title="No verdict yet"></span>
             <span class="sp-ai-dot sp-ai-dot--pending" title="Being judged"></span>
         </div>
-        <div class="sp-card__body sp-u-mt-4">
+    </div>
+
+    {{!-- ------------------------------------------------- facts as a list --}}
+    {{> components/section title="Key-value list — the record's facts" note="One column of questions and one of answers: the label in a fixed 150px column, the value against it. A table for six fixed rows spends a header and an empty actions column on what is a list."}}
+    <div class="sp-card sp-u-mt-2">
+        <div class="sp-card__body">
             <dl class="sp-kv-list">
                 <div class="sp-kv-row"><dt>Identity</dt><dd>elena@example.test</dd></div>
                 <div class="sp-kv-row"><dt>Model</dt><dd><span class="sp-chip">claude-opus-5</span></dd></div>
                 <div class="sp-kv-row"><dt>Decision</dt><dd>{{> components/badge tone="ok" text="Allowed"}}</dd></div>
                 <div class="sp-kv-row"><dt>Trace</dt><dd><code class="sp-code-inline">9f2c4ae10b7d</code></dd></div>
+                <div class="sp-kv-row"><dt>Declared hash</dt><dd><span class="sp-sync-hash" title="the full hash">4a0f157bd219</span></dd></div>
             </dl>
+        </div>
+        <div class="sp-card__body sp-u-mt-4">
+            <dl class="sp-kv-list sp-kv-list--narrow">
+                <div class="sp-kv-row"><dt>Gateway</dt><dd>https://dynapps.systemprompt.io</dd></div>
+                <div class="sp-kv-row"><dt>Verified</dt><dd>2 December, 17:41</dd></div>
+            </dl>
+        </div>
+        <div class="sp-card__body sp-u-mt-4">
+            <dl class="sp-kv-list sp-kv-list--stacked">
+                <div class="sp-kv-row"><dt>Schedule</dt><dd>Weekdays at 08:00 Europe/Madrid</dd></div>
+                <div class="sp-kv-row"><dt>Owner</dt><dd>admin@example.test</dd></div>
+                <div class="sp-kv-row"><dt>Last run</dt><dd>Today, 08:00 · 1.4 s</dd></div>
+            </dl>
+        </div>
+    </div>
+
+    {{!-- ----------------------------------------------- the plane's state --}}
+    {{> components/section title="Sync plane — G63" note="Is this in step? A hairline card that answers it in a sentence — what is declared, what the database holds, who applied it last — with the three directions underneath as cards, the destructive one ringed in the danger colour."}}
+    <div class="sp-sync-plane">
+        <div class="sp-sync-plane__head">
+            <h2>Skills</h2>
+            <div class="sp-sync-plane__meta">
+                {{> components/badge tone="warn" text="Drifted"}}
+                <span>declared <span class="sp-sync-hash" title="the full hash">4a0f157bd219</span></span>
+                <span>applied <span class="sp-sync-hash" title="the full hash">2e19bc4f8a03</span></span>
+                <span>by admin@example.test, 2 December</span>
+            </div>
+        </div>
+        <p class="sp-sync-plane__next"><strong>Next:</strong> apply the declaration, which adds 4 skills and updates 2.</p>
+        <div class="sp-sync-actions">
+            <div class="sp-sync-card sp-sync-card--recommended">
+                <h3>Apply the declaration</h3>
+                <p><span class="sp-sync-card__count">6</span> skills change in this database.</p>
+                <button type="button" class="sp-btn sp-btn--primary">Apply</button>
+            </div>
+            <div class="sp-sync-card">
+                <h3>Write the database back</h3>
+                <p>Rewrites <span class="sp-sync-card__count">services/skills.yaml</span> from what is installed.</p>
+                <button type="button" class="sp-btn sp-btn--secondary">Export</button>
+            </div>
+            <div class="sp-sync-card sp-sync-card--danger">
+                <h3>Overwrite</h3>
+                <p><span class="sp-sync-card__count">2</span> skills would be deleted.</p>
+                <button type="button" class="sp-btn sp-btn--danger">Overwrite</button>
+            </div>
+        </div>
+        <div class="sp-sync-apply-all">
+            <span>Six planes have drifted.</span>
+            <button type="button" class="sp-btn sp-btn--sm sp-btn--outline">Apply every plane</button>
+        </div>
+    </div>
+
+    {{!-- -------------------------------------------------- command block --}}
+    {{> components/section title="Command block — G76" note="A line you are meant to take out of the browser: Midnight paper, violet-tinted mono, a copy button in the corner. It does not look like something you could edit here, which is the point. The quiet twin is the command that is not ready yet."}}
+    <div class="sp-card sp-u-mt-2">
+        <div class="sp-card__body">
+            {{!-- The wrapper and the button are what services/sp-copy.js builds around any
+                  .sp-connect__cmd on a real page, SVG included, so this is the button a reader
+                  actually sees rather than a stand-in for it. --}}
+            <div class="sp-copy">
+                <pre class="sp-connect__cmd"><code>dynapps-bridge login --gateway https://dynapps.systemprompt.io --device 7K4Q-3R81</code></pre>
+                <button type="button" class="sp-copy__btn" aria-label="Copy to clipboard"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            </div>
+        </div>
+        <div class="sp-card__body sp-u-mt-4">
+            <div class="sp-copy">
+                <pre class="sp-connect__cmd sp-connect__cmd--off"><code>Choose a gateway to see the command.</code></pre>
+                <button type="button" class="sp-copy__btn is-copied" aria-label="Copied"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            </div>
         </div>
     </div>
     {{/inline}}

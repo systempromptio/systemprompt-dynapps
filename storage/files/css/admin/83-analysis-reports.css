@@ -142,8 +142,8 @@
     margin: 0 0 var(--sp-space-3);
     font-size: var(--sp-text-sm);
     font-weight: var(--sp-font-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
 }
 .sp-report-themes {
@@ -178,8 +178,8 @@
 }
 .sp-report-theme__kind {
     font-size: var(--sp-text-2xs);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
 }
 .sp-report-theme__detail {

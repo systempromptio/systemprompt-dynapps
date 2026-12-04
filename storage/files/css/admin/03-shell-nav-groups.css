@@ -51,7 +51,7 @@
     gap: var(--sp-space-2);
     width: 100%;
     min-height: 1.75rem;
-    padding: var(--sp-space-1) var(--sp-space-3);
+    padding: var(--sp-space-1) var(--sp-nav-row-pad-x);
     border: none;
     border-radius: var(--sp-corners-sm);
     background: transparent;
@@ -84,7 +84,6 @@
     font-weight: 500;
     letter-spacing: 0;
     color: var(--sp-sidebar-text-muted);
-    opacity: 0.8;
 }
 
 .sp-nav-group__count:empty,

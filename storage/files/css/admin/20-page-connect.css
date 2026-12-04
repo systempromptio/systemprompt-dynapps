@@ -32,7 +32,7 @@
     margin: var(--sp-space-1) 0 0;
     color: var(--sp-text-secondary);
     font-size: var(--sp-text-sm);
-    line-height: 1.6;
+    line-height: var(--sp-leading-relaxed);
 }
 
 .sp-p-connect__step-num {
@@ -44,7 +44,7 @@
     background: var(--sp-accent-fill);
     color: var(--sp-text-on-accent);
     font-size: var(--sp-text-xs);
-    font-weight: 700;
+    font-weight: var(--sp-font-bold);
 }
 
 .sp-p-connect__step-body { min-inline-size: 0; }
@@ -54,13 +54,13 @@
     max-inline-size: 90ch;
     color: var(--sp-text-secondary);
     font-size: var(--sp-text-sm);
-    line-height: 1.6;
+    line-height: var(--sp-leading-relaxed);
 }
 
+/* Why: the underline is the browser's own default for an anchor; nothing here needs to restate it. */
 .sp-p-connect__lede a {
     color: var(--sp-accent-text);
-    font-weight: 600;
-    text-decoration: underline;
+    font-weight: var(--sp-font-semibold);
     text-underline-offset: 0.15em;
 }
 
@@ -69,9 +69,9 @@
     margin-block: var(--sp-space-4) var(--sp-space-2);
     color: var(--sp-text-primary);
     font-size: var(--sp-text-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-weight: var(--sp-font-semibold);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
 }
 
 .sp-p-connect__ready > .sp-p-connect__label:first-child { margin-block-start: 0; }
@@ -103,8 +103,8 @@
     top: 0;
 }
 
-.sp-p-connect__wizard .sp-tab strong { font-size: var(--sp-text-sm); font-weight: 600; }
-.sp-p-connect__wizard .sp-tab span { color: var(--sp-text-secondary); font-size: var(--sp-text-xs); font-weight: 400; }
+.sp-p-connect__wizard .sp-tab strong { font-size: var(--sp-text-sm); font-weight: var(--sp-font-semibold); }
+.sp-p-connect__wizard .sp-tab span { color: var(--sp-text-secondary); font-size: var(--sp-text-xs); font-weight: var(--sp-font-normal); }
 
 .sp-p-connect__wizard .sp-tab:hover { border-color: var(--sp-border-strong); }
 
@@ -135,7 +135,6 @@
     font-size: var(--sp-text-xs);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    line-height: 1.7;
 }
 
 .sp-p-connect__advanced {
@@ -147,7 +146,7 @@
     cursor: pointer;
     color: var(--sp-text-secondary);
     font-size: var(--sp-text-sm);
-    font-weight: 600;
+    font-weight: var(--sp-font-semibold);
 }
 
 .sp-p-connect__advanced[open] summary { margin-bottom: var(--sp-space-3); }

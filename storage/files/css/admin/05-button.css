@@ -81,7 +81,7 @@
    accent so it holds its edge against its unselected neighbours. */
 .sp-btn--outline.is-active {
     background: var(--sp-accent-dim);
-    color: var(--sp-accent-text);
+    color: var(--sp-accent-ink);
     box-shadow: inset 0 0 0 1px var(--sp-accent-border);
 }
 

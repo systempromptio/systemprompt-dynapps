@@ -32,7 +32,7 @@
 
 .sp-audience-matrix {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: var(--sp-table-collapse);
     font-size: var(--sp-text-sm);
 }
 
@@ -61,13 +61,13 @@
 
 .sp-audience-matrix__label {
     color: var(--sp-text-primary);
-    font-weight: 600;
+    font-weight: var(--sp-font-semibold);
 }
 
 .sp-audience-matrix__kind {
     font-size: var(--sp-text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
 }
 
@@ -91,8 +91,8 @@
 
 .sp-audience-matrix__layer {
     font-size: var(--sp-text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
 }
 
 .sp-audience-matrix__cell.is-allow .sp-audience-matrix__layer {

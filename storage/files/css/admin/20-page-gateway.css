@@ -17,7 +17,7 @@
    sequence rather than reflow with the id beside it. */
 .sp-p-gateway__routes td:first-child,
 .sp-p-gateway__dispatch td:first-child {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
     color: var(--sp-text-tertiary);
 }
 
@@ -63,7 +63,7 @@
 .sp-p-gateway__explain > summary {
     cursor: pointer;
     font-size: var(--sp-text-sm);
-    font-weight: 600;
+    font-weight: var(--sp-font-semibold);
     color: var(--sp-text-primary);
 }
 
@@ -75,7 +75,7 @@
     font-size: var(--sp-text-sm);
 }
 
-.sp-p-gateway__explain-body dt { font-weight: 500; }
+.sp-p-gateway__explain-body dt { font-weight: var(--sp-font-medium); }
 
 .sp-p-gateway__explain-body dd {
     margin: var(--sp-space-05) 0 0;
@@ -94,8 +94,8 @@
 
 .sp-p-gateway__detail dt {
     font-size: var(--sp-text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
 }
 

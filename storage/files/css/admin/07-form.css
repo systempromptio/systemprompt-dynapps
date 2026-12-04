@@ -4,10 +4,72 @@
    a checkbox's tick, a select's list, the focus ring on anything focusable — is set once here, so a
    control nobody styled still belongs to this design. */
 
+/* G-check. The checkbox and the radio are drawn, not left to the browser: a 17px box with a 5px
+   corner (a circle for the radio) and the field's #DAD9E0 edge; on hover the edge goes violet,
+   checked it fills violet with a white tick (or dot) that pops in. Same in every row, form and
+   dialog, because it is styled here and not by the page. */
 input[type="checkbox"],
 input[type="radio"] {
-    accent-color: var(--sp-accent);
+    appearance: none;
+    flex: none;
+    inline-size: var(--sp-control-size);
+    block-size: var(--sp-control-size);
+    margin: 0;
+    vertical-align: middle;
+    display: inline-grid;
+    place-content: center;
+    background-color: var(--sp-bg-surface);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 0% 0%;
+    border: 1.5px solid var(--sp-border-strong);
+    border-radius: var(--sp-radius-xs);
     cursor: pointer;
+    transition:
+        background-color var(--sp-duration-fast) var(--sp-ease-out),
+        border-color var(--sp-duration-fast) var(--sp-ease-out),
+        background-size var(--sp-duration-fast) var(--sp-ease-press),
+        box-shadow var(--sp-duration-fast) var(--sp-ease-out);
+}
+
+input[type="radio"] {
+    border-radius: var(--sp-radius-full);
+}
+
+input[type="checkbox"]:hover:not(:disabled),
+input[type="radio"]:hover:not(:disabled) {
+    border-color: var(--sp-accent);
+    box-shadow: 0 0 0 3px var(--sp-accent-dim);
+}
+
+input[type="checkbox"]:checked,
+input[type="checkbox"]:indeterminate {
+    background-color: var(--sp-accent);
+    border-color: var(--sp-accent);
+    background-image: var(--sp-check-mark);
+    background-size: 100% 100%;
+}
+
+input[type="checkbox"]:indeterminate {
+    background-image: var(--sp-check-indeterminate);
+}
+
+input[type="radio"]:checked {
+    border-color: var(--sp-accent);
+    border-width: 5px;
+}
+
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled {
+    background-color: var(--sp-bg-chip);
+    border-color: var(--sp-border-default);
+    cursor: default;
+}
+
+input[type="checkbox"]:checked:disabled,
+input[type="radio"]:checked:disabled {
+    background-color: var(--sp-text-disabled);
+    border-color: var(--sp-text-disabled);
 }
 
 select {

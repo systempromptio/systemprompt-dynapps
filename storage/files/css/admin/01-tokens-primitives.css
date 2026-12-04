@@ -33,7 +33,11 @@
   --sp-primitive-kbd-ring:       #E4E3EA;   /* oklch(0.9186 0.0095 292.8)  the ⌘K key's ring */
   --sp-primitive-line-strong:    #DAD9E0;   /* oklch(0.8881 0.0095 292.8)  field and secondary button */
   --sp-primitive-grey-faint:     #A3A2B5;   /* oklch(0.7192 0.0273 288.1)  2.5:1 — placeholder, not text */
-  --sp-primitive-grey-soft:      #8E8DA3;   /* oklch(0.6517 0.0325 287.5)  3.2:1 — label and metadata */
+  --sp-primitive-grey-soft:      #8E8DA3;   /* oklch(0.6517 0.0325 287.5)  3.2:1 — Elena's label grey: icons, chevrons, rules */
+  /* Phase 11 (B01, decision 22's pattern): the measured companion of grey-soft for WORDS. The same hue,
+     darkened until it clears 4.5:1 on every ground a label lands on — 5.4 on white, 4.6 on mist, 4.9 on
+     the chip grey. WCAG 1.4.3 has no exception for a label or a metadatum. */
+  --sp-primitive-grey-label:     #696880;   /* oklch(0.5270 0.0374 286.9)  5.4:1 on white, 4.6 on mist */
   --sp-primitive-grey-mid:       #5E5D74;   /* oklch(0.4880 0.0366 287.0)  6.4:1 on white, 5.5 on mist */
   --sp-primitive-black:          #000000;   /* oklch(0 0 0) */
 

@@ -22,8 +22,8 @@
 /* Why: the role card an operator clicked is the one filter the table is
    under, so the matching pill on every row is the one that reads as pressed. */
 .sp-p-roles__pills .sp-badge.is-active {
-    outline: 1px solid var(--sp-accent);
-    outline-offset: 1px;
+    outline: var(--sp-focus-ring-width-thin) solid var(--sp-accent);
+    outline-offset: var(--sp-focus-ring-width-thin);
 }
 .sp-p-roles__kind-table .sp-col-access { width: 6rem; }
 .sp-p-roles__kind-table .sp-col-default { width: 10rem; }
@@ -75,7 +75,7 @@
     cursor: pointer;
 }
 
-.sp-p-roles__kind-label { font-weight: 500; }
+.sp-p-roles__kind-label { font-weight: var(--sp-font-medium); }
 
 .sp-p-roles__kind-note {
     flex: 1 1 auto;
@@ -87,7 +87,7 @@
 
 .sp-p-roles__kind-table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: var(--sp-table-collapse);
     font-size: var(--sp-text-xs);
 }
 
@@ -100,7 +100,7 @@
 
 .sp-p-roles__kind-table th {
     color: var(--sp-text-tertiary);
-    font-weight: 500;
+    font-weight: var(--sp-font-medium);
 }
 
 .sp-p-roles__error,

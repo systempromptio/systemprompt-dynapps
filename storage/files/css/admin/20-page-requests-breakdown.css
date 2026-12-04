@@ -36,7 +36,7 @@
 }
 
 .sp-breakdown-row__key:hover {
-    text-decoration: underline;
+    text-decoration: var(--sp-link-decoration);
 }
 
 .sp-breakdown-row--errors .sp-share-bar {

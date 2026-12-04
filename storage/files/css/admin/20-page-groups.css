@@ -10,16 +10,16 @@
 }
 
 .sp-group-cell:hover .sp-group-cell__name {
-    text-decoration: underline;
+    text-decoration: var(--sp-link-decoration);
 }
 
 .sp-group-cell__name {
-    font-weight: 600;
+    font-weight: var(--sp-font-semibold);
 }
 
 .sp-group-member-count {
     display: block;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 
 .is-unassigned {
@@ -78,7 +78,7 @@
     max-inline-size: 80ch;
     color: var(--sp-text-secondary);
     font-size: var(--sp-text-sm);
-    line-height: 1.6;
+    line-height: var(--sp-leading-relaxed);
 }
 
 .sp-group-panel {
@@ -91,7 +91,7 @@
     max-inline-size: 90ch;
     color: var(--sp-text-tertiary);
     font-size: var(--sp-text-xs);
-    line-height: 1.6;
+    line-height: var(--sp-leading-relaxed);
 }
 
 .sp-rank-list {
@@ -140,15 +140,15 @@
 
 .sp-rank-list__count {
     text-align: end;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
     color: var(--sp-text-primary);
 }
 
 .sp-access-layer {
     color: var(--sp-text-primary);
     font-size: var(--sp-text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
 }
 
 }

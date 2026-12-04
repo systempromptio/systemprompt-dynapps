@@ -75,7 +75,7 @@
 }
 
 .sp-p-governance__attention-count {
-    font-weight: 600;
+    font-weight: var(--sp-font-semibold);
     color: var(--sp-danger-strong);
 }
 
@@ -111,7 +111,7 @@
 
 .sp-p-governance__attention-when {
     color: var(--sp-text-tertiary);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 
 }

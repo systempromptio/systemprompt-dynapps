@@ -26,8 +26,8 @@
 .sp-ac-audience__focus-kind {
     font-size: var(--sp-text-2xs);
     font-weight: var(--sp-font-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
     margin-right: var(--sp-space-1);
 }
@@ -70,7 +70,7 @@
 
 .sp-ac-audience__bucket-table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: var(--sp-table-collapse);
     font-size: var(--sp-text-xs);
 }
 
@@ -84,9 +84,9 @@
 .sp-ac-audience__bucket-table th {
     color: var(--sp-text-tertiary);
     font-weight: var(--sp-font-medium);
-    text-transform: uppercase;
+    text-transform: none;
     font-size: var(--sp-text-2xs);
-    letter-spacing: var(--sp-tracking-wide);
+    letter-spacing: var(--sp-tracking-normal);
 }
 
 .sp-ac-audience__bucket-table tr + tr td { border-top: 1px solid var(--sp-border-subtle); }
@@ -98,7 +98,7 @@
     text-decoration: none;
 }
 
-.sp-ac-audience__bucket-label:hover { color: var(--sp-accent-text); text-decoration: underline; }
+.sp-ac-audience__bucket-label:hover { color: var(--sp-accent-text); text-decoration: var(--sp-link-decoration); }
 
 .sp-ac-audience__bucket-kind {
     display: block;

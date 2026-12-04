@@ -58,7 +58,7 @@
     background: var(--sp-danger);
 }
 
-.sp-connector__step.is-skipped { opacity: 0.6; }
+.sp-connector__step.is-skipped { --sp-step-skipped-dim: 0.6; opacity: var(--sp-step-skipped-dim); }
 
 .sp-connector__step-title {
     font-weight: var(--sp-font-semibold);
@@ -78,7 +78,7 @@
 
 .sp-connector__step-ms {
     font-family: var(--sp-font-mono);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
     white-space: nowrap;
 }
 

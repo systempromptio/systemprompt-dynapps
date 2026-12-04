@@ -93,4 +93,57 @@
     box-shadow: var(--sp-shadow-xs);
 }
 
+
+/* G67, the same control for every one-of-many choice. A group (role="group") made of small
+   buttons IS a segmented control, whatever page drew it and whatever class its buttons carry:
+   the scope bar's 24h/7d/30d, the analytics attribution, bucket, audience and SLO switches, the
+   groups page's source and window, the Drive's scope and layout. They were rendered as loose
+   outlined pills, all alike, so the reader could not see which one was on.
+   Active is whatever the markup already says: aria-current, aria-pressed, .is-active, or (the
+   analytics pattern) the one button not drawn as an outline. A label inside the group stays a
+   label. A group holding any full-size button (an action bar) is not a choice and is left alone. */
+[role="group"]:has(> .sp-btn--sm):not(:has(> .sp-btn:not(.sp-btn--sm))) {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: var(--sp-space-05);
+    padding: 3px;
+    background: var(--sp-bg-chip);
+    border-radius: var(--sp-radius-full);
+    inline-size: fit-content;
+}
+
+[role="group"]:has(> .sp-btn--sm):not(:has(> .sp-btn:not(.sp-btn--sm))) > .sp-btn--sm {
+    min-height: calc(var(--sp-control-height-sm) - 6px);
+    block-size: calc(var(--sp-control-height-sm) - 6px);
+    padding-block: 0;
+    padding-inline: var(--sp-space-3);
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    border-radius: var(--sp-radius-full);
+    color: var(--sp-text-secondary);
+    font-weight: var(--sp-font-normal);
+}
+
+[role="group"]:has(> .sp-btn--sm):not(:has(> .sp-btn:not(.sp-btn--sm))) > .sp-btn--sm:hover {
+    color: var(--sp-text-primary);
+    background: transparent;
+}
+
+[role="group"]:has(> .sp-btn--sm):not(:has(> .sp-btn:not(.sp-btn--sm))) > .sp-btn--sm:is([aria-current], [aria-pressed="true"], .is-active, :not(.sp-btn--outline, .sp-btn--ghost)) {
+    background: var(--sp-bg-surface);
+    border-color: transparent;
+    color: var(--sp-text-primary);
+    font-weight: var(--sp-font-medium);
+    box-shadow: var(--sp-shadow-xs);
+}
+
+[role="group"]:has(> .sp-btn--sm):not(:has(> .sp-btn:not(.sp-btn--sm))) > :not(.sp-btn) {
+    padding-inline: var(--sp-space-2) var(--sp-space-1);
+    font-size: var(--sp-text-sm);
+    color: var(--sp-text-tertiary);
+    white-space: nowrap;
+}
+
 }

@@ -35,9 +35,17 @@
     padding: var(--sp-space-2);
 }
 
+/* A cell that only holds a checkbox or radio is not text: the one-line ellipsis every data cell
+   carries would draw the whitespace around the control as a "…" beside it, and its clip would cut
+   the hover halo. Whatever class the column has. */
+.sp-table__el td:has(> :is(input[type="checkbox"], input[type="radio"]):only-child) {
+    overflow: visible;
+    text-overflow: clip;
+}
+
 .sp-col-checkbox input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
+    width: var(--sp-control-size);
+    height: var(--sp-control-size);
 }
 
 .sp-table__el .sp-col-multiline {

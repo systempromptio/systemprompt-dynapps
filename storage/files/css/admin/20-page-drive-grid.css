@@ -38,7 +38,7 @@
   font-family: var(--sp-font-mono);
 }
 
-.sp-sheet__formula:focus-visible { outline: 2px solid var(--sp-office-sheets); outline-offset: -2px; }
+.sp-sheet__formula:focus-visible { outline: 2px solid var(--sp-office-sheets); outline-offset: calc(-1 * var(--sp-focus-ring-offset)); }
 
 .sp-sheet__body {
   display: grid;
@@ -79,30 +79,36 @@
 
 .sp-sheet__cell,
 .sp-sheet__head {
+  --sp-sheet-row-h: 1.75rem;
+  /* The three rich-text toggles below, named once so the pair that combines them (underline and
+     strike together) can compose two tokens instead of writing the combination out by hand. */
+  --sp-sheet-italic: italic;
+  --sp-sheet-underline: underline;
+  --sp-sheet-strike: line-through;
   position: absolute;
   inset-inline-start: 0;
   inset-block-start: 0;
   translate: var(--sp-sheet-x) var(--sp-sheet-y);
   box-sizing: border-box;
   inline-size: 6.5rem;
-  block-size: 1.75rem;
+  block-size: var(--sp-sheet-row-h);
   padding: 0 var(--sp-space-2);
   overflow: hidden;
   border-inline-end: 1px solid var(--sp-doc-rule);
   border-block-end: 1px solid var(--sp-doc-rule);
-  line-height: 1.75rem;
+  line-height: var(--sp-sheet-row-h);
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.sp-sheet__cell--number { text-align: end; font-variant-numeric: tabular-nums; }
+.sp-sheet__cell--number { text-align: end; font-variant-numeric: var(--sp-font-variant-numeric); }
 .sp-sheet__cell--filled { background: var(--sp-sheet-fill); }
 .sp-sheet__cell--inked { color: var(--sp-sheet-ink); }
 .sp-sheet__cell--bold { font-weight: var(--sp-font-bold); }
-.sp-sheet__cell--italic { font-style: italic; }
-.sp-sheet__cell--underline { text-decoration: underline; }
-.sp-sheet__cell--strike { text-decoration: line-through; }
-.sp-sheet__cell--underline.sp-sheet__cell--strike { text-decoration: underline line-through; }
+.sp-sheet__cell--italic { font-style: var(--sp-sheet-italic); }
+.sp-sheet__cell--underline { text-decoration: var(--sp-sheet-underline); }
+.sp-sheet__cell--strike { text-decoration: var(--sp-sheet-strike); }
+.sp-sheet__cell--underline.sp-sheet__cell--strike { text-decoration: var(--sp-sheet-underline) var(--sp-sheet-strike); }
 .sp-sheet__cell.is-selected { background: var(--sp-office-sheets-tint); }
 .sp-sheet__cell--filled.is-selected { background: color-mix(in oklch, var(--sp-office-sheets-tint) 70%, var(--sp-sheet-fill)); }
 
@@ -146,10 +152,11 @@
   inset-block-end: 100%;
   inset-inline-start: -2px;
   padding: 0 var(--sp-space-1);
+  --sp-sheet-peer-leading: 1.4;
   background: var(--sp-tone);
   color: var(--sp-doc-paper);
   font-size: var(--sp-text-xs);
-  line-height: 1.4;
+  line-height: var(--sp-sheet-peer-leading);
   white-space: nowrap;
 }
 
@@ -174,9 +181,10 @@
 }
 
 .sp-sheet__tab {
+  --sp-sheet-tab-rest: transparent;
   padding: var(--sp-space-2) var(--sp-space-4);
   border: 0;
-  border-block-start: 3px solid transparent;
+  border-block-start: 3px solid var(--sp-sheet-tab-rest);
   background: transparent;
   color: var(--sp-doc-muted);
   font: inherit;
@@ -185,7 +193,7 @@
 }
 
 .sp-sheet__tab:hover { background: var(--sp-doc-header-active); }
-.sp-sheet__tab:focus-visible { outline: 2px solid var(--sp-office-sheets); outline-offset: -2px; }
+.sp-sheet__tab:focus-visible { outline: 2px solid var(--sp-office-sheets); outline-offset: calc(-1 * var(--sp-focus-ring-offset)); }
 
 .sp-sheet__tab[aria-selected="true"] {
   border-block-start-color: var(--sp-office-sheets);

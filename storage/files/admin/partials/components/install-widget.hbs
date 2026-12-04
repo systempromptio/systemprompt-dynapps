@@ -1,6 +1,6 @@
 {{#if marketplace.user_id}}
 <div class="sp-install-menu" id="install-menu">
-    <button class="sp-install-trigger" type="button" aria-label="Connect to Claude Code" aria-expanded="false" aria-haspopup="true" title="Connect to Claude Code">
+    <button class="sp-install-trigger" type="button" aria-label="{{#if (gt marketplace.total_plugins 0)}}{{marketplace.total_plugins}} plugins: {{/if}}Connect to Claude Code" aria-expanded="false" aria-haspopup="true" title="Connect to Claude Code">
         {{#if (gt marketplace.total_plugins 0)}}<span class="sp-plugin-counter" id="plugin-counter">{{marketplace.total_plugins}}</span>{{/if}}
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>

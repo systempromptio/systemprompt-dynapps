@@ -373,7 +373,7 @@ body.home .home-os:hover { background: var(--sp-home-chip); color: var(--sp-home
 }
 
 .home-shot__table span { color: var(--sp-home-text-3); }
-.home-shot__table b.home-shot__ok { color: var(--sp-home-ok); }
+.home-shot__table b.home-shot__ok { color: var(--sp-home-ok-text); }
 
 .home-shot__composer {
   margin: 0 14px 14px;

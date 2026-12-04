@@ -44,7 +44,7 @@
 .sp-badge--warn   { color: var(--sp-warning-text); background: var(--sp-warning-dim); }
 .sp-badge--err    { color: var(--sp-danger-text);  background: var(--sp-danger-dim); }
 .sp-badge--info   { color: var(--sp-info-strong);  background: var(--sp-info-dim); }
-.sp-badge--accent { color: var(--sp-accent-text);  background: var(--sp-accent-dim); }
+.sp-badge--accent { color: var(--sp-accent-ink);  background: var(--sp-accent-dim); }
 /* Neutral: the chip grey with secondary ink. Tertiary ink on the chip fell under 4.5:1 and the
    source column on Groups was unreadable. */
 .sp-badge--muted {

@@ -32,8 +32,8 @@
     gap: var(--sp-space-2);
     font-size: var(--sp-text-sm);
     font-weight: var(--sp-font-semibold);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
     margin: 0 0 var(--sp-space-3);
 }

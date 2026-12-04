@@ -39,7 +39,7 @@
 .sp-help__close {
     flex-shrink: 0;
     font-size: var(--sp-text-lg);
-    line-height: 1;
+    line-height: var(--sp-leading-none);
 }
 
 /* On a phone the dialog is a sheet at the foot of the screen, so the frame takes the viewport's
@@ -74,8 +74,8 @@
     margin: 0 0 var(--sp-space-2);
     font-size: var(--sp-text-2xs);
     font-weight: var(--sp-font-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
 }
 

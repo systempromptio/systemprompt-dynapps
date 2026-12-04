@@ -1,27 +1,14 @@
 @layer components {
 
-/* The device-link and device-code pages are the only console screens a user
-   meets outside the shell, so they borrow the sign-in page's light ground and
-   nothing else: one centred card, the wordmark at reading size, and a single
-   pair of actions. The card is width-capped here because these pages have no
-   sidebar to constrain it. */
-
-.sp-device-page {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    margin: 0;
-    padding: var(--sp-space-6);
-    background: linear-gradient(180deg, var(--sp-bg-canvas) 0%, var(--sp-bg-base) 100%);
-    color: var(--sp-text-primary);
-    font-family: var(--sp-font-body);
-}
+/* G85. The device-link and device-code pages: the only console screens a person meets outside
+   the shell. They now share 05-entry.css's white ground and lit card with sign-in (G84); this
+   file is only what is theirs — the card's width, the brand row, the facts list and the pair of
+   actions, since these two pages have no sidebar to constrain the card. */
 
 .sp-device-card {
-    width: 100%;
-    max-width: 30rem;
-    padding: var(--sp-space-6);
+    width: min(30rem, 100%);
+    padding: var(--sp-space-7) var(--sp-space-6);
+    text-align: left;
 }
 
 .sp-device-card__brand {
@@ -40,26 +27,22 @@
     height: 1.5rem;
 }
 
-.sp-device-card__eyebrow {
-    color: var(--sp-text-tertiary);
-    font-size: var(--sp-text-xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
 .sp-device-card__title {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-space-2);
     margin: 0 0 var(--sp-space-2);
+    color: var(--sp-text-primary);
     font-size: var(--sp-text-xl);
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-weight: var(--sp-font-medium);
+    letter-spacing: var(--sp-tracking-title);
 }
 
 .sp-device-card__lede {
     margin: 0 0 var(--sp-space-5);
     color: var(--sp-text-secondary);
     font-size: var(--sp-text-sm);
-    line-height: 1.55;
+    line-height: var(--sp-leading-normal);
 }
 
 .sp-device-facts {
@@ -69,7 +52,7 @@
     margin: 0 0 var(--sp-space-5);
     padding: var(--sp-space-4);
     background: var(--sp-bg-surface-alt);
-    border-radius: var(--sp-corners-sm);
+    border-radius: var(--sp-radius-md);
     font-size: var(--sp-text-sm);
 }
 
@@ -81,7 +64,7 @@
 .sp-device-facts__value {
     margin: 0;
     color: var(--sp-text-primary);
-    font-weight: 600;
+    font-weight: var(--sp-font-medium);
     overflow-wrap: anywhere;
 }
 
@@ -89,7 +72,7 @@
     margin: 0 0 var(--sp-space-5);
     color: var(--sp-text-tertiary);
     font-size: var(--sp-text-xs);
-    line-height: 1.6;
+    line-height: var(--sp-leading-relaxed);
 }
 
 .sp-device-actions {
@@ -107,6 +90,12 @@
     width: 100%;
 }
 
+/* .sp-loading (05-skeleton.css) sets `display: flex` unconditionally, which beats the UA's
+   `[hidden] { display: none }` on specificity alone (both inside @layer components, after
+   @layer reset); the inline script in bridge-device-link.hbs toggles the attribute, so the rule
+   has to win here, same as #loading on the sign-in page. */
+#device-waiting[hidden] { display: none; }
+
 .sp-device-footnote {
     margin: var(--sp-space-5) 0 0;
     padding-top: var(--sp-space-4);
@@ -115,6 +104,22 @@
     font-size: var(--sp-text-xs);
     text-align: center;
 }
+
+/* G85's code display: the command block (G76, Midnight) stays for the full command, but the
+   code alone is set apart — chip grey, 18px mono at 600 and the wide tracking G23/G38 already
+   reserve for a code, not Midnight — because it is the thing to re-type, not the thing to paste. */
+.sp-connect__cmd.sp-connect__cmd--code {
+    background: var(--sp-bg-chip);
+    color: var(--sp-text-primary);
+    font-size: var(--sp-text-lg);
+    font-weight: var(--sp-font-semibold);
+    letter-spacing: var(--sp-tracking-wide);
+    text-align: center;
+}
+
+}
+
+@layer responsive {
 
 @media (max-width: 30rem) {
     .sp-device-actions {

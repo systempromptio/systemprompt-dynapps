@@ -72,7 +72,7 @@
    rather than as a link that lost its href. */
 .sp-p-overview__unattributed {
     color: var(--sp-text-tertiary);
-    font-style: italic;
+    font-style: var(--sp-emphasis-style);
 }
 
 /* Two panels to a row. A dashboard read in one column spends its fold on

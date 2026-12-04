@@ -12,8 +12,8 @@
   color: var(--sp-doc-ink);
   box-shadow: var(--sp-shadow-md);
   font-family: var(--sp-font-body);
-  font-size: 0.95rem;
-  line-height: 1.6;
+  font-size: var(--sp-text-doc-body);
+  line-height: var(--sp-leading-relaxed);
 @media (width < 48rem) {
   .sp-doc-page { padding: var(--sp-space-8); }
 }
@@ -26,7 +26,7 @@
   margin: 0 auto;
   padding: var(--sp-space-10) var(--sp-space-8) var(--sp-space-16);
   box-shadow: none;
-  font-size: 1rem;
+  font-size: var(--sp-text-doc-html);
 @media (width < 48rem) {
   .sp-doc-page { padding: var(--sp-space-8); }
 }

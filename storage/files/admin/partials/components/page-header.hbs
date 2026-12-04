@@ -13,6 +13,11 @@
   Both slots are optional; an unfilled slot renders nothing. Pass `help=help`
   (the page's HelpView, also rendered by the layout as components/help-dialog)
   to draw the `?` button that opens it beside the title.
+
+  On the AI-activity listings (the shell sets `scope_selector`) the header also
+  carries the scope bar — the active scope chips and the 24h/7d/30d window —
+  at the head of its actions, so the window sits with the page it narrows
+  instead of floating above the breadcrumbs.
 --}}
 <header class="sp-page-header">
     <div class="sp-page-header__title-group">
@@ -20,5 +25,5 @@
         {{#if subtitle}}<p class="sp-page-header__subtitle">{{subtitle}}</p>{{/if}}
         <div class="sp-page-header__meta">{{#> header_meta}}{{/header_meta}}</div>
     </div>
-    <div class="sp-page-header__actions">{{#> header_actions}}{{/header_actions}}</div>
+    <div class="sp-page-header__actions">{{#if @root.scope_selector}}{{> components/scope-selector}}{{/if}}{{#> header_actions}}{{/header_actions}}</div>
 </header>

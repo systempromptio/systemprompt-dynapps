@@ -6,7 +6,7 @@
     cursor: pointer;
     color: var(--sp-text-secondary);
     font-size: var(--sp-text-sm);
-    font-weight: 600;
+    font-weight: var(--sp-font-semibold);
 }
 
 .sp-p-profile__more[open] summary { margin-bottom: var(--sp-space-4); }
@@ -19,12 +19,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
     gap: var(--sp-space-5);
-}
-
-.sp-p-profile__settings input:disabled {
-    border-style: dashed;
-    color: var(--sp-text-tertiary);
-    cursor: not-allowed;
 }
 
 .sp-p-profile__avatar-row {
@@ -56,7 +50,7 @@
 
 .sp-p-profile__avatar-fallback {
     color: var(--sp-text-tertiary);
-    font-weight: 600;
+    font-weight: var(--sp-font-semibold);
 }
 
 .sp-p-profile__danger { margin-block-start: var(--sp-space-6); }

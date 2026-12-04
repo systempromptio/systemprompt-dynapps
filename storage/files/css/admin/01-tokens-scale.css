@@ -25,10 +25,12 @@
   /* A tile's number: 22px where a card is narrow, 26px once there is room. */
   --sp-text-kpi:  clamp(1.375rem, 1.1rem + 0.9vw, 1.625rem);
 
+  --sp-leading-none:    1;      /* a single-line badge or digit — no room above or below it */
   --sp-leading-tight:   1.1;    /* a number */
   --sp-leading-snug:    1.3;    /* a title */
   --sp-leading-normal:  1.45;   /* the body */
   --sp-leading-relaxed: 1.6;    /* code, and a paragraph of prose */
+  --sp-leading-loose:   1.7;    /* a pill-shaped chip, where the line height is the shape's height */
 
   /* Only a big number and a 26px title are tracked in, and only slightly; the mockup sets no
      positive tracking anywhere, which is why the uppercase label is gone (G81). */
@@ -43,6 +45,40 @@
   /* There is no bold in this interface. The name is kept because six declarations still ask for
      it; it resolves to 600 so they follow the new rule, and phases 06 to 09 remove the asks. */
   --sp-font-bold:     600;
+
+  /* G82 names the mechanism (the sp-u-num utility) for a class a template can carry; a digit that
+     updates in place without that class — a countdown, a live count, a cell's own number — still
+     needs the same lock against jitter, so it gets the one token that holds a keyword. */
+  --sp-font-variant-numeric: tabular-nums;
+
+  /* Same idea, for the one other keyword a page kept writing out by hand: a link underlines on
+     hover or focus, everywhere in the console. */
+  --sp-link-decoration: underline;
+
+  /* Phase 11 (backlog B03, B04): the two other text keywords the Drive editor and the console's
+     pages kept writing by hand — an emphasis (a thread label, an unattributed row, the editor's
+     own italic button) and a struck-out line (a dropped row, the "before" side of a change, the
+     editor's strike button). Each one appeared in three stylesheets. */
+  --sp-emphasis-style: italic;
+  --sp-strike-decoration: line-through;
+
+  /* Phase 11 (backlog B02): a thing that is there but not live. Before this, five pages dimmed
+     with five opacities (0.55, 0.6, 0.7, 0.75 and 0.4) for the same two meanings. A disabled
+     control is exempt from contrast (WCAG 1.4.3). A dimmed record (a resolved thread, an expired
+     grant, a superseded proposal) still carries words: at 0.62 the Midnight ink is 5.6:1 on white,
+     but secondary and tertiary ink under it fall below 4.5 — backlog B08, left for David. */
+  --sp-opacity-disabled: 0.4;
+  --sp-opacity-dim: 0.62;
+  /* Where a live value fades in from: the start of a 180ms animation, never a resting state. */
+  --sp-opacity-faint: 0.3;
+
+  /* Phase 11: an emphasised line inside a reading column (a prompt, a summary), between
+     relaxed (1.6) and loose (1.7, a pill chip). */
+  --sp-leading-prose: 1.75;
+
+  /* Phase 11 (B07): print has its own fixed sizes — points, not the screen scale — and its own ink. */
+  --sp-print-text-sm: 8pt;
+  --sp-print-text-md: 8.5pt;
 
   --sp-space-05: 0.125rem;
   --sp-space-1:  0.25rem;

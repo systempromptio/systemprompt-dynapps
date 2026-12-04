@@ -233,7 +233,9 @@
      does not load the admin bundle. A literal belongs in a token file; these are those literals. */
   --sp-home-ink: #050543;
   --sp-home-text-2: #5E5D74;
-  --sp-home-text-3: #8E8DA3;
+  /* B01 on the front page (phase 11): the mockup's #8E8DA3 is 3.2:1 on white; every use here is words,
+     so it writes with the console's measured companion (5.4:1 on white, 4.9 on the chip grey). */
+  --sp-home-text-3: #696880;
   --sp-home-line: #ECEBF0;
   --sp-home-line-strong: #DAD9E0;
   --sp-home-chip: #F4F4F6;
@@ -244,6 +246,8 @@
   --sp-home-accent-hover: #7B00DC;
   --sp-home-accent-soft: rgba(149, 28, 243, 0.09);
   --sp-home-ok: #1E8F62;
+  /* The green as words: #1E8F62 is 4.1:1 on white; the console's --sp-success-text. */
+  --sp-home-ok-text: #16704C;
   --sp-home-ink-on-dark: #FFFFFF;
   --sp-home-header-bg: rgba(255, 255, 255, 0.88);
   --sp-home-gradient: linear-gradient(45deg, #951CF3, #FF575D 52%, #FF7759);

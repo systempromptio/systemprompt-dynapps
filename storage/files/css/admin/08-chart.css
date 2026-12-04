@@ -207,6 +207,12 @@
     flex-wrap: wrap;
 }
 
+/* Known limit, found on the kit page and left alone here on purpose: the ring's SVG is
+   `height: 100%`, so the ring needs a container whose height is definite. Analytics gives it one
+   (`.sp-analytics-grid__panel` is 26rem and scrolls); dropped into a plain card, whose height is
+   its content's, the SVG draws past the card's foot. Fixing it means changing how the SVG is sized,
+   which is the chart's geometry and not this phase's restyle — phase 08, which goes through the
+   analysis pages, is where it belongs. */
 .sp-pie-chart__ring {
     position: relative;
     flex: 0 1 15rem;

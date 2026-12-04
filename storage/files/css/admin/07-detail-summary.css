@@ -41,11 +41,13 @@
     min-width: 0;
 }
 
+/* G81. A fact's label in the summary strip: 12px grey, sentence case, no tracking — the same
+   treatment the key-value list gives a `dt`, because it is the same thing said sideways. */
 .sp-trace-detail__label {
     font-size: var(--sp-text-xs);
-    font-weight: var(--sp-font-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    font-weight: var(--sp-font-normal);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
     white-space: nowrap;
 }

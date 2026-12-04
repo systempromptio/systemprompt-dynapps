@@ -32,7 +32,8 @@
 .sp-form-field input:not([type="checkbox"], [type="radio"]),
 .sp-form-field select,
 .sp-form-field textarea,
-.sp-field-input {
+.sp-field-input,
+:where(.sp-shell__main) :where(input:not([class]):not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="reset"]), select:not([class]), textarea:not([class])) {
     width: 100%;
     box-sizing: border-box;
     padding: var(--sp-space-2) var(--sp-space-3);
@@ -55,7 +56,8 @@
 .sp-form-field input:not([type="checkbox"], [type="radio"]):focus-visible,
 .sp-form-field select:focus-visible,
 .sp-form-field textarea:focus-visible,
-.sp-field-input:focus-visible {
+.sp-field-input:focus-visible,
+:where(.sp-shell__main) :where(input:not([class]):not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="reset"]), select:not([class]), textarea:not([class])):focus-visible {
     outline: none;
     border-color: var(--sp-accent);
     box-shadow: var(--sp-shadow-focus-ring);
@@ -65,13 +67,30 @@
 .sp-form-group textarea::placeholder,
 .sp-form-field input::placeholder,
 .sp-form-field textarea::placeholder,
-.sp-field-input::placeholder {
+.sp-field-input::placeholder,
+:where(.sp-shell__main) :where(input:not([class]):not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="reset"]), select:not([class]), textarea:not([class]))::placeholder {
     color: var(--sp-text-placeholder);
 }
 
-/* A choice among things that exist: the pill, with its own chevron where the native well was. */
+/* A choice among things that exist: the pill, with its own chevron where the native well was.
+   `.sp-select` is the same control used on its own (25 of them: Drive's sort, the dialogs, the
+   toolbars); it had no rule outside the toolbar and fell back to the browser's box. */
+.sp-select {
+    box-sizing: border-box;
+    border: 1px solid var(--sp-border-strong);
+    color: var(--sp-text-primary);
+    font-family: inherit;
+}
+
+.sp-select:focus-visible {
+    outline: none;
+    border-color: var(--sp-accent);
+    box-shadow: var(--sp-shadow-focus-ring);
+}
+
 .sp-form-group select,
-.sp-form-field select {
+.sp-form-field select,
+.sp-select {
     width: auto;
     min-width: 0;
     max-width: 100%;
@@ -102,6 +121,23 @@
     color: var(--sp-text-placeholder);
     cursor: default;
 }
+
+/* Every select draws the same chevron, inset from the edge, whatever class it carries. The console
+   has several generations of select markup (.sp-select, .sp-filter-select, .sp-search-input on a
+   select, bare selects), and the ones on the native appearance put the browser's arrow flush
+   against the right edge. Longhands only, and specific enough to beat a class rule's `background`
+   shorthand: a class may still choose the fill, never drop the chevron or its inset. */
+.sp-shell__main select:not([multiple], [size]) {
+    appearance: none;
+    background-image: var(--sp-select-chevron);
+    background-repeat: no-repeat;
+    background-position: right var(--sp-space-3) center;
+    padding-inline-end: var(--sp-space-7);
+}
+
+/* Bare controls (no class: a page wrote an <input> or <select> and nothing else) get the field
+   above at zero specificity, so any class or context still decides; without this they render as
+   the browser's default box, the one control in the console that ignores the kit. */
 
 .sp-form-actions {
     display: flex;

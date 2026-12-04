@@ -11,13 +11,6 @@
   gap: var(--sp-space-2);
 }
 
-.sp-p-users__search {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-space-2);
-}
-
 /* Every data cell is one line. A wrapped name or a second row of badges is
    what turns a 32px row into an 80px one, and the full value stays reachable
    on the cell's title. */

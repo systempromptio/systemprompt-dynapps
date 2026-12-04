@@ -75,12 +75,14 @@
 
     /* Measured on white (the card) and on --sp-bg-base (the window ground), because the sidebar
        footer and a muted badge sit on the ground and a value that clears 4.5 only on white fails
-       there. Midnight 18.9:1 / 16.2:1, secondary 6.4 / 5.5. Tertiary is 3.2:1 and placeholder
-       2.5:1: their job is a label, a metadatum or a prompt, and neither ever carries the meaning
-       on its own (spec §2.3). */
+       there. Midnight 18.9:1 / 16.2:1, secondary 6.4 / 5.5, tertiary 5.4 / 4.6. Tertiary was
+       Elena's #8E8DA3 (3.2:1) until phase 11 measured it on 2 900 labels with axe: a label is
+       text for WCAG 1.4.3, so it now writes with the grey's measured companion (B01, the pattern
+       of decision 22) and #8E8DA3 stays for what is not words. Placeholder is 2.5:1: a prompt
+       inside an empty field, which 1.4.3 leaves out. */
     --sp-text-primary:     var(--sp-primitive-midnight);
     --sp-text-secondary:   var(--sp-primitive-grey-mid);
-    --sp-text-tertiary:    var(--sp-primitive-grey-soft);
+    --sp-text-tertiary:    var(--sp-primitive-grey-label);
     --sp-text-placeholder: var(--sp-primitive-grey-faint);
     --sp-text-disabled:    var(--sp-primitive-grey-faint);
     --sp-text-on-accent:   var(--sp-primitive-white);
@@ -93,6 +95,10 @@
     --sp-accent:        var(--sp-primitive-violet);
     --sp-accent-hover:  var(--sp-primitive-violet-deep);
     --sp-accent-text:   var(--sp-primitive-violet);
+    /* Phase 11 (B06): violet words on the violet tint (a selected chip, an accent badge). The violet
+       is 5.6:1 on white but 4.2 on its own 9% tint (axe, /admin/users); the deep violet is 7.3:1 on
+       white and stays above 5.8 on a 12% tint. */
+    --sp-accent-ink:    var(--sp-primitive-violet-deep);
     --sp-accent-fill:   var(--sp-primitive-violet);
     --sp-accent-dim:    color-mix(in oklch, var(--sp-accent) 9%, transparent);
     --sp-accent-strong: color-mix(in oklch, var(--sp-accent) 18%, transparent);
