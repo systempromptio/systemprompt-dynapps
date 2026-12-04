@@ -22,7 +22,6 @@
 
 @layer responsive {
 
-   nothing a thumb can use, so they go, and the pill gives up its max-width to the full bar. */
 
 @media (max-width: 53.75rem) {
     .sp-topbar__search {

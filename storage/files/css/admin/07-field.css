@@ -1,5 +1,16 @@
 
 /* The field. A 12px corner, a #DAD9E0 edge — the one border in the console that is darker than a
+   card's, because it is the edge of something you can type in — 9px/12px of padding, and on focus
+   the edge goes violet with a 4px halo around it.
+ 
+   A select is a pill, not a box: it is a choice among things that exist, where a text field is an
+   empty space you fill. That difference is the whole reason the two shapes differ, and it is why
+   the select carries its own chevron (the native one sits in a square well that fights the pill).
+ 
+   Two groups of selectors, because the console has two generations of form markup —
+   `.sp-form-group` (label + control, one per row) and `.sp-form-field` (the primitives every edit
+   form is built from). Both are styled here, identically, so a page does not have to know which
+   one it inherited. */
  
  
 
@@ -7,24 +18,36 @@
 
 
 /* The field's focus is the border plus the halo, so the outline the base layer draws on everything
+   else would be a third ring; it is replaced rather than added. */
 
 
 /* A choice among things that exist: the pill, with its own chevron where the native well was.
+   `.sp-select` is the same control used on its own (25 of them: Drive's sort, the dialogs, the
+   toolbars); it had no rule outside the toolbar and fell back to the browser's box. */
 
 
 
 
 
 /* Every select draws the same chevron, inset from the edge, whatever class it carries. The console
+   has several generations of select markup (.sp-select, .sp-filter-select, .sp-search-input on a
+   select, bare selects), and the ones on the native appearance put the browser's arrow flush
+   against the right edge. Longhands only, and specific enough to beat a class rule's `background`
+   shorthand: a class may still choose the fill, never drop the chevron or its inset. */
 
 /* Bare controls (no class: a page wrote an <input> or <select> and nothing else) get the field
+   above at zero specificity, so any class or context still decides; without this they render as
+   the browser's default box, the one control in the console that ignores the kit. */
 
 
 /* A button that is working: the label goes out and the ring turns in its place, so the button keeps
+   its width and the row does not reflow mid-submit. */
 
 
 
 /* The field primitives every edit form is built from. They used to live on the user-detail page
+   under a page-scoped prefix, which left the same markup on the gateway and access-control pages
+   unstyled. */
 
 
 
@@ -32,18 +55,11 @@
 
 
 /* iOS Safari zooms the page into any focused control whose text is under 16px and never zooms back
+   out, so every control in the shell reads at least 1rem on a phone and is tall enough to hit with
+   a thumb. */
 
 
 @layer components {
-   card's, because it is the edge of something you can type in — 9px/12px of padding, and on focus
-   the edge goes violet with a 4px halo around it.
-   A select is a pill, not a box: it is a choice among things that exist, where a text field is an
-   empty space you fill. That difference is the whole reason the two shapes differ, and it is why
-   the select carries its own chevron (the native one sits in a square well that fights the pill).
-   Two groups of selectors, because the console has two generations of form markup —
-   `.sp-form-group` (label + control, one per row) and `.sp-form-field` (the primitives every edit
-   form is built from). Both are styled here, identically, so a page does not have to know which
-   one it inherited. */
 .sp-form-group {
     margin-bottom: var(--sp-space-4);
 }
@@ -72,11 +88,9 @@
     color: var(--sp-text-primary);
     font-family: inherit;
     font-size: var(--sp-text-base);
-    transition:
         border-color var(--sp-duration-fast) var(--sp-ease-out),
         box-shadow var(--sp-duration-focus) var(--sp-ease-out);
 }
-   else would be a third ring; it is replaced rather than added. */
 .sp-form-group input:focus-visible,
 .sp-form-group select:focus-visible,
 .sp-form-group textarea:focus-visible,
@@ -97,8 +111,6 @@
 :where(.sp-shell__main) :where(input:not([class]):not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="reset"]), select:not([class]), textarea:not([class]))::placeholder {
     color: var(--sp-text-placeholder);
 }
-   `.sp-select` is the same control used on its own (25 of them: Drive's sort, the dialogs, the
-   toolbars); it had no rule outside the toolbar and fell back to the browser's box. */
 .sp-select {
     box-sizing: border-box;
     border: 1px solid var(--sp-border-strong);
@@ -109,4 +121,5 @@
     outline: none;
     border-color: var(--sp-accent);
     box-shadow: var(--sp-shadow-focus-ring);
+}
 }

@@ -44,13 +44,9 @@
     cursor: default;
 }
 
-   has several generations of select markup (.sp-select, .sp-filter-select, .sp-search-input on a
 
-   select, bare selects), and the ones on the native appearance put the browser's arrow flush
 
-   against the right edge. Longhands only, and specific enough to beat a class rule's `background`
 
-   shorthand: a class may still choose the fill, never drop the chevron or its inset. */
 
 .sp-shell__main select:not([multiple], [size]) {
     appearance: none;
@@ -60,9 +56,7 @@
     padding-inline-end: var(--sp-space-7);
 }
 
-   above at zero specificity, so any class or context still decides; without this they render as
 
-   the browser's default box, the one control in the console that ignores the kit. */
 
 .sp-form-actions {
     display: flex;
@@ -73,7 +67,6 @@
     border-top: 1px solid var(--sp-border-default);
 }
 
-   its width and the row does not reflow mid-submit. */
 
 .sp-btn[aria-busy="true"] {
     position: relative;
@@ -101,9 +94,7 @@
     color: var(--sp-text-secondary);
 }
 
-   under a page-scoped prefix, which left the same markup on the gateway and access-control pages
 
-   unstyled. */
 
 .sp-form-field {
     display: flex;
@@ -128,9 +119,7 @@
 
 @layer responsive {
 
-   out, so every control in the shell reads at least 1rem on a phone and is tall enough to hit with
 
-   a thumb. */
 
 @media (max-width: 48rem) {
     .sp-shell input:not([type="checkbox"], [type="radio"], [type="range"]),

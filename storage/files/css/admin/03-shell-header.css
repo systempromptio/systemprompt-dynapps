@@ -19,9 +19,12 @@
 
 
 /* The topbar lives inside the panel card now (G48/G49): its own padding, no border by default — the
+   line only appears once the panel has scrolled (bootstrap's `initHeaderScroll` toggles
+   `.is-scrolled`; the duration is the same one the type-scale file reserves for it). */
 
 
 /* The icon that stands in for the search form on a phone; the desktop bar
+   has room for the whole form, so the toggle only appears in the mobile file. */
 
 
 
@@ -29,6 +32,7 @@
 
 
 /* The window's own fold (decision 18): below 860px the kbd hint and the search status line add
+   nothing a thumb can use, so they go, and the pill gives up its max-width to the full bar. */
 
 
 @layer components {
@@ -155,8 +159,6 @@
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
 }
-   line only appears once the panel has scrolled (bootstrap's `initHeaderScroll` toggles
-   `.is-scrolled`; the duration is the same one the type-scale file reserves for it). */
 .sp-topbar {
     display: flex;
     align-items: center;
@@ -170,7 +172,6 @@
 .sp-topbar.is-scrolled {
     border-bottom-color: var(--sp-border-default);
 }
-   has room for the whole form, so the toggle only appears in the mobile file. */
 .sp-topbar__search-toggle {
     display: none;
     align-items: center;
@@ -184,4 +185,5 @@
     color: var(--sp-text-secondary);
     cursor: pointer;
     flex-shrink: 0;
+}
 }
