@@ -1,5 +1,7 @@
 @layer components {
 
+
+
 /* The chart panel, the distribution ring and the latency histogram. G73 and G74: a chart is drawn
    in the brand's own hues over a hairline grid, and each of these is a shared partial, so its look
    is written here once rather than on the pages that happen to draw it.
@@ -35,6 +37,7 @@
     margin-block: var(--sp-space-6);
 }
 
+
 /* G81. A panel's title is a card heading: 15px Midnight at weight 500, the same as
    .sp-section__title, not a tracked-out grey capital. */
 .sp-requests-charts__title {
@@ -64,6 +67,7 @@
     text-overflow: ellipsis;
 }
 
+
 /* G72's track and fill: 6px of chip grey with the bar on top of it. The track was a 12px
    color-mix on the darkest brand step, which at 6% of Midnight is a cool grey the palette does not
    contain; --sp-progress-track is the chip grey every other bar in the console sits on. */
@@ -74,6 +78,7 @@
     border-radius: var(--sp-radius-xs);
     background: var(--sp-progress-track);
 }
+
 
 /* G73. A bar at rest is the palest violet and the busiest bin is the accent itself, so the shape
    of the distribution is read from one hue's two ends rather than from two unrelated colours. It
@@ -159,221 +164,5 @@
 }
 
 
-/* The distribution donut (components/pie-chart): a ring sized to its panel, the total in the hole,
-   and a legend whose rows carry a share bar in the slice's colour.
-
-   It is a shared partial, so its CSS belongs here and not on the page that happens to draw it. It
-   used to live in 20-page-analytics-pie.css, with its phone fold in 08-chart-mobile.css — which
-   made `.sp-pie-chart__body` and `.sp-pie-chart__ring` two blocks defined in two zones, the page's
-   winning on desktop and the kit's on a phone. One owner (G74, decision 15), and that now includes
-   the seven colour indices, which stayed behind in 20-page-analytics-dashboard2.css: the colour a
-   slice is drawn in is the component's decision, not the dashboard's. */
-
-.sp-pie-chart {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-space-3);
-    flex: 1;
-    margin: 0;
-    min-width: 0;
-}
-
-.sp-pie-chart__head {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-space-05);
-}
-
-.sp-pie-chart__title {
-    font-size: var(--sp-text-sm);
-    font-weight: var(--sp-font-medium);
-    color: var(--sp-text-primary);
-}
-
-.sp-pie-chart__subtitle {
-    font-size: var(--sp-text-xs);
-    color: var(--sp-text-tertiary);
-    font-variant-numeric: tabular-nums;
-}
-
-/* The ring takes the panel's height and the legend the rest of its width;
-   on a narrow panel the legend drops under the ring. */
-.sp-pie-chart__body {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-space-5);
-    flex: 1;
-    min-height: 0;
-    flex-wrap: wrap;
-}
-
-/* Known limit, found on the kit page and left alone here on purpose: the ring's SVG is
-   `height: 100%`, so the ring needs a container whose height is definite. Analytics gives it one
-   (`.sp-analytics-grid__panel` is 26rem and scrolls); dropped into a plain card, whose height is
-   its content's, the SVG draws past the card's foot. Fixing it means changing how the SVG is sized,
-   which is the chart's geometry and not this phase's restyle — phase 08, which goes through the
-   analysis pages, is where it belongs. */
-.sp-pie-chart__ring {
-    position: relative;
-    flex: 0 1 15rem;
-    min-width: 11rem;
-    max-width: 16rem;
-    aspect-ratio: 1;
-    align-self: center;
-}
-
-.sp-pie-chart__svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-}
-
-/* A slice lifts on hover and its siblings step back, so the one under the
-   pointer is the one the tooltip names. */
-.sp-pie-chart__arc {
-    transition: opacity var(--sp-duration-fast) ease, transform var(--sp-duration-fast) ease;
-    transform-origin: 50% 50%;
-    transform-box: view-box;
-}
-
-.sp-pie-chart__svg:hover .sp-pie-chart__arc {
-    opacity: 0.45;
-}
-
-.sp-pie-chart__svg .sp-pie-chart__arc:hover {
-    opacity: 1;
-    transform: scale(1.04);
-}
-
-.sp-pie-chart__center {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-}
-
-/* The total in the hole is a number tile's number: 22px at weight 500, tracked in. */
-.sp-pie-chart__center-value {
-    font-size: var(--sp-text-2xl);
-    font-weight: var(--sp-font-medium);
-    letter-spacing: var(--sp-tracking-tight);
-    line-height: var(--sp-leading-tight);
-    color: var(--sp-text-primary);
-    font-variant-numeric: tabular-nums;
-}
-
-.sp-pie-chart__center-label {
-    font-size: var(--sp-text-xs);
-    color: var(--sp-text-tertiary);
-    margin-top: var(--sp-space-1);
-}
-
-.sp-pie-chart__legend {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-space-2);
-    min-width: 0;
-    flex: 1;
-}
-
-.sp-pie-chart__item {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    grid-template-areas:
-        "swatch label share value"
-        "swatch bar   bar   bar";
-    column-gap: var(--sp-space-2);
-    row-gap: var(--sp-space-05);
-    align-items: baseline;
-    font-size: var(--sp-text-xs);
-}
-
-/* The share as a bar under each row, filled to `--v`, in the slice's colour. 6px on the chip grey
-   — G72's bar, the same one the status strip and the spend breakdown draw. */
-.sp-pie-chart__bar {
-    grid-area: bar;
-    display: block;
-    height: var(--sp-space-15);
-    border-radius: var(--sp-radius-xs);
-    background: var(--sp-progress-track);
-    position: relative;
-    overflow: hidden;
-}
-
-.sp-pie-chart__bar::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: var(--v, 0%);
-    background: var(--bar-color, var(--sp-chart-series-1));
-    border-radius: inherit;
-}
-
-.sp-pie-chart__item--inline {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-space-1);
-    white-space: nowrap;
-}
-
-/* G73. A legend's swatch is the mockup's `.leg i`: a 7px round dot. A rounded square at 10px read
-   as a small tile, which is the entity row's shape and means something else; a dot is the one
-   shape in the console that only ever means "this colour stands for that name". */
-.sp-pie-chart__swatch {
-    grid-area: swatch;
-    width: var(--sp-chart-swatch-size);
-    height: var(--sp-chart-swatch-size);
-    border-radius: var(--sp-radius-full);
-    align-self: center;
-}
-
-/* The seven slices, in the ramp's order: violet, carmine, tangerine, then the status hues for a
-   chart that plots more than three things. The swatch and the bar read the same index so a row's
-   dot and its bar can never disagree about which slice they belong to. */
-.sp-pie-chart__swatch--1 { background: var(--sp-chart-series-1); }
-.sp-pie-chart__swatch--2 { background: var(--sp-chart-series-2); }
-.sp-pie-chart__swatch--3 { background: var(--sp-chart-series-3); }
-.sp-pie-chart__swatch--4 { background: var(--sp-chart-series-4); }
-.sp-pie-chart__swatch--5 { background: var(--sp-chart-series-5); }
-.sp-pie-chart__swatch--6 { background: var(--sp-chart-series-6); }
-.sp-pie-chart__swatch--7 { background: var(--sp-chart-series-7); }
-
-.sp-pie-chart__bar--1 { --bar-color: var(--sp-chart-series-1); }
-.sp-pie-chart__bar--2 { --bar-color: var(--sp-chart-series-2); }
-.sp-pie-chart__bar--3 { --bar-color: var(--sp-chart-series-3); }
-.sp-pie-chart__bar--4 { --bar-color: var(--sp-chart-series-4); }
-.sp-pie-chart__bar--5 { --bar-color: var(--sp-chart-series-5); }
-.sp-pie-chart__bar--6 { --bar-color: var(--sp-chart-series-6); }
-.sp-pie-chart__bar--7 { --bar-color: var(--sp-chart-series-7); }
-
-.sp-pie-chart__label {
-    grid-area: label;
-    color: var(--sp-text-primary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.sp-pie-chart__label a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.sp-pie-chart__label a:hover {
-    text-decoration: underline;
-}
-
-.sp-pie-chart__share {
-    grid-area: share;
-    font-variant-numeric: tabular-nums;
-    color: var(--sp-text-secondary);
-}
 
 }

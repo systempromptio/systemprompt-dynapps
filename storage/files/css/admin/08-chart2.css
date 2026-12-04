@@ -1,85 +1,173 @@
-
-
 @layer components {
 
-.sp-timeseries__plot {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--sp-space-3);
-    flex: 1;
-    min-height: 150px;
-}
+/* The distribution donut (components/pie-chart): a ring sized to its panel, the total in the hole,
+   and a legend whose rows carry a share bar in the slice's colour.
 
-.sp-timeseries__y-axis {
+   It is a shared partial, so its CSS belongs here and not on the page that happens to draw it. It
+   used to live in 20-page-analytics-pie.css, with its phone fold in 08-chart-mobile.css — which
+   made `.sp-pie-chart__body` and `.sp-pie-chart__ring` two blocks defined in two zones, the page's
+   winning on desktop and the kit's on a phone. One owner (G74, decision 15), and that now includes
+   the seven colour indices, which stayed behind in 20-page-analytics-dashboard2.css: the colour a
+   slice is drawn in is the component's decision, not the dashboard's. */
+
+.sp-pie-chart {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    align-items: flex-end;
-    font-size: var(--sp-text-xs);
-    color: var(--sp-text-tertiary);
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-}
-
-.sp-timeseries__bars {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--sp-space-05);
-    border-bottom: 1px solid var(--sp-border-default);
-    background-image: linear-gradient(
-        transparent 1px 100%
-    );
-    background-size: 100% 50%;
-    background-repeat: repeat-y;
-}
-
-/* G73. The mockup's `.bars i`: a bar at rest is the palest violet and lights to the mid violet
-   under the pointer, with the top corners rounded and the bottom ones all but square, so the bar
-   reads as standing on the axis rather than floating above it.
- 
-   The hover was `filter: brightness(1.12)`, which on a pale fill is a change of two or three
-   points of lightness — invisible on a 6px-wide bar, and a filter forces its own compositing layer
-   for every bar in a 90-bucket chart. Two named colours instead. */
-.sp-timeseries__bar {
-    flex: 1 1 0;
-    min-width: 0;
-    height: var(--v, 0%);
-    min-height: 2px;
-    border-radius: var(--sp-radius-xs) var(--sp-radius-xs) 1px 1px;
-    background: var(--sp-chart-bar);
-    transition: background var(--sp-duration-fast) var(--sp-ease-out);
-}
-
-/* A chart whose subject is a success rate rather than a count: the fill is the tick's green, which
-   is the one case where a bar's colour carries a meaning of its own. */
-.sp-timeseries[data-tone="success"] .sp-timeseries__bar {
-    background: var(--sp-chart-series-4);
-}
-
-.sp-timeseries__bar:hover {
-    background: var(--sp-chart-bar-hover);
-}
-
-.sp-timeseries__x-axis {
-    display: flex;
-    justify-content: space-between;
-    font-size: var(--sp-text-xs);
-    color: var(--sp-text-tertiary);
-    font-variant-numeric: tabular-nums;
-}
-
-.sp-chart-caption {
+    gap: var(--sp-space-3);
+    flex: 1;
     margin: 0;
+    min-width: 0;
+}
+
+.sp-pie-chart__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-space-05);
+}
+
+.sp-pie-chart__title {
+    font-size: var(--sp-text-sm);
+    font-weight: var(--sp-font-medium);
+    color: var(--sp-text-primary);
+}
+
+.sp-pie-chart__subtitle {
     font-size: var(--sp-text-xs);
-    color: var(--sp-text-secondary);
+    color: var(--sp-text-tertiary);
+    font-variant-numeric: tabular-nums;
 }
 
-.sp-waterfall {
-    margin: var(--sp-space-6) 0 0;
+
+/* The ring takes the panel's height and the legend the rest of its width;
+   on a narrow panel the legend drops under the ring. */
+.sp-pie-chart__body {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-space-5);
+    flex: 1;
+    min-height: 0;
+    flex-wrap: wrap;
 }
 
-/* The waterfall's legend is 08-waterfall2.css, beside the bars it names: it was written here as
-   well, with its own swatch size and corner, and the two disagreed about both (G74). */
 
+/* Known limit, found on the kit page and left alone here on purpose: the ring's SVG is
+   `height: 100%`, so the ring needs a container whose height is definite. Analytics gives it one
+   (`.sp-analytics-grid__panel` is 26rem and scrolls); dropped into a plain card, whose height is
+   its content's, the SVG draws past the card's foot. Fixing it means changing how the SVG is sized,
+   which is the chart's geometry and not this phase's restyle — phase 08, which goes through the
+   analysis pages, is where it belongs. */
+.sp-pie-chart__ring {
+    position: relative;
+    flex: 0 1 15rem;
+    min-width: 11rem;
+    max-width: 16rem;
+    aspect-ratio: 1;
+    align-self: center;
 }
 
+.sp-pie-chart__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+
+/* A slice lifts on hover and its siblings step back, so the one under the
+   pointer is the one the tooltip names. */
+.sp-pie-chart__arc {
+    transition: opacity var(--sp-duration-fast) ease, transform var(--sp-duration-fast) ease;
+    transform-origin: 50% 50%;
+    transform-box: view-box;
+}
+
+.sp-pie-chart__svg:hover .sp-pie-chart__arc {
+    opacity: 0.45;
+}
+
+.sp-pie-chart__svg .sp-pie-chart__arc:hover {
+    opacity: 1;
+    transform: scale(1.04);
+}
+
+.sp-pie-chart__center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+
+/* The total in the hole is a number tile's number: 22px at weight 500, tracked in. */
+.sp-pie-chart__center-value {
+    font-size: var(--sp-text-2xl);
+    font-weight: var(--sp-font-medium);
+    letter-spacing: var(--sp-tracking-tight);
+    line-height: var(--sp-leading-tight);
+    color: var(--sp-text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.sp-pie-chart__center-label {
+    font-size: var(--sp-text-xs);
+    color: var(--sp-text-tertiary);
+    margin-top: var(--sp-space-1);
+}
+
+.sp-pie-chart__legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-space-2);
+    min-width: 0;
+    flex: 1;
+}
+
+.sp-pie-chart__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+        "swatch label share value"
+        "swatch bar   bar   bar";
+    column-gap: var(--sp-space-2);
+    row-gap: var(--sp-space-05);
+    align-items: baseline;
+    font-size: var(--sp-text-xs);
+}
+
+
+/* The share as a bar under each row, filled to `--v`, in the slice's colour. 6px on the chip grey
+   — G72's bar, the same one the status strip and the spend breakdown draw. */
+.sp-pie-chart__bar {
+    grid-area: bar;
+    display: block;
+    height: var(--sp-space-15);
+    border-radius: var(--sp-radius-xs);
+    background: var(--sp-progress-track);
+    position: relative;
+    overflow: hidden;
+}
+
+.sp-pie-chart__bar::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--v, 0%);
+    background: var(--bar-color, var(--sp-chart-series-1));
+    border-radius: inherit;
+}
+
+.sp-pie-chart__item--inline {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-space-1);
+    white-space: nowrap;
+}
+
+
+}

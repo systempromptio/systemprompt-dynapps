@@ -62,7 +62,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--sp-space-05);
-    padding: 3px;
+    padding: var(--sp-space-15);
     margin-left: auto;
     background: var(--sp-bg-chip);
     border-radius: var(--sp-radius-full);

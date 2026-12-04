@@ -94,7 +94,7 @@
    `[hidden] { display: none }` on specificity alone (both inside @layer components, after
    @layer reset); the inline script in bridge-device-link.hbs toggles the attribute, so the rule
    has to win here, same as #loading on the sign-in page. */
-#device-waiting[hidden] { display: none; }
+[id="device-waiting"][hidden] { display: none; }
 
 .sp-device-footnote {
     margin: var(--sp-space-5) 0 0;

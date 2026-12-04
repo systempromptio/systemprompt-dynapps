@@ -1,0 +1,147 @@
+@layer components {
+
+/* G73. A legend's swatch is the mockup's `.leg i`: a 7px round dot. A rounded square at 10px read
+   as a small tile, which is the entity row's shape and means something else; a dot is the one
+   shape in the console that only ever means "this colour stands for that name". */
+.sp-pie-chart__swatch {
+    grid-area: swatch;
+    width: var(--sp-chart-swatch-size);
+    height: var(--sp-chart-swatch-size);
+    border-radius: var(--sp-radius-full);
+    align-self: center;
+}
+
+
+/* The seven slices, in the ramp's order: violet, carmine, tangerine, then the status hues for a
+   chart that plots more than three things. The swatch and the bar read the same index so a row's
+   dot and its bar can never disagree about which slice they belong to. */
+.sp-pie-chart__swatch--1 { background: var(--sp-chart-series-1); }
+.sp-pie-chart__swatch--2 { background: var(--sp-chart-series-2); }
+.sp-pie-chart__swatch--3 { background: var(--sp-chart-series-3); }
+.sp-pie-chart__swatch--4 { background: var(--sp-chart-series-4); }
+.sp-pie-chart__swatch--5 { background: var(--sp-chart-series-5); }
+.sp-pie-chart__swatch--6 { background: var(--sp-chart-series-6); }
+.sp-pie-chart__swatch--7 { background: var(--sp-chart-series-7); }
+
+.sp-pie-chart__bar--1 { --bar-color: var(--sp-chart-series-1); }
+.sp-pie-chart__bar--2 { --bar-color: var(--sp-chart-series-2); }
+.sp-pie-chart__bar--3 { --bar-color: var(--sp-chart-series-3); }
+.sp-pie-chart__bar--4 { --bar-color: var(--sp-chart-series-4); }
+.sp-pie-chart__bar--5 { --bar-color: var(--sp-chart-series-5); }
+.sp-pie-chart__bar--6 { --bar-color: var(--sp-chart-series-6); }
+.sp-pie-chart__bar--7 { --bar-color: var(--sp-chart-series-7); }
+
+.sp-pie-chart__label {
+    grid-area: label;
+    color: var(--sp-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sp-pie-chart__label a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.sp-pie-chart__label a:hover {
+    text-decoration: underline;
+}
+
+.sp-pie-chart__share {
+    grid-area: share;
+    font-variant-numeric: tabular-nums;
+    color: var(--sp-text-secondary);
+}
+
+}
+
+
+
+.sp-timeseries__plot {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--sp-space-3);
+    flex: 1;
+    min-height: 150px;
+}
+
+.sp-timeseries__y-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: var(--sp-text-xs);
+    color: var(--sp-text-tertiary);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.sp-timeseries__bars {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--sp-space-05);
+    border-bottom: 1px solid var(--sp-border-default);
+    background-image: linear-gradient(
+        transparent 1px 100%
+    );
+    background-size: 100% 50%;
+    background-repeat: repeat-y;
+}
+
+
+/* G73. The mockup's `.bars i`: a bar at rest is the palest violet and lights to the mid violet
+   under the pointer, with the top corners rounded and the bottom ones all but square, so the bar
+   reads as standing on the axis rather than floating above it.
+ 
+   The hover was `filter: brightness(1.12)`, which on a pale fill is a change of two or three
+   points of lightness — invisible on a 6px-wide bar, and a filter forces its own compositing layer
+   for every bar in a 90-bucket chart. Two named colours instead. */
+.sp-timeseries__bar {
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--v, 0%);
+    min-height: 2px;
+    border-radius: var(--sp-radius-xs) var(--sp-radius-xs) 1px 1px;
+    background: var(--sp-chart-bar);
+    transition: background var(--sp-duration-fast) var(--sp-ease-out);
+}
+
+
+/* A chart whose subject is a success rate rather than a count: the fill is the tick's green, which
+   is the one case where a bar's colour carries a meaning of its own. */
+.sp-timeseries[data-tone="success"] .sp-timeseries__bar {
+    background: var(--sp-chart-series-4);
+}
+
+.sp-timeseries__bar:hover {
+    background: var(--sp-chart-bar-hover);
+}
+
+.sp-timeseries__x-axis {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--sp-text-xs);
+    color: var(--sp-text-tertiary);
+    font-variant-numeric: tabular-nums;
+}
+
+.sp-chart-caption {
+    margin: 0;
+    font-size: var(--sp-text-xs);
+    color: var(--sp-text-secondary);
+}
+
+.sp-waterfall {
+    margin: var(--sp-space-6) 0 0;
+}
+
+
+/* The waterfall's legend is 08-waterfall2.css, beside the bars it names: it was written here as
+   well, with its own swatch size and corner, and the two disagreed about both (G74). */
+
+}
+
+
+
+}

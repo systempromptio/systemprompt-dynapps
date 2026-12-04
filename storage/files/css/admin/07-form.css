@@ -5,7 +5,7 @@
    control nobody styled still belongs to this design. */
 
 /* G-check. The checkbox and the radio are drawn, not left to the browser: a 17px box with a 5px
-   corner (a circle for the radio) and the field's #DAD9E0 edge; on hover the edge goes violet,
+   corner (a circle for the radio) and the field's strong-line edge; on hover the edge goes violet,
    checked it fills violet with a white tick (or dot) that pops in. Same in every row, form and
    dialog, because it is styled here and not by the page. */
 input[type="checkbox"],

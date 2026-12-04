@@ -1,0 +1,165 @@
+/* The field's select, textarea, disabled state and the bare-control fallback, split out of
+   07-field.css to hold the 200-line limit; loads right after it. */
+
+@layer components {
+
+.sp-form-group select,
+
+.sp-form-field select,
+
+.sp-select {
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0 var(--sp-space-7) 0 var(--sp-space-3);
+    min-height: 2rem;
+    border-radius: var(--sp-radius-full);
+    font-size: var(--sp-text-sm);
+    appearance: none;
+    background-color: var(--sp-bg-surface);
+    background-image: var(--sp-select-chevron);
+    background-repeat: no-repeat;
+    background-position: right var(--sp-space-3) center;
+}
+
+.sp-form-group textarea,
+
+.sp-form-field textarea {
+    min-height: 5rem;
+    resize: vertical;
+    line-height: var(--sp-leading-normal);
+}
+
+.sp-form-group input:disabled,
+
+.sp-form-group select:disabled,
+
+.sp-form-field input:disabled,
+
+.sp-form-field select:disabled,
+
+.sp-field-input:disabled {
+    background: var(--sp-bg-chip);
+    color: var(--sp-text-placeholder);
+    cursor: default;
+}
+
+   has several generations of select markup (.sp-select, .sp-filter-select, .sp-search-input on a
+
+   select, bare selects), and the ones on the native appearance put the browser's arrow flush
+
+   against the right edge. Longhands only, and specific enough to beat a class rule's `background`
+
+   shorthand: a class may still choose the fill, never drop the chevron or its inset. */
+
+.sp-shell__main select:not([multiple], [size]) {
+    appearance: none;
+    background-image: var(--sp-select-chevron);
+    background-repeat: no-repeat;
+    background-position: right var(--sp-space-3) center;
+    padding-inline-end: var(--sp-space-7);
+}
+
+   above at zero specificity, so any class or context still decides; without this they render as
+
+   the browser's default box, the one control in the console that ignores the kit. */
+
+.sp-form-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-space-2);
+    margin-top: var(--sp-space-5);
+    padding-top: var(--sp-space-4);
+    border-top: 1px solid var(--sp-border-default);
+}
+
+   its width and the row does not reflow mid-submit. */
+
+.sp-btn[aria-busy="true"] {
+    position: relative;
+    color: transparent;
+    pointer-events: none;
+}
+
+.sp-btn[aria-busy="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 1.125em;
+    height: 1.125em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: var(--sp-radius-full);
+    animation: sp-spin var(--sp-duration-loop-spin) linear infinite;
+    color: var(--sp-text-on-accent);
+}
+
+.sp-btn--secondary[aria-busy="true"]::after,
+
+.sp-btn--outline[aria-busy="true"]::after {
+    color: var(--sp-text-secondary);
+}
+
+   under a page-scoped prefix, which left the same markup on the gateway and access-control pages
+
+   unstyled. */
+
+.sp-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-space-1);
+    min-width: 0;
+}
+
+.sp-form-field--inline {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sp-space-2);
+    align-self: end;
+}
+
+.sp-form-field--readonly { color: var(--sp-text-tertiary); }
+
+.sp-form-status {
+    font-size: var(--sp-text-sm);
+    color: var(--sp-text-tertiary);
+}
+
+@layer responsive {
+
+   out, so every control in the shell reads at least 1rem on a phone and is tall enough to hit with
+
+   a thumb. */
+
+@media (max-width: 48rem) {
+    .sp-shell input:not([type="checkbox"], [type="radio"], [type="range"]),
+    .sp-shell select,
+    .sp-shell textarea {
+        font-size: max(1rem, var(--sp-text-base));
+        min-height: 2.75rem;
+    }
+
+    .sp-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sp-form-field--inline {
+        flex-wrap: wrap;
+        align-self: stretch;
+    }
+
+    .sp-form-actions {
+        flex-wrap: wrap;
+    }
+
+    .sp-form-actions .sp-btn {
+        flex: 1 1 100%;
+        min-width: 0;
+    }
+
+    /* The phone fold for the key-value list moved to its own stylesheet, 05-kv.css: it was the
+       second place the list was folded, and the two disagreed about the gap. */
+}
+
+}

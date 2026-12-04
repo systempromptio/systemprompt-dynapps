@@ -142,29 +142,6 @@
     </footer>
 {{/with}}
     {{{SCRIPTS}}}
-    <script>
-    (function () {
-        // G87: the visitor's own system becomes the main button and the highlighted card; the other two
-        // stay one click away under «Also for».
-        var ua = navigator.userAgent || '';
-        var os = /Win/.test(ua) ? 'win' : (/Linux|X11/.test(ua) && !/Android/.test(ua)) ? 'linux' : 'mac';
-        var mine = document.querySelector('.home-os[data-os="' + os + '"]');
-        var main = document.querySelector('[data-home-main]');
-        if (mine && main) {
-            main.href = mine.href;
-            main.setAttribute('data-os', os);
-            main.querySelector('[data-home-main-name]').textContent = mine.getAttribute('data-name');
-            mine.classList.add('is-current');
-        }
-        var card = document.querySelector('.home-dl[data-os="' + os + '"]');
-        if (card) card.classList.add('is-current');
-        var header = document.querySelector('[data-home-header]');
-        if (header) {
-            var onScroll = function () { header.classList.toggle('is-scrolled', window.scrollY > 4); };
-            window.addEventListener('scroll', onScroll, { passive: true });
-            onScroll();
-        }
-    })();
-    </script>
+    <script src="{{JS_BASE_PATH}}/homepage-os.js" type="module"></script>
 </body>
 </html>

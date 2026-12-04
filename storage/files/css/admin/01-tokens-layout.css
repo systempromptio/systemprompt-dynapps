@@ -77,8 +77,8 @@
 
     /* Three veils, all Midnight. The console's are light on purpose: the page behind a dialog
        stays legible, which is what tells you the dialog is about that page. */
-    --sp-overlay-light:  color-mix(in oklch, var(--sp-shadow-color) 18%, transparent);  /* side drawer */
-    --sp-overlay-medium: color-mix(in oklch, var(--sp-shadow-color) 28%, transparent);  /* dialog */
+    --sp-overlay-light:  color-mix(in oklch, var(--sp-shadow-color) 18%, transparent);
+    --sp-overlay-medium: color-mix(in oklch, var(--sp-shadow-color) 28%, transparent);
     --sp-overlay-heavy:  color-mix(in oklch, var(--sp-shadow-color) 40%, transparent);
 }
 

@@ -14,9 +14,9 @@
         flex-wrap: wrap;
         row-gap: var(--sp-space-2);
         margin-inline: calc(-1 * var(--sp-gutter));
-        padding-inline: 14px;
-        padding-top: calc(10px + env(safe-area-inset-top));
-        padding-bottom: 10px;
+        padding-inline: var(--sp-space-35);
+        padding-top: calc(var(--sp-space-2) + env(safe-area-inset-top));
+        padding-bottom: var(--sp-space-2);
         background: var(--sp-bg-main-gradient);
     }
 

@@ -14,7 +14,7 @@
     align-items: center;
     flex-shrink: 0;
     gap: var(--sp-space-05);
-    padding: 3px;
+    padding: var(--sp-space-15);
     margin-bottom: var(--sp-space-4);
     background: var(--sp-bg-chip);
     border-radius: var(--sp-radius-full);
@@ -101,7 +101,7 @@
 
 /* G67's small size, for a strip inside a card header rather than under a page title. */
 .sp-tabs--sm .sp-tab {
-    padding: 3px var(--sp-space-2);
+    padding: var(--sp-space-15) var(--sp-space-2);
     font-size: var(--sp-text-xs);
 }
 

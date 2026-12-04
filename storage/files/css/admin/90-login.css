@@ -52,6 +52,6 @@
 /* .sp-loading (05-skeleton.css) sets `display: flex` unconditionally, which beats the UA's
    `[hidden] { display: none }` on specificity alone; admin-login.js toggles the attribute, so the
    rule has to win here. */
-#loading[hidden] { display: none; }
+[id="loading"][hidden] { display: none; }
 
 }

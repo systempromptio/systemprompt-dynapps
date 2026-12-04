@@ -27,9 +27,7 @@
     --sp-shadow-xs: 0 1px 2px var(--sp-shadow-a06);
     --sp-shadow-sm: 0 1px 3px var(--sp-shadow-a07);
     --sp-shadow-md: 0 2px 10px var(--sp-shadow-a06);
-    /* A popup menu. */
     --sp-shadow-lg: 0 14px 36px var(--sp-shadow-a16);
-    /* A dialog. */
     --sp-shadow-xl: 0 20px 50px var(--sp-shadow-a22);
     /* The side drawer, which comes in from the right edge and so throws further. */
     --sp-shadow-drawer-panel: 0 20px 60px var(--sp-shadow-a20);

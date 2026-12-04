@@ -80,13 +80,6 @@
     </div>
     </main>
 
-    <script>
-    document.querySelectorAll('[data-device-form]').forEach((form) => {
-        form.addEventListener('submit', () => {
-            document.getElementById('device-actions').hidden = true;
-            document.getElementById('device-waiting').hidden = false;
-        });
-    });
-    </script>
+    <script src="/js/device-link-form.js" type="module"></script>
 </body>
 </html>

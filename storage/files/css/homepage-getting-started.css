@@ -33,7 +33,6 @@
 .home-lockup { display: inline-flex; align-items: center; gap: 10px; }
 .home-lockup .home-wordmark { width: 150px; height: 37px; }
 
-/* ---- three steps ------------------------------------------------------------------------ */
 .home-steps {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -70,7 +69,6 @@
   font-size: var(--sp-home-text-card);
 }
 
-/* ---- what it includes ------------------------------------------------------------------- */
 .home-feats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -101,7 +99,6 @@
   font-size: var(--sp-home-text-card);
 }
 
-/* ---- downloads -------------------------------------------------------------------------- */
 .home-band {
   background: var(--sp-home-mist);
   border-radius: var(--sp-home-radius-band);
@@ -152,7 +149,6 @@
   box-shadow: var(--sp-home-ring-accent);
 }
 
-/* ---- footer ----------------------------------------------------------------------------- */
 .home-footer {
   border-top: 1px solid var(--sp-home-line);
   padding: 28px 0;

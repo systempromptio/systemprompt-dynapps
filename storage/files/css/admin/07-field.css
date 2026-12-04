@@ -1,22 +1,52 @@
-@layer components {
 
 /* The field. A 12px corner, a #DAD9E0 edge — the one border in the console that is darker than a
+ 
+ 
+
+
+
+
+/* The field's focus is the border plus the halo, so the outline the base layer draws on everything
+
+
+/* A choice among things that exist: the pill, with its own chevron where the native well was.
+
+
+
+
+
+/* Every select draws the same chevron, inset from the edge, whatever class it carries. The console
+
+/* Bare controls (no class: a page wrote an <input> or <select> and nothing else) get the field
+
+
+/* A button that is working: the label goes out and the ring turns in its place, so the button keeps
+
+
+
+/* The field primitives every edit form is built from. They used to live on the user-detail page
+
+
+
+
+
+
+/* iOS Safari zooms the page into any focused control whose text is under 16px and never zooms back
+
+
+@layer components {
    card's, because it is the edge of something you can type in — 9px/12px of padding, and on focus
    the edge goes violet with a 4px halo around it.
- 
    A select is a pill, not a box: it is a choice among things that exist, where a text field is an
    empty space you fill. That difference is the whole reason the two shapes differ, and it is why
    the select carries its own chevron (the native one sits in a square well that fights the pill).
- 
    Two groups of selectors, because the console has two generations of form markup —
    `.sp-form-group` (label + control, one per row) and `.sp-form-field` (the primitives every edit
    form is built from). Both are styled here, identically, so a page does not have to know which
    one it inherited. */
-
 .sp-form-group {
     margin-bottom: var(--sp-space-4);
 }
-
 .sp-form-group label,
 .sp-form-label {
     display: block;
@@ -25,7 +55,6 @@
     font-weight: var(--sp-font-normal);
     color: var(--sp-text-secondary);
 }
-
 .sp-form-group input,
 .sp-form-group select,
 .sp-form-group textarea,
@@ -47,8 +76,6 @@
         border-color var(--sp-duration-fast) var(--sp-ease-out),
         box-shadow var(--sp-duration-focus) var(--sp-ease-out);
 }
-
-/* The field's focus is the border plus the halo, so the outline the base layer draws on everything
    else would be a third ring; it is replaced rather than added. */
 .sp-form-group input:focus-visible,
 .sp-form-group select:focus-visible,
@@ -62,7 +89,6 @@
     border-color: var(--sp-accent);
     box-shadow: var(--sp-shadow-focus-ring);
 }
-
 .sp-form-group input::placeholder,
 .sp-form-group textarea::placeholder,
 .sp-form-field input::placeholder,
@@ -71,8 +97,6 @@
 :where(.sp-shell__main) :where(input:not([class]):not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="reset"]), select:not([class]), textarea:not([class]))::placeholder {
     color: var(--sp-text-placeholder);
 }
-
-/* A choice among things that exist: the pill, with its own chevron where the native well was.
    `.sp-select` is the same control used on its own (25 of them: Drive's sort, the dialogs, the
    toolbars); it had no rule outside the toolbar and fell back to the browser's box. */
 .sp-select {
@@ -81,159 +105,9 @@
     color: var(--sp-text-primary);
     font-family: inherit;
 }
-
 .sp-select:focus-visible {
     outline: none;
     border-color: var(--sp-accent);
     box-shadow: var(--sp-shadow-focus-ring);
 }
-
-.sp-form-group select,
-.sp-form-field select,
-.sp-select {
-    width: auto;
-    min-width: 0;
-    max-width: 100%;
-    padding: 0 var(--sp-space-7) 0 var(--sp-space-3);
-    min-height: 2rem;
-    border-radius: var(--sp-radius-full);
-    font-size: var(--sp-text-sm);
-    appearance: none;
-    background-color: var(--sp-bg-surface);
-    background-image: var(--sp-select-chevron);
-    background-repeat: no-repeat;
-    background-position: right var(--sp-space-3) center;
-}
-
-.sp-form-group textarea,
-.sp-form-field textarea {
-    min-height: 5rem;
-    resize: vertical;
-    line-height: var(--sp-leading-normal);
-}
-
-.sp-form-group input:disabled,
-.sp-form-group select:disabled,
-.sp-form-field input:disabled,
-.sp-form-field select:disabled,
-.sp-field-input:disabled {
-    background: var(--sp-bg-chip);
-    color: var(--sp-text-placeholder);
-    cursor: default;
-}
-
-/* Every select draws the same chevron, inset from the edge, whatever class it carries. The console
-   has several generations of select markup (.sp-select, .sp-filter-select, .sp-search-input on a
-   select, bare selects), and the ones on the native appearance put the browser's arrow flush
-   against the right edge. Longhands only, and specific enough to beat a class rule's `background`
-   shorthand: a class may still choose the fill, never drop the chevron or its inset. */
-.sp-shell__main select:not([multiple], [size]) {
-    appearance: none;
-    background-image: var(--sp-select-chevron);
-    background-repeat: no-repeat;
-    background-position: right var(--sp-space-3) center;
-    padding-inline-end: var(--sp-space-7);
-}
-
-/* Bare controls (no class: a page wrote an <input> or <select> and nothing else) get the field
-   above at zero specificity, so any class or context still decides; without this they render as
-   the browser's default box, the one control in the console that ignores the kit. */
-
-.sp-form-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-space-2);
-    margin-top: var(--sp-space-5);
-    padding-top: var(--sp-space-4);
-    border-top: 1px solid var(--sp-border-default);
-}
-
-/* A button that is working: the label goes out and the ring turns in its place, so the button keeps
-   its width and the row does not reflow mid-submit. */
-.sp-btn[aria-busy="true"] {
-    position: relative;
-    color: transparent;
-    pointer-events: none;
-}
-
-.sp-btn[aria-busy="true"]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: 1.125em;
-    height: 1.125em;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    border-radius: var(--sp-radius-full);
-    animation: sp-spin var(--sp-duration-loop-spin) linear infinite;
-    color: var(--sp-text-on-accent);
-}
-
-.sp-btn--secondary[aria-busy="true"]::after,
-.sp-btn--outline[aria-busy="true"]::after {
-    color: var(--sp-text-secondary);
-}
-
-/* The field primitives every edit form is built from. They used to live on the user-detail page
-   under a page-scoped prefix, which left the same markup on the gateway and access-control pages
-   unstyled. */
-.sp-form-field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-space-1);
-    min-width: 0;
-}
-
-.sp-form-field--inline {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--sp-space-2);
-    align-self: end;
-}
-
-.sp-form-field--readonly { color: var(--sp-text-tertiary); }
-
-.sp-form-status {
-    font-size: var(--sp-text-sm);
-    color: var(--sp-text-tertiary);
-}
-
-}
-
-@layer responsive {
-
-/* iOS Safari zooms the page into any focused control whose text is under 16px and never zooms back
-   out, so every control in the shell reads at least 1rem on a phone and is tall enough to hit with
-   a thumb. */
-@media (max-width: 48rem) {
-    .sp-shell input:not([type="checkbox"], [type="radio"], [type="range"]),
-    .sp-shell select,
-    .sp-shell textarea {
-        font-size: max(1rem, var(--sp-text-base));
-        min-height: 2.75rem;
-    }
-
-    .sp-form-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .sp-form-field--inline {
-        flex-wrap: wrap;
-        align-self: stretch;
-    }
-
-    .sp-form-actions {
-        flex-wrap: wrap;
-    }
-
-    .sp-form-actions .sp-btn {
-        flex: 1 1 100%;
-        min-width: 0;
-    }
-
-    /* The phone fold for the key-value list moved to its own stylesheet, 05-kv.css: it was the
-       second place the list was folded, and the two disagreed about the gap. */
-}
-
 }

@@ -5,7 +5,7 @@
     background: var(--sp-sidebar-bg);
     border-right: 0;
     box-shadow: none;
-    padding: 16px 12px 12px;
+    padding: var(--sp-space-4) var(--sp-space-3) var(--sp-space-3);
     flex-shrink: 0;
     overflow-y: auto;
     display: flex;
@@ -13,11 +13,11 @@
 }
 
 .sp-admin-sidebar-brand {
-    padding: 4px 10px 16px;
+    padding: var(--sp-space-1) var(--sp-space-2) var(--sp-space-4);
     text-decoration: none;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--sp-space-2);
     border-bottom: 0;
     background: none;
 }
@@ -49,7 +49,7 @@
 
 .sp-admin-sidebar nav {
     flex: 1;
-    padding: 4px 0;
+    padding: var(--sp-space-1) 0;
 }
 
 /* The release the page is being served by, with who is signed in above it. `margin-block-start:
@@ -58,9 +58,9 @@
 .sp-nav-version {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--sp-space-2);
     margin: auto 0 0;
-    padding: 12px 10px 0;
+    padding: var(--sp-space-3) var(--sp-space-2) 0;
     border-top: 1px solid var(--sp-sidebar-border);
 }
 
@@ -123,7 +123,7 @@
     align-items: center;
     gap: var(--sp-nav-row-pad-x);
     min-height: 34px;
-    padding: 6px var(--sp-nav-row-pad-x);
+    padding: var(--sp-space-15) var(--sp-nav-row-pad-x);
     margin: 0;
     color: var(--sp-sidebar-text);
     text-decoration: none;

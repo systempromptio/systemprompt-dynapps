@@ -275,6 +275,14 @@
   --sp-home-text-h2: clamp(28px, 3.2vw, 40px);
   --sp-home-text-num: 40px;
   --sp-home-leading: 1.55;
+  --sp-home-leading-window: 1.45;
+  --sp-home-leading-brand: 1.1;
+  --sp-home-focus-offset: 2px;
+  --sp-home-radius-tail: 4px;
+  --sp-home-leading-window: 1.45;
+  --sp-home-leading-brand: 1.1;
+  --sp-home-focus-offset: 2px;
+  --sp-home-radius-tail: 4px;
   --sp-home-leading-tight: 1.04;
   --sp-home-leading-h2: 1.1;
   --sp-home-tracking-h1: -0.03em;

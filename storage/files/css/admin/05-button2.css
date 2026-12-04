@@ -1,0 +1,123 @@
+/* The button's variants and states, split out of 05-button.css to hold the 200-line limit; loads
+   right after it. */
+
+@layer components {
+
+.sp-btn--danger {
+    background: var(--sp-danger-fill);
+    color: var(--sp-text-on-accent);
+    box-shadow: none;
+}
+
+.sp-btn--danger:hover {
+    background: color-mix(in oklch, var(--sp-danger-fill) 88%, var(--sp-primitive-black));
+    box-shadow: none;
+}
+
+   row of neutral actions. */
+
+.sp-btn--outline-danger {
+    background: var(--sp-bg-surface);
+    color: var(--sp-danger-text);
+    box-shadow: inset 0 0 0 1px var(--sp-border-strong);
+}
+
+.sp-btn--outline-danger:hover {
+    background: var(--sp-danger-dim);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--sp-danger) 40%, transparent);
+}
+
+   fill. */
+
+.sp-btn--outline-primary,
+
+.sp-btn--view {
+    background: var(--sp-bg-surface);
+    color: var(--sp-accent-text);
+    box-shadow: inset 0 0 0 1px var(--sp-accent-border);
+}
+
+.sp-btn--outline-primary:hover,
+
+.sp-btn--view:hover { background: var(--sp-accent-dim); }
+
+   a dense table row or a card header has to be. */
+
+.sp-btn--ghost {
+    background: transparent;
+    color: var(--sp-text-secondary);
+    box-shadow: none;
+}
+
+.sp-btn--ghost:hover {
+    background: var(--sp-hover-bg);
+    color: var(--sp-text-primary);
+    box-shadow: none;
+}
+
+.sp-btn--tertiary {
+    min-height: 0;
+    padding: 0;
+    gap: var(--sp-space-1);
+    background: transparent;
+    color: var(--sp-accent-text);
+    box-shadow: none;
+}
+
+.sp-btn--tertiary:hover {
+    background: transparent;
+    color: var(--sp-accent-hover);
+    text-decoration: underline;
+}
+
+   "no" sign: nothing is forbidden, there is simply nothing to do yet. */
+
+.sp-btn:disabled,
+
+.sp-btn[aria-disabled="true"] {
+    background: var(--sp-border-default);
+    color: var(--sp-text-placeholder);
+    box-shadow: none;
+    cursor: default;
+}
+
+.sp-btn:disabled:hover,
+
+.sp-btn[aria-disabled="true"]:hover { background: var(--sp-border-default); }
+
+.sp-btn:disabled:active { transform: none; }
+
+   control inside a card header or a table row. */
+
+.sp-btn--sm {
+    min-height: 1.875rem;
+    padding: 0 var(--sp-space-3);
+    font-size: var(--sp-text-sm);
+}
+
+.sp-btn--xs {
+    min-height: 1.75rem;
+    padding: 0 var(--sp-space-3);
+    font-size: var(--sp-text-xs);
+}
+
+.sp-btn--icon {
+    min-width: 2.125rem;
+    min-height: 2.125rem;
+    padding: 0;
+    border-radius: var(--sp-radius-sm);
+}
+
+.sp-btn--sm.sp-btn--icon,
+
+.sp-btn--xs.sp-btn--icon {
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+}
+
+.sp-btn--files {
+    flex-shrink: 0;
+    align-self: flex-start;
+}
+
+}
