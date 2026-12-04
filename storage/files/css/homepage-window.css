@@ -1,7 +1,6 @@
 /* G86. The drawn Dynwork window beside the pitch, split out of homepage-hero.css to hold the
    400-line limit; loads right after it. */
 
-@layer components {
 
 .home-brand__mark { width: 30px; height: 30px; flex: none; }
 
@@ -384,4 +383,3 @@ body.home :focus-visible {
   .home-header, .home-btn { transition: none; }
 }
 
-}

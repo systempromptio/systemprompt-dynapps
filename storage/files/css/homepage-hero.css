@@ -1,4 +1,5 @@
 /* G86. The front page's frame: its own header, the buttons, and the hero with Dynwork beside the
+   pitch. Elena Soler's «portada»; every value is a --sp-home-* token (core/variables.css). */
 
 /* A glyph drawn from an SVG file in the current text colour: one rule, any icon. */
 
@@ -6,7 +7,6 @@
 
 /* Dynwork's wordmark (Elena Soler's), drawn in the text colour from one SVG file. */
 
-   pitch. Elena Soler's «portada»; every value is a --sp-home-* token (core/variables.css). */
 body.home {
   margin: 0;
   background: var(--sp-home-white);
@@ -76,4 +76,3 @@ body.home main {
   color: var(--sp-home-ink);
 }
 .home-brand { gap: 10px; }
-}
