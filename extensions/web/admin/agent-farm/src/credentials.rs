@@ -1,107 +1,168 @@
-//! Credentials: metadata only.
+//! Credentials: metadata only, narrowed by farm-api.
 //!
-//! The model (`models::CredentialOut`) has no
+//! Every filter (level, type, who created it, agent, text) is a query
+//! parameter of `GET /credentials`, and the three levels are one list
+//! (`scope=personal,shared,agent`). The model (`models::CredentialOut`) has no
 //! field for a value, the fingerprint or the free-form metadata, so none of
-//! them can reach a page whatever farm-api sends; the template has no input.
+//! them can reach a page whatever farm-api sends; the template has no input
+//! that could take one.
+//!
+//! A farm-api that predates the list filters refuses several scopes at once
+//! (`422 payload_invalid`); the page then reads each scope on its own, as it
+//! always did, and shows them together.
 
 use axum::extract::Query;
 use axum::response::Response;
-use serde::Serialize;
+use chrono::Utc;
+use serde::Deserialize;
 use systemprompt_web_admin_core::error::AdminHtmlResult;
 use systemprompt_web_admin_core::ssr::helpers::{Viewer, render_page_with_faults};
 use systemprompt_web_admin_core::ssr::page::Page;
-use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
 
+use crate::client::{CredentialFilter, FarmApi, FarmApiError};
+use crate::credentials_view::URL;
+pub use crate::credentials_view::{
+    CredentialRowView, CredentialsInput, CredentialsPageContext, LEVELS, credential_row,
+    credentials_view, expiry_tone, scopes_of,
+};
+use crate::filters::{UrlState, page_number};
 use crate::handlers::{FarmFor, TenantQuery, scope};
-use crate::models::{CredentialOut, TenantRef};
-use crate::views::{TenantSelect, format_time, opt_text, row_tenant, tenant_label, tenant_select};
+use crate::models::CredentialList;
 
-const URL: &str = "/admin/farm/credentials";
+const MULTI_SCOPE_REFUSED: &str = "payload_invalid";
 
-#[derive(Debug, Serialize)]
-pub struct CredentialRowView {
-    pub name: String,
-    pub scope: String,
-    pub scope_tone: &'static str,
-    pub kind: String,
-    pub tenant: String,
-    pub description: String,
-    pub expires: String,
-    pub created: String,
-    pub updated: String,
+#[derive(Debug, Default, Deserialize)]
+pub struct CredentialsQuery {
+    #[serde(default)]
+    pub tenant: Option<String>,
+    #[serde(default)]
+    pub level: Option<String>,
+    #[serde(default, rename = "type")]
+    pub kind: Option<String>,
+    #[serde(default)]
+    pub created_by: Option<String>,
+    #[serde(default)]
+    pub agent: Option<String>,
+    #[serde(default)]
+    pub q: Option<String>,
+    #[serde(default)]
+    pub cursor: Option<String>,
+    #[serde(default)]
+    pub page: Option<String>,
 }
 
-#[derive(Debug, Serialize)]
-pub struct CredentialsPageContext {
-    pub page: &'static str,
-    pub title: &'static str,
-    pub breadcrumbs: Vec<BreadcrumbView>,
-    pub select: TenantSelect,
-    pub rows: Vec<CredentialRowView>,
-    pub has_rows: bool,
-    pub loaded: bool,
-    pub count_label: String,
-}
-
-pub fn credential_row(c: &CredentialOut, filter: &str) -> CredentialRowView {
-    let scope = c.scope.clone().unwrap_or_default();
-    CredentialRowView {
-        name: c.name.clone(),
-        scope_tone: if scope == "shared" { "accent" } else { "muted" },
-        scope,
-        kind: opt_text(c.kind.as_deref()),
-        tenant: tenant_label(row_tenant(c.tenant.as_deref(), filter).as_deref()),
-        description: opt_text(c.description.as_deref()),
-        expires: format_time(c.expires_at.as_deref()),
-        created: format_time(c.created_at.as_deref()),
-        updated: format_time(c.updated_at.as_deref()),
+impl CredentialsQuery {
+    pub fn state(&self) -> UrlState {
+        UrlState::new(
+            URL,
+            &[
+                ("tenant", self.tenant.as_deref()),
+                ("level", self.level.as_deref()),
+                ("type", self.kind.as_deref()),
+                ("created_by", self.created_by.as_deref()),
+                ("agent", self.agent.as_deref()),
+                ("q", self.q.as_deref()),
+            ],
+        )
     }
 }
 
-pub fn credentials_view(
+pub fn filter_for(state: &UrlState, level: Option<&str>, cursor: Option<&str>) -> CredentialFilter {
+    CredentialFilter {
+        scopes: scopes_of(level),
+        kind: state.get("type").map(ToOwned::to_owned),
+        created_by: state.get("created_by").map(ToOwned::to_owned),
+        agent: state.get("agent").map(ToOwned::to_owned),
+        q: state.get("q").map(ToOwned::to_owned),
+        expires_before: None,
+        cursor: cursor.map(ToOwned::to_owned),
+    }
+}
+
+async fn read_each_scope(
+    api: &FarmApi,
     tenant: &str,
-    tenants: &[TenantRef],
-    credentials: Option<&[CredentialOut]>,
-) -> CredentialsPageContext {
-    let mut rows: Vec<CredentialRowView> = credentials
-        .map(|l| l.iter().map(|c| credential_row(c, tenant)).collect())
-        .unwrap_or_default();
-    rows.sort_by(|a, b| (&a.tenant, &a.scope, &a.name).cmp(&(&b.tenant, &b.scope, &b.name)));
-    let count_label = match rows.len() {
-        1 => "1 credential".to_owned(),
-        n => format!("{n} credentials"),
-    };
-    CredentialsPageContext {
-        page: "farm-credentials",
-        title: "Credentials",
-        breadcrumbs: vec![
-            BreadcrumbView::link("Farm", "/admin/farm"),
-            BreadcrumbView::current("Credentials"),
-        ],
-        select: tenant_select(URL, tenants, tenant),
-        has_rows: !rows.is_empty(),
-        rows,
-        loaded: credentials.is_some(),
-        count_label,
+    filter: &CredentialFilter,
+) -> Result<CredentialList, FarmApiError> {
+    let mut all = CredentialList::default();
+    for one in &filter.scopes {
+        all.items
+            .extend(api.list_credentials(tenant, one).await?.items);
     }
+    Ok(all)
+}
+
+pub async fn read(
+    api: &FarmApi,
+    tenant: &str,
+    filter: &CredentialFilter,
+) -> Result<CredentialList, FarmApiError> {
+    match api.list_credentials_where(tenant, filter).await {
+        Err(e) if filter.scopes.len() > 1 && e.code() == Some(MULTI_SCOPE_REFUSED) => {
+            read_each_scope(api, tenant, filter).await
+        },
+        other => other,
+    }
+}
+
+async fn level_count(api: &FarmApi, tenant: &str, state: &UrlState, level: &str) -> Option<i64> {
+    let filter = filter_for(state, Some(level).filter(|l| !l.is_empty()), None);
+    api.list_credentials_where(tenant, &filter)
+        .await
+        .ok()
+        .and_then(|l| l.total)
+}
+
+async fn level_counts(api: &FarmApi, tenant: &str, state: &UrlState) -> [Option<i64>; 4] {
+    tokio::join!(
+        level_count(api, tenant, state, LEVELS[0].slug),
+        level_count(api, tenant, state, LEVELS[1].slug),
+        level_count(api, tenant, state, LEVELS[2].slug),
+        level_count(api, tenant, state, LEVELS[3].slug),
+    )
+    .into()
 }
 
 pub async fn credentials_page(
     shell: Page,
     FarmFor(mut api): FarmFor,
-    Query(query): Query<TenantQuery>,
+    Query(query): Query<CredentialsQuery>,
 ) -> AdminHtmlResult<Response> {
-    let mut s = scope(&mut api, &query).await;
-    let mut all: Option<Vec<CredentialOut>> = None;
-    if s.ready {
-        for kind in ["personal", "shared"] {
-            match api.list_credentials(&s.tenant, kind).await {
-                Ok(list) => all.get_or_insert_with(Vec::new).extend(list.items),
-                Err(e) => s.faults.record("Credentials", &e),
-            }
+    let tenant_query = TenantQuery {
+        tenant: query.tenant.clone(),
+        cursor: None,
+    };
+    let mut s = scope(&mut api, &tenant_query).await;
+    let state = query.state();
+    let level = state.get("level");
+    let filter = filter_for(&state, level, query.cursor.as_deref());
+    let list = if s.ready {
+        match read(&api, &s.tenant, &filter).await {
+            Ok(list) => Some(list),
+            Err(e) => {
+                s.faults.record("Credentials", &e);
+                None
+            },
         }
-    }
-    let ctx = credentials_view(&s.tenant, &s.tenants, all.as_deref());
+    } else {
+        None
+    };
+    let counted = list.as_ref().is_some_and(|l| l.total.is_some());
+    let level_counts = if counted {
+        level_counts(&api, &s.tenant, &state).await
+    } else {
+        [None; 4]
+    };
+    let ctx = credentials_view(&CredentialsInput {
+        state: &state,
+        tenant: &s.tenant,
+        tenants: &s.tenants,
+        list: list.as_ref(),
+        level_counts,
+        page: page_number(query.page.as_deref()),
+        every_person: s.who.as_ref().is_some_and(|w| w.credentials_all),
+        now: Utc::now(),
+    });
     Ok(render_page_with_faults(
         &shell.engine,
         "farm-credentials",

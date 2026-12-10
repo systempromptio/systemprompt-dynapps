@@ -11,7 +11,8 @@
       "state": "succeeded",
       "failure_reason": null,
       "correlation_id": "odoo-007c5273-2711-47c3-8c1a-01fe754de852",
-      "origin": "api",
+      "origin": "schedule",
+      "schedule_id": "01a1a000-0000-7000-8000-000000000001",
       "limits": {
         "cpu": "1",
         "ttl_s": 3600,
@@ -28,6 +29,7 @@
       "finished_at": "2026-10-27T07:10:41Z",
       "updated_at": "2026-10-27T07:10:41.876959Z",
       "owner": "person.one",
+      "launched_by": "person.one@example.org",
       "resources_resolved": {
         "cpu": {
           "limit": {
@@ -170,6 +172,7 @@
       "finished_at": "2026-10-23T08:48:40Z",
       "updated_at": "2026-10-23T08:48:40.534987Z",
       "owner": "person.two",
+      "launched_by": "runner@example.invalid",
       "resources_resolved": {
         "cpu": {
           "limit": {

@@ -4,13 +4,13 @@
 
 use crate::handlers::ssr::analysis::help::conversations_help;
 use crate::handlers::ssr::analysis::reports::banner::ReportBannerView;
-use crate::handlers::ssr::analysis::ribbon::{RibbonGroupView, RibbonView};
 use crate::repositories::analysis::conversations::{
     BreakdownBy, ConversationAnalysisResult, FlagFilter,
 };
 use systemprompt::identifiers::UserId;
 use systemprompt_web_admin_core::repositories::scope::ScopeRequest;
 use systemprompt_web_admin_core::ssr::list_view::{PageWindow, ScopeFilterView};
+use systemprompt_web_admin_core::ssr::types::ribbon::{RibbonGroupView, RibbonView};
 
 use super::charts::series_charts;
 use super::exports::{DATASET, export_view};

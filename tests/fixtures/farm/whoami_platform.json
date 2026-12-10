@@ -13,11 +13,18 @@
   "tenants": [
     {
       "tenant": "dynapps-internal",
-      "name": "Dynapps internal"
+      "name": "Dynapps internal",
+      "quotas": {
+        "schedules": { "used": 18, "max": 20 },
+        "concurrent_tasks": { "max": 10 }
+      }
     },
     {
       "tenant": "lab-b",
-      "name": "Lab B"
+      "name": "Lab B",
+      "quotas": {
+        "schedules": { "used": 1, "max": 20 }
+      }
     }
   ]
 }

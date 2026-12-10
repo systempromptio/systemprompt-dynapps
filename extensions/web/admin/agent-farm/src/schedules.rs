@@ -1,165 +1,134 @@
-//! Schedules: cron, next firing and the outcome of the last one. The stored
-//! task body carries the prompt, so only the agent and scope it names are read.
+//! Schedules: one page of the recurring and event-driven tasks, narrowed by
+//! farm-api (state, agent, owner, kind, name), with the next firing, the
+//! outcome of the last one and why a paused one is paused.
 
 use axum::extract::Query;
 use axum::response::Response;
-use serde::Serialize;
+use serde::Deserialize;
 use systemprompt_web_admin_core::error::AdminHtmlResult;
 use systemprompt_web_admin_core::ssr::helpers::{Viewer, render_page_with_faults};
 use systemprompt_web_admin_core::ssr::page::Page;
-use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
 
-use crate::handlers::{FarmFor, TenantQuery, scope};
-use crate::models::{ScheduleOut, TenantRef};
-use crate::views::{
-    TenantSelect, format_time, opt_text, row_tenant, short_id, tenant_label, tenant_select,
+use crate::client::{FarmApi, ScheduleFilter};
+use crate::filters::{UrlState, page_number};
+use crate::handlers::{FarmFor, TenantQuery, or_fault, scope};
+pub use crate::schedules_view::{
+    STATES, ScheduleRowView, SchedulesInput, SchedulesPageContext, URL, last_fire_tone,
+    schedule_row, schedules_view, state_tone,
 };
 
-const URL: &str = "/admin/farm/schedules";
-
-#[derive(Debug, Serialize)]
-pub struct ScheduleRowView {
-    pub schedule_id: String,
-    pub short_id: String,
-    pub agent: String,
-    pub is_prompt: bool,
-    pub scope: Option<String>,
-    pub tenant: String,
-    pub owner: String,
-    pub cron: String,
-    pub timezone: String,
-    pub window: Option<String>,
-    pub overlap: String,
-    pub state: String,
-    pub state_tone: &'static str,
-    pub next_fire: String,
-    pub last_fired: String,
-    pub last_state: String,
-    pub last_tone: &'static str,
-    pub last_error: Option<String>,
-    pub runs: String,
+#[derive(Debug, Default, Deserialize)]
+pub struct SchedulesQuery {
+    #[serde(default)]
+    pub tenant: Option<String>,
+    #[serde(default)]
+    pub state: Option<String>,
+    #[serde(default)]
+    pub agent: Option<String>,
+    #[serde(default)]
+    pub owner: Option<String>,
+    #[serde(default)]
+    pub kind: Option<String>,
+    #[serde(default)]
+    pub q: Option<String>,
+    #[serde(default)]
+    pub cursor: Option<String>,
+    #[serde(default)]
+    pub page: Option<String>,
 }
 
-#[derive(Debug, Serialize)]
-pub struct SchedulesPageContext {
-    pub page: &'static str,
-    pub title: &'static str,
-    pub breadcrumbs: Vec<BreadcrumbView>,
-    pub select: TenantSelect,
-    pub rows: Vec<ScheduleRowView>,
-    pub has_rows: bool,
-    pub loaded: bool,
-    pub count_label: String,
-}
-
-pub fn state_tone(state: &str) -> &'static str {
-    match state {
-        "active" => "ok",
-        "finished" => "muted",
-        _ => "warn",
+impl SchedulesQuery {
+    pub fn state(&self) -> UrlState {
+        UrlState::new(
+            URL,
+            &[
+                ("tenant", self.tenant.as_deref()),
+                ("state", self.state.as_deref()),
+                ("agent", self.agent.as_deref()),
+                ("owner", self.owner.as_deref()),
+                ("kind", self.kind.as_deref()),
+                ("q", self.q.as_deref()),
+            ],
+        )
     }
 }
 
-pub fn last_fire_tone(state: &str) -> &'static str {
-    match state {
-        "ok" => "ok",
-        "error" => "err",
-        "skipped_overlap" | "skipped_quota" => "warn",
-        _ => "muted",
+pub fn schedule_filter(
+    state: &UrlState,
+    which: Option<&str>,
+    cursor: Option<&str>,
+) -> ScheduleFilter {
+    let owned = |key: &str| state.get(key).map(ToOwned::to_owned);
+    ScheduleFilter {
+        state: which.filter(|s| !s.is_empty()).map(ToOwned::to_owned),
+        agent: owned("agent"),
+        owner: owned("owner"),
+        kind: owned("kind"),
+        q: owned("q"),
+        cursor: cursor
+            .map(str::trim)
+            .filter(|c| !c.is_empty())
+            .map(ToOwned::to_owned),
     }
 }
 
-pub fn schedule_row(s: &ScheduleOut, filter: &str) -> ScheduleRowView {
-    let rec = s.recurrence.clone().unwrap_or_default();
-    let task = s.task.clone().unwrap_or_default();
-    let agent = task.agent.clone().filter(|a| !a.is_empty());
-    let window = match (rec.ends_at.as_deref(), rec.max_runs) {
-        (Some(end), Some(max)) => Some(format!(
-            "until {}, at most {max} runs",
-            format_time(Some(end))
-        )),
-        (Some(end), None) => Some(format!("until {}", format_time(Some(end)))),
-        (None, Some(max)) => Some(format!("at most {max} runs")),
-        (None, None) => None,
-    };
-    let runs = match (s.runs_count, s.missed_runs) {
-        (Some(r), Some(m)) if m > 0 => format!("{r} ({m} missed)"),
-        (Some(r), _) => r.to_string(),
-        (None, _) => "—".to_owned(),
-    };
-    let last_state = s.last_fire_state.clone().unwrap_or_default();
-    ScheduleRowView {
-        short_id: short_id(&s.schedule_id),
-        schedule_id: s.schedule_id.clone(),
-        is_prompt: agent.is_none(),
-        agent: agent.unwrap_or_else(|| "free prompt".to_owned()),
-        scope: task.scope.filter(|x| !x.is_empty()),
-        tenant: tenant_label(row_tenant(s.tenant.as_deref(), filter).as_deref()),
-        owner: opt_text(s.owner.as_deref()),
-        cron: opt_text(Some(rec.cron.as_str())),
-        timezone: opt_text(rec.timezone.as_deref()),
-        window,
-        overlap: opt_text(s.overlap.as_deref()),
-        state_tone: state_tone(&s.state),
-        state: s.state.clone(),
-        next_fire: format_time(s.next_fire_at.as_deref()),
-        last_fired: format_time(s.last_fired_at.as_deref()),
-        last_tone: last_fire_tone(&last_state),
-        last_state: if last_state.is_empty() {
-            "never fired".to_owned()
-        } else {
-            last_state
-        },
-        last_error: s.last_fire_error.clone().filter(|e| !e.is_empty()),
-        runs,
-    }
+async fn state_count(api: &FarmApi, tenant: &str, state: &UrlState, which: &str) -> Option<i64> {
+    let filter = schedule_filter(state, Some(which), None);
+    api.list_schedules_where(tenant, &filter)
+        .await
+        .ok()
+        .and_then(|l| l.total)
 }
 
-pub fn schedules_view(
-    tenant: &str,
-    tenants: &[TenantRef],
-    schedules: Option<&[ScheduleOut]>,
-) -> SchedulesPageContext {
-    let rows: Vec<ScheduleRowView> = schedules
-        .map(|l| l.iter().map(|s| schedule_row(s, tenant)).collect())
-        .unwrap_or_default();
-    let count_label = match rows.len() {
-        1 => "1 schedule".to_owned(),
-        n => format!("{n} schedules"),
-    };
-    SchedulesPageContext {
-        page: "farm-schedules",
-        title: "Schedules",
-        breadcrumbs: vec![
-            BreadcrumbView::link("Farm", "/admin/farm"),
-            BreadcrumbView::current("Schedules"),
-        ],
-        select: tenant_select(URL, tenants, tenant),
-        has_rows: !rows.is_empty(),
-        rows,
-        loaded: schedules.is_some(),
-        count_label,
-    }
+async fn state_counts(api: &FarmApi, tenant: &str, state: &UrlState) -> [Option<i64>; 4] {
+    tokio::join!(
+        state_count(api, tenant, state, STATES[0].slug),
+        state_count(api, tenant, state, STATES[1].slug),
+        state_count(api, tenant, state, STATES[2].slug),
+        state_count(api, tenant, state, STATES[3].slug),
+    )
+    .into()
 }
 
 pub async fn schedules_page(
     shell: Page,
     FarmFor(mut api): FarmFor,
-    Query(query): Query<TenantQuery>,
+    Query(query): Query<SchedulesQuery>,
 ) -> AdminHtmlResult<Response> {
-    let mut s = scope(&mut api, &query).await;
-    let list = if s.ready {
-        match api.list_schedules(&s.tenant).await {
-            Ok(list) => Some(list.items),
-            Err(e) => {
-                s.faults.record("Schedules", &e);
-                None
-            },
-        }
-    } else {
-        None
+    let tenant_query = TenantQuery {
+        tenant: query.tenant.clone(),
+        cursor: None,
     };
-    let ctx = schedules_view(&s.tenant, &s.tenants, list.as_deref());
+    let mut s = scope(&mut api, &tenant_query).await;
+    let state = query.state();
+    let filter = schedule_filter(&state, state.get("state"), query.cursor.as_deref());
+    let (list, agents) = if s.ready {
+        let (list, agents) = tokio::join!(
+            api.list_schedules_where(&s.tenant, &filter),
+            api.list_agents(&s.tenant),
+        );
+        (
+            or_fault(list, "Schedules", &mut s.faults),
+            or_fault(agents, "Agents", &mut s.faults),
+        )
+    } else {
+        (None, None)
+    };
+    let counted = list.as_ref().is_some_and(|l| l.total.is_some());
+    let state_counts = if counted {
+        state_counts(&api, &s.tenant, &state).await
+    } else {
+        [None; 4]
+    };
+    let ctx = schedules_view(&SchedulesInput {
+        state: &state,
+        tenant: &s.tenant,
+        tenants: &s.tenants,
+        list: list.as_ref(),
+        agents: agents.as_ref().map_or(&[], |a| a.items.as_slice()),
+        state_counts,
+        page: page_number(query.page.as_deref()),
+    });
     Ok(render_page_with_faults(
         &shell.engine,
         "farm-schedules",

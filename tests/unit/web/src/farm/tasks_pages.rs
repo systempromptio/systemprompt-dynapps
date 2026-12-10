@@ -29,12 +29,12 @@ async fn tasks_page_lists_every_tenant_mixed_by_default() -> TestResult {
         "/admin/farm/tasks/{TASK_OK}?tenant=dynapps-internal"
     )));
     assert!(page.has("/admin/farm/tasks/01c00000-0001-7000-8000-00000000000b?tenant=lab-b"));
-    // "All tenants" is the default and sits first; both tenants follow.
-    assert!(page.has(r#"<option value="" selected>All tenants</option>"#));
-    assert!(page.has(r#"<option value="lab-b">"#));
-    assert!(page.has(r#"<option value="dynapps-internal">"#));
+    // "Any tenant" is the default and sits first; both tenants follow.
+    assert!(page.has(r#"name="tenant" value="" checked>"#));
+    assert!(page.has(r#"name="tenant" value="lab-b">"#));
+    assert!(page.has(r#"name="tenant" value="dynapps-internal">"#));
     // Cursor pagination from `next_cursor`, with no tenant in the URL.
-    assert!(page.has(r#"href="/admin/farm/tasks?cursor=159""#));
+    assert!(page.has(r#"href="/admin/farm/tasks?cursor=159&page=2""#));
     // farm-api was asked for every tenant in one stream, never tenant by tenant.
     let seen = farm.seen();
     assert!(
@@ -61,7 +61,7 @@ async fn tasks_page_filters_to_the_chosen_tenant_and_keeps_the_cursor() -> TestR
     .await?;
 
     assert_eq!(page.status, StatusCode::OK);
-    assert!(page.has(r#"<option value="lab-b" selected"#));
+    assert!(page.has(r#"name="tenant" value="lab-b" checked>"#));
     assert!(page.has("01c00000"));
     assert!(!page.has(TASK_OK), "another tenant's task is filtered out");
     let seen = farm.seen();
@@ -84,10 +84,7 @@ async fn a_blank_or_star_tenant_is_all_tenants() -> TestResult {
         let farm = fake_farm(Mode::Normal).await?;
         let page = get_page(fixed_api(&farm.base, TOKEN), uri, true).await?;
         assert_eq!(page.status, StatusCode::OK, "{uri}");
-        assert!(
-            page.has(r#"<option value="" selected>All tenants</option>"#),
-            "{uri}"
-        );
+        assert!(page.has(r#"name="tenant" value="" checked>"#), "{uri}");
         assert!(page.has(TASK_OK) && page.has("01c00000"), "{uri}");
         assert!(
             farm.seen()

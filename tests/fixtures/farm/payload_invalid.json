@@ -1,0 +1,1 @@
+{"error":{"code":"payload_invalid","message":"`scope` is `personal`, `shared` or `agent`"}}

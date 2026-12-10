@@ -70,6 +70,12 @@ pub(crate) enum Mode {
     Lead,
     // whoami says the caller reads only their own and shared rows.
     Own,
+    // whoami says the caller is a tenant admin, with its tenant's quotas at the
+    // top level.
+    Admin,
+    // farm-api before the list filters: several credential scopes at once are
+    // a 422 and there is no light task listing (404).
+    OldFarm,
 }
 
 #[derive(Clone)]
@@ -131,6 +137,7 @@ async fn whoami(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Res
     let body = match s.mode {
         Mode::Lead => "whoami_lead.json",
         Mode::Own => "whoami_own.json",
+        Mode::Admin => "whoami_admin.json",
         _ => "whoami_platform.json",
     };
     record(&s, &uri, &headers).unwrap_or_else(|| json(StatusCode::OK, body))
@@ -167,6 +174,37 @@ fn tenant_of(uri: &Uri) -> Option<String> {
 // is that tenant. The items of the `parts` fixtures are filtered that way;
 // `next_cursor` is the first part's, kept while it still has items.
 fn list_for_tenant(uri: &Uri, parts: &[&str]) -> Response {
+    ok_json(&list_value(uri, parts))
+}
+
+fn ok_json(value: &serde_json::Value) -> Response {
+    (
+        StatusCode::OK,
+        [("content-type", "application/json")],
+        value.to_string(),
+    )
+        .into_response()
+}
+
+// `raw` with the escapes the console's query strings carry undone.
+pub(crate) fn decode(raw: &str) -> String {
+    raw.replace("%2C", ",")
+        .replace("%3A", ":")
+        .replace("%40", "@")
+        .replace("%2F", "/")
+        .replace("%20", " ")
+        .replace('+', " ")
+}
+
+// The value of query parameter `key`, percent-decoded.
+pub(crate) fn param(uri: &Uri, key: &str) -> Option<String> {
+    uri.query()?.split('&').find_map(|p| {
+        let (k, v) = p.split_once('=')?;
+        (k == key).then(|| decode(v))
+    })
+}
+
+fn list_value(uri: &Uri, parts: &[&str]) -> serde_json::Value {
     let wanted = tenant_of(uri);
     let mut items = Vec::new();
     let mut next = serde_json::Value::Null;
@@ -188,12 +226,14 @@ fn list_for_tenant(uri: &Uri, parts: &[&str]) -> Response {
         }
         items.extend(matching);
     }
-    (
-        StatusCode::OK,
-        [("content-type", "application/json")],
-        serde_json::json!({ "items": items, "next_cursor": next }).to_string(),
-    )
-        .into_response()
+    serde_json::json!({ "items": items, "next_cursor": next })
+}
+
+// `body` with `total`, as farm-api answers a list asked with `limit`.
+fn with_total(mut body: serde_json::Value) -> serde_json::Value {
+    let total = body["items"].as_array().map_or(0, Vec::len);
+    body["total"] = serde_json::Value::from(total);
+    body
 }
 
 // A detail read must name one tenant: farm-api does not take `*` there.
@@ -207,8 +247,12 @@ fn detail_gate(s: &FakeState, uri: &Uri, headers: &HeaderMap) -> Option<Response
 async fn tasks(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
     task_gate(&s, &uri, &headers).unwrap_or_else(|| {
         let dated = uri.query().is_some_and(|q| q.contains("since="));
-        if !dated {
-            return list_for_tenant(&uri, &["tasks_page.json", "tasks_lab_b.json"]);
+        let narrowed = param(&uri, "state").is_some() || param(&uri, "waiting_input").is_some();
+        if !dated || narrowed {
+            return ok_json(&narrow_tasks(
+                &uri,
+                list_value(&uri, &["tasks_page.json", "tasks_lab_b.json"]),
+            ));
         }
         // The cost page asks for a date range: serve the cost fixtures.
         if s.mode == Mode::Endless {
@@ -232,6 +276,27 @@ async fn tasks(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Resp
             json(StatusCode::OK, "cost_page1.json")
         }
     })
+}
+
+// The items of `body` farm-api's `state` (several with commas) and
+// `waiting_input=true` keep.
+fn narrow_tasks(uri: &Uri, mut body: serde_json::Value) -> serde_json::Value {
+    let states = param(uri, "state");
+    let waiting = param(uri, "waiting_input").is_some_and(|w| w == "true");
+    let kept: Vec<serde_json::Value> = body["items"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|t| {
+            states
+                .as_deref()
+                .is_none_or(|s| s.split(',').any(|one| t["state"].as_str() == Some(one)))
+                && (!waiting || t["waiting_input"].as_bool() == Some(true))
+        })
+        .collect();
+    body["items"] = serde_json::Value::from(kept);
+    body
 }
 
 // `body` with its `next_cursor` replaced.
@@ -269,18 +334,95 @@ async fn agent(
 }
 
 async fn schedules(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
-    task_gate(&s, &uri, &headers)
-        .unwrap_or_else(|| list_for_tenant(&uri, &["schedules.json", "schedules_lab_b.json"]))
+    task_gate(&s, &uri, &headers).unwrap_or_else(|| {
+        let mut body = list_value(&uri, &["schedules.json", "schedules_lab_b.json"]);
+        if let Some(state) = param(&uri, "state") {
+            let kept: Vec<serde_json::Value> = body["items"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|i| i["state"].as_str() == Some(state.as_str()))
+                .collect();
+            body["items"] = serde_json::Value::from(kept);
+        }
+        if s.mode != Mode::OldFarm && param(&uri, "limit").is_some() {
+            body = with_total(body);
+        }
+        ok_json(&body)
+    })
 }
 
 async fn credentials(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
     task_gate(&s, &uri, &headers).unwrap_or_else(|| {
-        if query_has(&uri, "scope=shared") {
-            list_for_tenant(&uri, &["credentials_shared.json"])
-        } else {
-            list_for_tenant(&uri, &["credentials.json", "credentials_lab_b.json"])
+        let asked = param(&uri, "scope").unwrap_or_else(|| "personal".to_owned());
+        let scopes: Vec<&str> = asked.split(',').collect();
+        if s.mode == Mode::OldFarm && scopes.len() > 1 {
+            return json(StatusCode::UNPROCESSABLE_ENTITY, "payload_invalid.json");
         }
+        let mut parts = Vec::new();
+        for scope in scopes {
+            match scope {
+                "shared" => parts.push("credentials_shared.json"),
+                "agent" => parts.push("credentials_agent.json"),
+                _ => parts.extend(["credentials.json", "credentials_lab_b.json"]),
+            }
+        }
+        let mut body = list_value(&uri, &parts);
+        if let Some(before) = param(&uri, "expires_before") {
+            let kept: Vec<serde_json::Value> = body["items"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|c| {
+                    c["expires_at"]
+                        .as_str()
+                        .is_some_and(|at| at < before.as_str())
+                })
+                .collect();
+            body["items"] = serde_json::Value::from(kept);
+        }
+        if s.mode != Mode::OldFarm && param(&uri, "limit").is_some() {
+            return ok_json(&with_total(body));
+        }
+        ok_json(&body)
     })
+}
+
+// farm-api's light task listing for the Cost page: the dated task fixtures,
+// page for page, in its shape.
+async fn gateway_sessions(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
+    if s.mode == Mode::OldFarm {
+        return (StatusCode::NOT_FOUND, "{\"detail\":\"Not Found\"}").into_response();
+    }
+    let full = tasks(State(s), uri, headers).await;
+    if full.status() != StatusCode::OK {
+        return full;
+    }
+    let bytes = axum::body::to_bytes(full.into_body(), 1024 * 1024)
+        .await
+        .unwrap_or_default();
+    let body: serde_json::Value = serde_json::from_slice(&bytes).unwrap_or_default();
+    let items: Vec<serde_json::Value> = body["items"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .map(|t| {
+            serde_json::json!({
+                "task_id": t["task_id"],
+                "tenant": t["tenant"],
+                "created_at": t["created_at"],
+                "agent_id": t["agent_id"],
+                "launched_by": t["launched_by"].as_str().or_else(|| t["owner"].as_str()),
+                "run_as": t["run_as"],
+                "state": t["state"],
+                "gateway_session_id": t["usage"]["gateway_session_id"],
+            })
+        })
+        .collect();
+    ok_json(&serde_json::json!({ "items": items, "next_cursor": body["next_cursor"] }))
 }
 
 async fn task(
@@ -335,6 +477,7 @@ pub(crate) async fn fake_farm(mode: Mode) -> Result<FakeFarm, Box<dyn Error>> {
         .route("/farm/api/v1/agents/{slug}", get(agent))
         .route("/farm/api/v1/schedules", get(schedules))
         .route("/farm/api/v1/credentials", get(credentials))
+        .route("/farm/api/v1/tasks/gateway-sessions", get(gateway_sessions))
         .route("/farm/api/v1/tasks/{id}", get(task))
         .route("/farm/api/v1/tasks/{id}/result", get(result))
         .route("/farm/api/v1/tasks/{id}/logs", get(logs))

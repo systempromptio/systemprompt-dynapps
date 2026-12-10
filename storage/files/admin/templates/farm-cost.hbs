@@ -1,56 +1,96 @@
 {{!--
-  Farm › Cost: what the farm's tasks of a date range cost in
-  systemprompt, by agent, tenant and person, in USD as systemprompt stores it.
-  Read-only. The console reads the tasks of the range from farm-api (a bounded
-  number of pages; when the range is longer the total says it is partial) and
-  sums systemprompt's model calls for their gateway sessions. Tasks without a
-  gateway session are counted apart.
+  Farm › Cost: what the farm's tasks of a window cost in systemprompt, in USD as
+  systemprompt records it. Read-only. Number tiles, the spend per day (a bar
+  opens that day's tasks) and one breakdown at a time — person, agent or
+  tenant — whose rows open the tasks they count in the same window. The
+  window's tasks are read from farm-api narrowed to the tenant, person and
+  agent chosen; when the window holds more than the page reads, the total says
+  it is partial. Tasks without a gateway session are counted apart.
 --}}
 {{#> layout page_title=title page_id=page}}
     {{#*inline "content"}}
     {{> components/breadcrumbs crumbs=breadcrumbs}}
-    {{> components/page-header title=title subtitle="What the Dynapps Farm's tasks cost in systemprompt in a date range, every tenant mixed unless you pick one, by agent, tenant and person. USD, as systemprompt records it. Days are UTC. Read-only."}}
+    {{#> components/page-header title=title subtitle="What the farm's tasks cost in systemprompt, USD as systemprompt records it. Days are UTC."}}
+        {{#*inline "header_meta"}}<span>{{period}}</span>{{/inline}}
+        {{#*inline "header_actions"}}{{> components/tabs tabs=windows nav_label="Window"}}{{/inline}}
+    {{/components/page-header}}
 
     <section class="sp-section" aria-label="Cost">
-    <form method="get" action="/admin/farm/cost" class="sp-toolbar">
-        <label class="sp-toolbar__count" for="farm-tenant">Tenant</label>
-        <select id="farm-tenant" name="tenant" class="sp-search-input" data-autosubmit>
-            <option value=""{{#if select.all_selected}} selected{{/if}}>All tenants</option>
-            {{#each select.tenants}}<option value="{{slug}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
-        </select>
-        <label class="sp-toolbar__count" for="farm-from">From</label>
-        <input id="farm-from" type="date" name="from" value="{{from}}" class="sp-search-input" data-autosubmit>
-        <label class="sp-toolbar__count" for="farm-to">To</label>
-        <input id="farm-to" type="date" name="to" value="{{to}}" class="sp-search-input" data-autosubmit>
-        <noscript><button type="submit" class="sp-btn sp-btn--sm sp-btn--outline">Show</button></noscript>
-    </form>
+    {{> components/filter-ribbon ribbon}}
+    {{#each notes}}{{> components/notice tone="warn" message=this}}{{/each}}
+    {{#if partial}}{{> components/notice tone="warn" message=partial}}{{/if}}
 
-    {{#each notes}}<p class="sp-u-text-tertiary">{{this}}</p>{{/each}}
-    {{#if partial}}<p class="sp-u-text-tertiary"><strong>{{partial}}</strong></p>{{/if}}
+    {{#if has_report}}
+    <div class="sp-kpi-grid sp-u-mt-4" aria-label="Totals">
+        {{#each kpis}}{{> components/kpi this}}{{/each}}
+    </div>
 
-    {{#if report}}
-    <dl class="sp-kv-list">
-      <div class="sp-kv-row"><dt>Total cost (USD)</dt><dd>{{report.total_cost}}</dd></div>
-      <div class="sp-kv-row"><dt>Tasks</dt><dd>{{report.tasks_label}} · {{report.calls_label}}{{#if report.unlinked_label}} · {{report.unlinked_label}}{{/if}}{{#if report.empty_label}} · {{report.empty_label}}{{/if}}</dd></div>
-      <div class="sp-kv-row"><dt>Tokens</dt><dd>{{report.input_tokens}} in · {{report.output_tokens}} out · {{report.cache_read_tokens}} cache read</dd></div>
-    </dl>
+    <div class="sp-card sp-u-mt-4">
+      <div class="sp-card__body">
+        <figure class="sp-timeseries">
+          <figcaption class="sp-timeseries__head"><span class="sp-timeseries__title">Spend per day</span><span class="sp-timeseries__subtitle">a bar opens that day's tasks</span></figcaption>
+          <div class="sp-timeseries__plot">
+            <div class="sp-timeseries__y-axis" aria-hidden="true"><span>{{y_max}}</span><span>{{y_mid}}</span><span>$0</span></div>
+            <div class="sp-timeseries__bars" role="img" aria-label="Spend per day">
+              {{#each bars}}<a class="sp-timeseries__bar" style="--v:{{pct}}%" href="{{href}}" title="{{title}}"></a>{{/each}}
+            </div>
+          </div>
+          <div class="sp-timeseries__x-axis" aria-hidden="true"><span>{{x_first}}</span><span>{{x_last}}</span></div>
+        </figure>
+      </div>
+    </div>
 
-    <h2 class="sp-section__title">By agent</h2>
-    {{#> components/table caption="Cost by agent"}}
-      <thead><tr><th scope="col">Agent</th><th scope="col">Tasks</th><th scope="col">Calls</th><th scope="col">Cost (USD)</th><th scope="col">No SP link</th><th scope="col">Tokens in</th><th scope="col">Tokens out</th><th scope="col">Cache read</th></tr></thead>
-      <tbody>{{#each report.by_agent}}<tr><td class="sp-table__cell--primary">{{key}}</td><td>{{tasks}}</td><td>{{calls}}</td><td>{{cost}}</td><td>{{unlinked}}</td><td>{{input_tokens}}</td><td>{{output_tokens}}</td><td>{{cache_read_tokens}}</td></tr>{{/each}}</tbody>
-    {{/components/table}}
-
-    <h2 class="sp-section__title">By tenant</h2>
-    {{#> components/table caption="Cost by tenant"}}
-      <thead><tr><th scope="col">Tenant</th><th scope="col">Tasks</th><th scope="col">Calls</th><th scope="col">Cost (USD)</th><th scope="col">No SP link</th><th scope="col">Tokens in</th><th scope="col">Tokens out</th><th scope="col">Cache read</th></tr></thead>
-      <tbody>{{#each report.by_tenant}}<tr><td class="sp-table__cell--primary">{{key}}</td><td>{{tasks}}</td><td>{{calls}}</td><td>{{cost}}</td><td>{{unlinked}}</td><td>{{input_tokens}}</td><td>{{output_tokens}}</td><td>{{cache_read_tokens}}</td></tr>{{/each}}</tbody>
-    {{/components/table}}
-
-    <h2 class="sp-section__title">By person</h2>
-    {{#> components/table caption="Cost by person"}}
-      <thead><tr><th scope="col">Person</th><th scope="col">Tasks</th><th scope="col">Calls</th><th scope="col">Cost (USD)</th><th scope="col">No SP link</th><th scope="col">Tokens in</th><th scope="col">Tokens out</th><th scope="col">Cache read</th></tr></thead>
-      <tbody>{{#each report.by_person}}<tr><td class="sp-table__cell--primary">{{key}}</td><td>{{tasks}}</td><td>{{calls}}</td><td>{{cost}}</td><td>{{unlinked}}</td><td>{{input_tokens}}</td><td>{{output_tokens}}</td><td>{{cache_read_tokens}}</td></tr>{{/each}}</tbody>
+    {{#> components/section title="Top spenders" note="One breakdown at a time — by person, agent or tenant. A row opens its tasks in the same window."}}
+        {{#*inline "section_actions"}}{{> components/tabs tabs=breakdowns nav_label="Group by"}}{{/inline}}
+    {{/components/section}}
+    {{#> components/table caption="Cost breakdown"}}
+      <thead><tr>
+        <th scope="col">{{breakdown_label}}</th>
+        <th scope="col">Share</th>
+        <th scope="col" class="sp-table__cell--num">Cost</th>
+        <th scope="col" class="sp-table__cell--num">Tasks</th>
+        <th scope="col" class="sp-table__cell--num">Failed</th>
+        <th scope="col" class="sp-table__cell--num">Per task</th>
+        <th scope="col" class="sp-table__cell--num">Tokens in / out</th>
+        <th scope="col" class="sp-table__cell--actions"><span class="sp-u-sr-only">Open</span></th>
+      </tr></thead>
+      <tbody>
+        {{#each rows}}
+        <tr>
+          <td class="sp-table__cell--primary">{{key}}</td>
+          <td>{{> components/share-bar share_pct=share_pct decorative=true}} <span class="sp-share-bar__value">{{share_pct}}%</span></td>
+          <td class="sp-table__cell--num">{{cost}}</td>
+          <td class="sp-table__cell--num">{{tasks}}</td>
+          <td class="sp-table__cell--num">{{failed}}</td>
+          <td class="sp-table__cell--num">{{per_task}}</td>
+          <td class="sp-table__cell--num">{{tokens}}</td>
+          <td class="sp-table__cell--actions">{{#if href}}<a class="sp-btn sp-btn--xs sp-btn--outline" href="{{href}}">Tasks</a>{{/if}}</td>
+        </tr>
+        {{/each}}
+        {{#if more}}
+        <tr>
+          <td><span class="sp-table__cell--muted">{{more.key}}</span></td>
+          <td>{{> components/share-bar share_pct=more.share_pct decorative=true}} <span class="sp-share-bar__value">{{more.share_pct}}%</span></td>
+          <td class="sp-table__cell--num">{{more.cost}}</td>
+          <td class="sp-table__cell--num">{{more.tasks}}</td>
+          <td class="sp-table__cell--num">{{more.failed}}</td>
+          <td class="sp-table__cell--num">{{more.per_task}}</td>
+          <td class="sp-table__cell--num">{{more.tokens}}</td>
+          <td class="sp-table__cell--actions"><a class="sp-btn sp-btn--xs sp-btn--outline" href="{{more_url}}">Show</a></td>
+        </tr>
+        {{/if}}
+      </tbody>
+      {{#if total}}
+      <tfoot><tr>
+        <td colspan="2">{{total.key}}</td>
+        <td class="sp-table__cell--num">{{total.cost}}</td>
+        <td class="sp-table__cell--num">{{total.tasks}}</td>
+        <td class="sp-table__cell--num">{{total.failed}}</td>
+        <td class="sp-table__cell--num">{{total.per_task}}</td>
+        <td class="sp-table__cell--num">{{total.tokens}}</td>
+        <td></td>
+      </tr></tfoot>
+      {{/if}}
     {{/components/table}}
     {{else}}
     {{> components/empty-state heading="Cost unavailable" message="The farm or systemprompt could not be read; the notice above says why."}}

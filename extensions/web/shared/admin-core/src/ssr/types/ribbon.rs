@@ -1,14 +1,15 @@
-//! The filter ribbon every list page in this section shares: one pill per
-//! dimension holding the choices the filtered set actually contains, a
-//! free-text box, and a chip per active filter with the link that removes
-//! it and the link that downloads what it selects. Pages build a
-//! [`RibbonView`] from the facets their repository already returns and hand
-//! it to `components/filter-ribbon`; nothing here knows a page's query type.
+//! The filter ribbon every filtered list page shares.
+//!
+//! One pill per dimension holding the choices the filtered set contains, a
+//! free-text box, and a chip per active filter with the link that removes it
+//! and the link that downloads what it selects. Pages build a [`RibbonView`]
+//! from their own facets and hand it to `components/filter-ribbon`; nothing
+//! here knows a page's query type.
 
 use serde::Serialize;
 
 #[derive(Debug, Serialize)]
-pub(crate) struct RibbonOptionView {
+pub struct RibbonOptionView {
     pub id: String,
     pub label: String,
     pub count: i64,
@@ -16,7 +17,7 @@ pub(crate) struct RibbonOptionView {
 }
 
 #[derive(Debug, Serialize)]
-pub(crate) struct RibbonGroupView {
+pub struct RibbonGroupView {
     pub param: &'static str,
     pub label: &'static str,
     pub icon: &'static str,
@@ -26,7 +27,7 @@ pub(crate) struct RibbonGroupView {
 }
 
 #[derive(Debug, Serialize)]
-pub(crate) struct RibbonChipView {
+pub struct RibbonChipView {
     pub group_label: &'static str,
     pub label: String,
     pub remove_url: String,
@@ -35,20 +36,20 @@ pub(crate) struct RibbonChipView {
 }
 
 #[derive(Debug, Serialize)]
-pub(crate) struct RibbonSearchView {
+pub struct RibbonSearchView {
     pub name: &'static str,
     pub value: String,
     pub placeholder: &'static str,
 }
 
 #[derive(Debug, Serialize)]
-pub(crate) struct RibbonPreservedView {
+pub struct RibbonPreservedView {
     pub name: String,
     pub value: String,
 }
 
 #[derive(Debug, Serialize)]
-pub(crate) struct RibbonView {
+pub struct RibbonView {
     pub base_url: String,
     pub preserved: Vec<RibbonPreservedView>,
     pub groups: Vec<RibbonGroupView>,
@@ -59,7 +60,7 @@ pub(crate) struct RibbonView {
 }
 
 impl RibbonGroupView {
-    pub(crate) fn single<'a, I>(
+    pub fn single<'a, I>(
         param: &'static str,
         label: &'static str,
         icon: &'static str,
@@ -88,7 +89,7 @@ impl RibbonGroupView {
         }
     }
 
-    pub(crate) fn fixed(
+    pub fn fixed(
         param: &'static str,
         label: &'static str,
         icon: &'static str,
@@ -106,7 +107,7 @@ impl RibbonGroupView {
 }
 
 impl RibbonView {
-    pub(crate) fn new(base_url: impl Into<String>, clear_url: impl Into<String>) -> Self {
+    pub fn new(base_url: impl Into<String>, clear_url: impl Into<String>) -> Self {
         Self {
             base_url: base_url.into(),
             preserved: Vec::new(),
@@ -117,7 +118,7 @@ impl RibbonView {
         }
     }
 
-    pub(crate) fn preserve(mut self, pairs: &[(String, String)]) -> Self {
+    pub fn preserve(mut self, pairs: &[(String, String)]) -> Self {
         self.preserved = pairs
             .iter()
             .map(|(name, value)| RibbonPreservedView {
@@ -128,12 +129,12 @@ impl RibbonView {
         self
     }
 
-    pub(crate) fn group(mut self, group: RibbonGroupView) -> Self {
+    pub fn group(mut self, group: RibbonGroupView) -> Self {
         self.groups.push(group);
         self
     }
 
-    pub(crate) fn search(
+    pub fn search(
         mut self,
         name: &'static str,
         value: Option<&str>,
@@ -147,7 +148,7 @@ impl RibbonView {
         self
     }
 
-    pub(crate) fn chip(
+    pub fn chip(
         mut self,
         group_label: &'static str,
         label: impl Into<String>,

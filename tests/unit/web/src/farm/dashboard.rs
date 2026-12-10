@@ -20,35 +20,50 @@ fn repo_file(relative: &str) -> String {
 
 // -------------------------------------------------------------- dashboard
 
+fn tile_values(html: &str) -> Vec<String> {
+    html.split("sp-kpi__value\">")
+        .skip(1)
+        .map(|s| s.chars().take_while(|c| *c != '<').collect())
+        .collect()
+}
+
 #[tokio::test]
-async fn dashboard_summarises_every_tenant_and_links_every_view() -> TestResult {
+async fn dashboard_summarises_the_window_and_links_every_view() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let page = get_page(fixed_api(&farm.base, TOKEN), "/farm", true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(!page.has_fault_notice(), "unexpected fault notice");
-    // Every block leads to its view; with all tenants shown the links carry
-    // no tenant, and the Tenants tile leads to the Tenants page.
+    for label in [
+        "Tasks",
+        "Success rate",
+        "Spend",
+        "Running now",
+        "Failed",
+        "Runs per day",
+    ] {
+        assert!(page.has(label), "{label}");
+    }
+    // Each tile is the filter it names; with all tenants shown the links
+    // carry no tenant.
     for href in [
+        "/admin/farm/tasks?window=7d",
+        "/admin/farm/tasks?state=active",
+        "/admin/farm/tasks?state=failed&window=7d",
+        "/admin/farm/cost?window=7d",
         "/admin/farm/tenants",
-        "/admin/farm/tasks",
         "/admin/farm/agents",
         "/admin/farm/schedules",
         "/admin/farm/credentials",
     ] {
         assert!(page.has(&format!(r#"href="{href}""#)), "{href}");
     }
-    assert!(page.has(r#"href="/admin/farm/cost?from="#));
-    assert!(page.has("showing all"));
-    assert!(page.has("Tenants"));
-    assert!(page.has("Agents"));
-    assert!(page.has("Schedules"));
-    assert!(page.has("Credentials"));
-    assert!(page.has("3 active"), "schedules note");
-    assert!(page.has("succeeded"));
-    assert!(page.has(r#"<option value="" selected>All tenants</option>"#));
-    assert!(page.has(r#"<option value="lab-b">"#));
-    // Only names and counts: nothing a credential could hold.
+    // The window's six tasks and their $6.00; one run is running now.
+    let tiles = tile_values(&page.html);
+    assert_eq!(tiles[0], "6", "{tiles:?}");
+    assert!(tiles[2].starts_with("6.00"), "{tiles:?}");
+    assert_eq!(tiles[3], "1", "{tiles:?}");
+    assert!(page.has(r#"name="tenant" value="" checked>"#));
     assert!(!page.has("SECRET"));
     // farm-api was asked for every tenant at once.
     let seen = farm.seen();
@@ -61,51 +76,73 @@ async fn dashboard_summarises_every_tenant_and_links_every_view() -> TestResult 
     Ok(())
 }
 
-fn tile_values(html: &str) -> Vec<String> {
-    html.split("sp-kpi__value\">")
-        .skip(1)
-        .map(|s| s.chars().take_while(|c| *c != '<').collect())
-        .collect()
-}
-
 #[tokio::test]
-async fn dashboard_counts_are_the_counts_of_each_list() -> TestResult {
+async fn needs_attention_reads_each_list_narrowed_by_farm_api() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
-    // Tenants, Agents, Schedules, Credentials, Cost, then the tasks of the
-    // period (total, then one tile per state).
-    for (uri, expected) in [
-        ("/farm", ["2", "4", "4", "10", "$6.00", "6", "6"]),
-        (
-            "/farm?tenant=dynapps-internal",
-            ["2", "3", "3", "9", "$2.00", "5", "5"],
-        ),
-        (
-            "/farm?tenant=lab-b",
-            ["2", "1", "1", "1", "$4.00", "1", "1"],
-        ),
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm", true).await?;
+
+    assert!(page.has("Needs attention"));
+    assert!(page.has("Waiting for an answer · 01c00000"));
+    assert!(page.has("Failed · 01a167f2"));
+    assert!(page.has("Paused schedule · 01a1a000"));
+    assert!(page.has("owner_offboarded · owner person.two"));
+    assert!(page.has("Expired 2026-01-01 00:00:00 UTC · gitlab-ro"));
+    let seen: Vec<String> = farm
+        .seen()
+        .iter()
+        .map(|r| super::common::decode(r))
+        .collect();
+    for needle in [
+        "waiting_input=true",
+        "state=failed",
+        "state=running",
+        "state=queued",
+        "state=paused",
+        "expires_before=",
     ] {
-        let page = get_page(fixed_api(&farm.base, TOKEN), uri, true).await?;
-        assert_eq!(tile_values(&page.html), expected, "{uri}");
+        assert!(
+            seen.iter().any(|r| r.contains(needle)),
+            "{needle}: {seen:?}"
+        );
     }
     Ok(())
 }
 
 #[tokio::test]
-async fn dashboard_links_keep_the_chosen_tenant() -> TestResult {
+async fn an_older_farm_never_shows_what_does_not_need_attention() -> TestResult {
+    // A farm-api that ignores the filters answers whole lists; the page keeps
+    // only what needs attention.
+    let farm = fake_farm(Mode::OldFarm).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm", true).await?;
+    assert_eq!(page.status, StatusCode::OK);
+    assert!(!page.has("Waiting for an answer · 01a17c32"));
+    assert!(!page.has("Paused schedule · nightly-review"));
+    assert!(!page.has("Expires 2027-03-01"));
+    Ok(())
+}
+
+#[tokio::test]
+async fn dashboard_links_keep_the_chosen_tenant_and_window() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm?tenant=lab-b", true).await?;
+    let page = get_page(
+        fixed_api(&farm.base, TOKEN),
+        "/farm?tenant=lab-b&window=30d",
+        true,
+    )
+    .await?;
 
     for href in [
-        "/admin/farm/tasks?tenant=lab-b",
+        "/admin/farm/tasks?tenant=lab-b&window=30d",
+        "/admin/farm/tasks?tenant=lab-b&state=failed&window=30d",
         "/admin/farm/agents?tenant=lab-b",
         "/admin/farm/schedules?tenant=lab-b",
         "/admin/farm/credentials?tenant=lab-b",
-        "/admin/farm/cost?tenant=lab-b&from=",
+        "/admin/farm/cost?tenant=lab-b&window=30d",
     ] {
-        assert!(page.has(&format!(r#"href="{href}"#)), "{href}");
+        assert!(page.has(&format!(r#"href="{href}""#)), "{href}");
     }
-    assert!(page.has(r#"<option value="lab-b" selected"#));
-    assert!(page.has("showing lab-b"));
+    assert!(page.has(r#"name="tenant" value="lab-b" checked>"#));
+    assert!(page.has("the last 30 days"));
     Ok(())
 }
 
@@ -116,11 +153,11 @@ async fn dashboard_spends_a_bounded_number_of_farm_api_calls() -> TestResult {
 
     assert_eq!(page.status, StatusCode::OK);
     let seen = farm.seen();
-    // whoami, agents, schedules, 2 credential scopes and at most 3 task pages.
-    assert!(seen.len() <= 8, "{} calls: {seen:?}", seen.len());
+    // whoami, nine narrowed lists and at most three pages of the window.
+    assert!(seen.len() <= 13, "{} calls: {seen:?}", seen.len());
     assert!(
         page.has("Partial"),
-        "a period longer than the budget must say its numbers are partial"
+        "a window longer than the budget must say its numbers are partial"
     );
     Ok(())
 }
@@ -141,8 +178,8 @@ async fn dashboard_survives_farm_api_failures() -> TestResult {
     let page = get_page(fixed_api(&farm.base, TOKEN), "/farm", true).await?;
     assert_eq!(page.status, StatusCode::OK);
     assert!(page.has_fault_notice());
-    // Tasks that could not be read are a dash, not "0 tasks".
-    assert!(page.has("tasks unavailable"));
+    // Tasks that could not be read are a dash, not "0".
+    assert_eq!(tile_values(&page.html)[0], "—");
 
     // farm-api before 16a: no `tenant=*`. A notice, and the page stands.
     let farm = fake_farm(Mode::NoWildcard).await?;
@@ -165,9 +202,9 @@ async fn dashboard_survives_systemprompt_failing() -> TestResult {
     .await?;
     assert_eq!(page.status, StatusCode::OK);
     assert!(page.has_fault_notice());
-    // The farm's own blocks are still there.
+    // The farm's own blocks are still there; the spend is a dash.
     assert!(page.has("Agents"));
-    assert!(!page.has("$2.00"));
+    assert_eq!(tile_values(&page.html)[2], "—");
     Ok(())
 }
 
@@ -281,13 +318,16 @@ async fn tenant_selector_reloads_on_change_and_keeps_a_no_js_button() -> TestRes
         let page = get_page(fixed_api(&farm.base, TOKEN), uri, true).await?;
         assert_eq!(page.status, StatusCode::OK, "{uri}");
         assert!(
-            page.has("data-autosubmit"),
-            "{uri}: select must auto-submit"
+            page.has("data-autosubmit") || page.has("data-filter-ribbon"),
+            "{uri}: the tenant must be pickable"
         );
         assert!(
             page.has("/js/pages/admin-farm.js"),
             "{uri}: the page script is not loaded"
         );
+        if !page.has("data-autosubmit") {
+            continue;
+        }
         // The button is only for readers without JS.
         assert!(
             page.has("<noscript>"),

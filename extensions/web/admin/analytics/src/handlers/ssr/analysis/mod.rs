@@ -11,7 +11,6 @@ pub(crate) mod documents_panel;
 pub(crate) mod help;
 pub(crate) mod judge_mode;
 pub(crate) mod reports;
-pub(crate) mod ribbon;
 pub(crate) mod skill_detail;
 pub(crate) mod skill_runs;
 pub(crate) mod skills;

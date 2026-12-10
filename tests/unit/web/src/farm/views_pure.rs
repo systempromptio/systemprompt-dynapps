@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 
+use systemprompt_web_admin_agent_farm::filters::UrlState;
 use systemprompt_web_admin_agent_farm::models::{
     ResultObject, TaskList, TaskOut, TaskResult, TaskUsage,
 };
@@ -67,7 +68,11 @@ fn row_links_keep_the_tenant_and_label_free_prompts() {
     assert!(row.is_prompt);
     // systemprompt's cost in USD; farm-api's cost_eur is ignored.
     assert_eq!(row.cost, "$0.0046");
-    assert_eq!(row.owner, "—");
+    assert_eq!(row.launched_by, "—");
+    assert!(
+        !row.run_as_differs,
+        "nobody launched it, so nothing differs"
+    );
     // Without systemprompt, or without a gateway session: no cost.
     assert_eq!(
         task_row::<std::collections::hash_map::RandomState>(&task, "lab-b", None).cost,
@@ -100,24 +105,91 @@ fn summary_shows_when_the_result_has_one() {
 }
 
 #[test]
-fn next_page_link_carries_cursor_and_tenant() {
+fn next_page_link_keeps_every_filter_and_counts_the_page() {
     let list = TaskList {
-        items: Vec::new(),
+        items: vec![TaskOut {
+            id: "01a17c32-14a4".to_owned(),
+            ..TaskOut::default()
+        }],
         next_cursor: Some("159".to_owned()),
+        total: Some(120),
+        total_capped: false,
     };
+    let state = UrlState::new(
+        "/admin/farm/tasks",
+        &[
+            ("tenant", Some("lab-b")),
+            ("state", Some("failed")),
+            ("owner", Some("ana@example.invalid")),
+        ],
+    );
     let ctx = tasks_page(&TasksInput {
+        state: &state,
         tenant: "lab-b",
         tenants: &[],
-        cursor: Some("200"),
         list: Some(&list),
         costs: None,
+        agents: &[],
+        schedules: &[],
+        page: 2,
     });
     assert_eq!(
-        ctx.next_url.as_deref(),
-        Some("/admin/farm/tasks?tenant=lab-b&cursor=159")
+        ctx.pager.next_url.as_deref(),
+        Some(
+            "/admin/farm/tasks?tenant=lab-b&state=failed&owner=ana%40example.invalid&cursor=159&page=3"
+        )
     );
     assert_eq!(
-        ctx.first_url.as_deref(),
-        Some("/admin/farm/tasks?tenant=lab-b")
+        ctx.pager.first_url.as_deref(),
+        Some("/admin/farm/tasks?tenant=lab-b&state=failed&owner=ana%40example.invalid")
     );
+    assert_eq!(ctx.pager.info, "Showing 51–51 of 120 tasks");
+    assert_eq!(ctx.count_label, "120 tasks");
+}
+
+#[test]
+fn runs_as_is_flagged_only_when_it_is_not_who_launched_it() {
+    let task = |launched: Option<&str>, run_as: &str| TaskOut {
+        id: "x".to_owned(),
+        launched_by: launched.map(ToOwned::to_owned),
+        run_as: Some(run_as.to_owned()),
+        ..TaskOut::default()
+    };
+    let none = None::<&HashMap<TaskLink, i64>>;
+    let same = task_row(
+        &task(Some("Ana@Example.invalid"), "ana@example.invalid"),
+        "t",
+        none,
+    );
+    assert!(!same.run_as_differs);
+    let service = task_row(
+        &task(Some("ana@example.invalid"), "svc@example.invalid"),
+        "t",
+        none,
+    );
+    assert!(service.run_as_differs);
+    assert_eq!(service.launched_by, "ana@example.invalid");
+    assert_eq!(service.run_as, "svc@example.invalid");
+}
+
+#[test]
+fn a_capped_total_reads_as_at_least_ten_thousand() {
+    let list = TaskList {
+        items: Vec::new(),
+        next_cursor: None,
+        total: Some(10_000),
+        total_capped: true,
+    };
+    let state = UrlState::new("/admin/farm/tasks", &[]);
+    let ctx = tasks_page(&TasksInput {
+        state: &state,
+        tenant: "*",
+        tenants: &[],
+        list: Some(&list),
+        costs: None,
+        agents: &[],
+        schedules: &[],
+        page: 1,
+    });
+    assert_eq!(ctx.count_label, "10,000+ tasks");
 }

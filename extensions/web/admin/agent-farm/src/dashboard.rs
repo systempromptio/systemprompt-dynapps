@@ -1,92 +1,48 @@
-//! Dashboard: one page that summarises the farm, all tenants mixed unless one
-//! is chosen, and links to each view.
+//! Dashboard: the farm at a glance, all tenants mixed unless one is chosen,
+//! over a window (24h, 7d by default, 30d).
 //!
-//! Tenants, agents, schedules, credentials,
-//! the tasks of the last seven days by state and by person, and what
-//! systemprompt recorded they cost. Everything is what farm-api lets the person
-//! looking read, and the page says how far that is.
-//!
-//! The number of farm-api calls is fixed and small: `whoami`, one list each
-//! for agents and schedules, the two credential scopes, and at most
-//! [`TASK_PAGES`] pages of tasks (which both count the states and name the
-//! sessions whose cost systemprompt sums in one query). When the period holds
-//! more tasks than those pages, the page says its numbers are partial. Any
+//! The reads are fixed in number and run together, each narrowed by farm-api:
+//! the window's tasks from the light listing (at most
+//! [`crate::window::WINDOW_PAGES`] pages; more says the numbers are partial),
+//! how many run and wait now (`state=running`, `state=queued`), the failed
+//! runs of the window, the runs waiting for an answer (`waiting_input=true`),
+//! the paused schedules, the credentials that expire within 30 days
+//! (`expires_before`), and the agent, schedule and credential lists for the
+//! catalogue tiles. systemprompt gives the window's cost in one query. Any
 //! block that cannot be read shows a dash, adds a fault to the shell's notice
 //! and leaves the rest of the page standing.
-
-use std::collections::BTreeMap;
+//!
+//! "By person" is shown only to whoever reads other people's runs: the owner
+//! of the tenant, a department lead or a platform reader
+//! ([`crate::people::reads_people`]).
 
 use axum::Extension;
 use axum::extract::Query;
 use axum::response::Response;
-use chrono::Utc;
-use serde::Serialize;
+use chrono::{DateTime, Duration, Utc};
+use serde::Deserialize;
 use systemprompt_web_admin_core::error::AdminHtmlResult;
 use systemprompt_web_admin_core::ssr::faults::Faults;
 use systemprompt_web_admin_core::ssr::helpers::{Viewer, render_page_with_faults};
 use systemprompt_web_admin_core::ssr::page::Page;
-use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
 
-use crate::client::is_all_tenants;
-use crate::cost::{self, CostReport, DayRange, aggregate, resolve_range, session_totals};
+use crate::attention::Attention;
+use crate::client::{CredentialFilter, FarmApi, ScheduleFilter, TaskFilter};
+use crate::cost::session_totals;
+use crate::credentials::read as read_credentials;
+use crate::credentials_view::EXPIRY_WARNING_DAYS;
+pub use crate::dashboard_view::{
+    DashboardContext, DashboardInput, NONE, URL, catalogue, dashboard_view, kpis, runs_chart,
+};
+use crate::filters::UrlState;
 use crate::handlers::{FarmFor, TenantQuery, or_fault, scope};
-use crate::models::{AgentList, CredentialList, ScheduleList, ScheduleOut, TaskOut, TenantRef};
-use crate::people::{PersonRow, by_person, reach};
+use crate::models::{AgentList, CredentialList, ScheduleList, TaskList};
 use crate::sp::SharedSp;
-use crate::types::SessionTotalRow;
-use crate::usage::count_label;
-use crate::views::{TenantSelect, href, state_tone, tenant_select};
+use crate::tasks_view::window_since;
+use crate::window::{window_slug, window_tasks};
 
-const URL: &str = "/admin/farm";
-pub const NONE: &str = "—";
 pub const TASK_PAGES: u32 = 3;
-
-/// One clickable tile (`components/kpi`).
-#[derive(Debug, Serialize, PartialEq, Eq)]
-pub struct Tile {
-    pub label: String,
-    pub value: String,
-    pub note: Option<String>,
-    pub href: String,
-    pub tone: Option<&'static str>,
-}
-
-#[derive(Debug, Serialize)]
-pub struct DashboardContext {
-    pub page: &'static str,
-    pub title: &'static str,
-    pub breadcrumbs: Vec<BreadcrumbView>,
-    pub select: TenantSelect,
-    pub overview: Vec<Tile>,
-    pub task_tiles: Vec<Tile>,
-    pub period: String,
-    pub reach: Option<String>,
-    pub people: Vec<PersonRow>,
-    pub partial: Option<String>,
-}
-
-/// What the dashboard read. A `None` is a block that could not be read (the
-/// reason is on the page's faults).
-#[derive(Debug)]
-pub struct DashboardInput<'a> {
-    pub tenant: &'a str,
-    pub tenants: &'a [TenantRef],
-    pub range: &'a DayRange,
-    pub agents: Option<&'a AgentList>,
-    pub schedules: Option<&'a ScheduleList>,
-    pub credentials: Option<usize>,
-    pub tasks: Option<&'a [(String, TaskOut)]>,
-    pub totals: Option<&'a [SessionTotalRow]>,
-    pub partial: Option<String>,
-}
-
-fn link(view: &str, tenant: &str) -> String {
-    href(&format!("{URL}/{view}"), &[("tenant", tenant)])
-}
-
-pub fn count_or_dash(n: Option<usize>) -> String {
-    n.map_or_else(|| NONE.to_owned(), |n| n.to_string())
-}
+const ALL_SCOPES: [&str; 3] = ["personal", "shared", "agent"];
 
 pub fn state_rank(state: &str) -> u8 {
     match state {
@@ -98,130 +54,102 @@ pub fn state_rank(state: &str) -> u8 {
     }
 }
 
-pub fn task_tiles(tasks: Option<&[(String, TaskOut)]>, tenant: &str) -> Vec<Tile> {
-    let href = link("tasks", tenant);
-    let Some(tasks) = tasks else {
-        return vec![Tile {
-            label: "Tasks".to_owned(),
-            value: NONE.to_owned(),
-            note: Some("unavailable".to_owned()),
-            href,
-            tone: None,
-        }];
+#[derive(Debug, Default, Deserialize)]
+pub struct DashboardQuery {
+    #[serde(default)]
+    pub tenant: Option<String>,
+    #[serde(default)]
+    pub window: Option<String>,
+}
+
+fn total_of(list: &TaskList) -> i64 {
+    list.total.unwrap_or(list.items.len() as i64)
+}
+
+fn in_state(state: &str) -> TaskFilter {
+    TaskFilter {
+        state: Some(state.to_owned()),
+        ..TaskFilter::default()
+    }
+}
+
+#[derive(Debug, Default)]
+struct Lists {
+    running: Option<TaskList>,
+    queued: Option<TaskList>,
+    failed: Option<TaskList>,
+    waiting: Option<TaskList>,
+    schedules: Option<ScheduleList>,
+    paused: Option<ScheduleList>,
+    agents: Option<AgentList>,
+    credentials: Option<CredentialList>,
+    expiring: Option<CredentialList>,
+}
+
+#[derive(Debug)]
+struct Filters {
+    running: TaskFilter,
+    queued: TaskFilter,
+    failed: TaskFilter,
+    waiting: TaskFilter,
+    paused: ScheduleFilter,
+    every: CredentialFilter,
+    soon: CredentialFilter,
+}
+
+fn filters(window: &str, now: DateTime<Utc>) -> Filters {
+    let every = CredentialFilter {
+        scopes: ALL_SCOPES.to_vec(),
+        ..CredentialFilter::default()
     };
-    let mut by_state: BTreeMap<(u8, &str), usize> = BTreeMap::new();
-    for (_, t) in tasks {
-        *by_state
-            .entry((state_rank(&t.state), t.state.as_str()))
-            .or_default() += 1;
-    }
-    let mut tiles = vec![Tile {
-        label: "Tasks".to_owned(),
-        value: tasks.len().to_string(),
-        note: Some("in the period".to_owned()),
-        href: href.clone(),
-        tone: None,
-    }];
-    tiles.extend(by_state.into_iter().map(|((_, state), n)| Tile {
-        label: if state.is_empty() { "unknown" } else { state }.to_owned(),
-        value: n.to_string(),
-        note: None,
-        href: href.clone(),
-        tone: Some(state_tone(state)).filter(|t| *t != "muted"),
-    }));
-    tiles
-}
-
-fn schedule_note(schedules: &[ScheduleOut]) -> String {
-    let active = schedules.iter().filter(|s| s.state == "active").count();
-    format!("{active} active")
-}
-
-fn tenants_tile(input: &DashboardInput<'_>) -> Tile {
-    Tile {
-        label: "Tenants".to_owned(),
-        value: if input.tenants.is_empty() {
-            NONE.to_owned()
-        } else {
-            input.tenants.len().to_string()
+    let before = (now + Duration::days(EXPIRY_WARNING_DAYS))
+        .format("%Y-%m-%dT%H:%M:%SZ")
+        .to_string();
+    Filters {
+        running: in_state("running"),
+        queued: in_state("queued"),
+        failed: TaskFilter {
+            since: window_since(Some(window), now),
+            ..in_state("failed")
         },
-        note: Some(if is_all_tenants(input.tenant) {
-            "showing all".to_owned()
-        } else {
-            format!("showing {}", input.tenant)
-        }),
-        href: format!("{URL}/tenants"),
-        tone: None,
+        waiting: TaskFilter {
+            waiting_input: true,
+            ..TaskFilter::default()
+        },
+        paused: ScheduleFilter {
+            state: Some("paused".to_owned()),
+            ..ScheduleFilter::default()
+        },
+        soon: CredentialFilter {
+            expires_before: Some(before),
+            ..every.clone()
+        },
+        every,
     }
 }
 
-fn cost_tile(input: &DashboardInput<'_>, report: Option<&CostReport>) -> Tile {
-    Tile {
-        label: "Cost (USD)".to_owned(),
-        value: report.map_or_else(|| NONE.to_owned(), |r| r.total_cost.clone()),
-        note: report.map(|r| r.calls_label.clone()),
-        href: href(
-            &format!("{URL}/cost"),
-            &[
-                ("tenant", input.tenant),
-                ("from", &input.range.from.to_string()),
-                ("to", &input.range.to.to_string()),
-            ],
-        ),
-        tone: None,
-    }
-}
-
-pub fn dashboard_view(input: &DashboardInput<'_>) -> DashboardContext {
-    let tenant = input.tenant;
-    let report = input
-        .tasks
-        .zip(input.totals)
-        .map(|(tasks, totals)| aggregate(tasks, totals));
-    let overview = vec![
-        tenants_tile(input),
-        Tile {
-            label: "Agents".to_owned(),
-            value: count_or_dash(input.agents.map(|a| a.items.len())),
-            note: None,
-            href: link("agents", tenant),
-            tone: None,
-        },
-        Tile {
-            label: "Schedules".to_owned(),
-            value: count_or_dash(input.schedules.map(|s| s.items.len())),
-            note: input.schedules.map(|s| schedule_note(&s.items)),
-            href: link("schedules", tenant),
-            tone: None,
-        },
-        Tile {
-            label: "Credentials".to_owned(),
-            value: count_or_dash(input.credentials),
-            note: Some("names only".to_owned()),
-            href: link("credentials", tenant),
-            tone: None,
-        },
-        cost_tile(input, report.as_ref()),
-    ];
-    DashboardContext {
-        page: "farm",
-        title: "Farm",
-        breadcrumbs: vec![BreadcrumbView::current("Farm")],
-        select: tenant_select(URL, input.tenants, input.tenant),
-        overview,
-        task_tiles: task_tiles(input.tasks, tenant),
-        period: format!(
-            "{} to {} (UTC), {}",
-            input.range.from,
-            input.range.to,
-            input.tasks.map_or_else(
-                || "tasks unavailable".to_owned(),
-                |t| count_label(t.len() as i64, "task", "tasks")
-            )
-        ),
-        partial: input.partial.clone(),
-        reach: None,
-        people: Vec::new(),
+async fn read_lists(api: &FarmApi, tenant: &str, f: &Filters, faults: &mut Faults) -> Lists {
+    let (running, queued, failed, waiting, schedules, paused, agents, every, soon) = tokio::join!(
+        api.list_tasks_where(tenant, &f.running),
+        api.list_tasks_where(tenant, &f.queued),
+        api.list_tasks_where(tenant, &f.failed),
+        api.list_tasks_where(tenant, &f.waiting),
+        api.list_schedules(tenant),
+        api.list_schedules_where(tenant, &f.paused),
+        api.list_agents(tenant),
+        read_credentials(api, tenant, &f.every),
+        read_credentials(api, tenant, &f.soon),
+    );
+    Lists {
+        running: or_fault(running, "Tasks", faults),
+        queued: or_fault(queued, "Tasks", faults),
+        failed: or_fault(failed, "Tasks", faults),
+        waiting: or_fault(waiting, "Tasks", faults),
+        schedules: or_fault(schedules, "Schedules", faults),
+        paused: or_fault(paused, "Schedules", faults),
+        agents: or_fault(agents, "Agents", faults),
+        credentials: or_fault(every, "Credentials", faults),
+        expiring: or_fault(soon, "Credentials", faults),
     }
 }
 
@@ -229,61 +157,61 @@ pub async fn dashboard_page(
     shell: Page,
     FarmFor(mut api): FarmFor,
     Extension(sp): Extension<SharedSp>,
-    Query(query): Query<TenantQuery>,
+    Query(query): Query<DashboardQuery>,
 ) -> AdminHtmlResult<Response> {
-    let mut s = scope(&mut api, &query).await;
-    let range = resolve_range(None, None, Utc::now().date_naive());
-
-    let mut agents = None;
-    let mut schedules = None;
-    let mut credentials = None;
-    let mut tasks = None;
-    let mut partial = None;
+    let tenant_query = TenantQuery {
+        tenant: query.tenant.clone(),
+        cursor: None,
+    };
+    let mut s = scope(&mut api, &tenant_query).await;
+    let state = UrlState::new(
+        URL,
+        &[
+            ("tenant", query.tenant.as_deref()),
+            ("window", query.window.as_deref()),
+        ],
+    );
+    let now = Utc::now();
+    let window = window_slug(&state).to_owned();
+    let wanted = filters(&window, now);
+    let tenant = s.tenant.clone();
     let mut errors = Faults::new();
-    if s.ready {
-        let tenant = s.tenant.clone();
-        let (a, sc, personal, shared, read) = tokio::join!(
-            api.list_agents(&tenant),
-            api.list_schedules(&tenant),
-            api.list_credentials(&tenant, "personal"),
-            api.list_credentials(&tenant, "shared"),
-            cost::fetch(
-                &api,
-                std::slice::from_ref(&tenant),
-                &range,
-                TASK_PAGES,
-                &mut errors
-            ),
-        );
-        agents = or_fault(a, "Agents", &mut s.faults);
-        schedules = or_fault(sc, "Schedules", &mut s.faults);
-        credentials = match (
-            or_fault(personal, "Credentials", &mut s.faults),
-            or_fault(shared, "Credentials", &mut s.faults),
-        ) {
-            (Some(p), Some(sh)) => Some(credential_count(&p, &sh)),
-            _ => None,
-        };
-        let unread = read.0.is_empty() && !errors.as_slice().is_empty();
-        s.faults.extend(errors.into_vec());
-        tasks = (!unread).then_some(read.0);
-        partial = read.1;
-    }
+    let ((read, partial), lists) = if s.ready {
+        tokio::join!(
+            window_tasks(&api, &tenant, &window, now, &mut errors),
+            read_lists(&api, &tenant, &wanted, &mut s.faults),
+        )
+    } else {
+        ((Vec::new(), None), Lists::default())
+    };
+    let unread = read.is_empty() && !errors.as_slice().is_empty();
+    s.faults.extend(errors.into_vec());
+    let tasks = (s.ready && !unread).then_some(read);
     let totals = session_totals(&sp, tasks.as_deref(), &mut s.faults).await;
-    let mut ctx = dashboard_view(&DashboardInput {
-        tenant: &s.tenant,
+    let ctx = dashboard_view(&DashboardInput {
+        state: &state,
         tenants: &s.tenants,
-        range: &range,
-        agents: agents.as_ref(),
-        schedules: schedules.as_ref(),
-        credentials,
+        who: s.who.as_ref(),
+        now,
         tasks: tasks.as_deref(),
         totals: totals.as_deref(),
         partial,
+        running: lists.running.as_ref().map(total_of),
+        queued: lists.queued.as_ref().map(total_of),
+        attention: Attention {
+            waiting: lists.waiting.as_ref().map_or(&[], |l| l.items.as_slice()),
+            failed: lists.failed.as_ref().map_or(&[], |l| l.items.as_slice()),
+            paused: lists.paused.as_ref().map_or(&[], |l| l.items.as_slice()),
+            expiring: lists.expiring.as_ref().map_or(&[], |l| l.items.as_slice()),
+            now,
+        },
+        agents: lists.agents.as_ref(),
+        schedules: lists.schedules.as_ref(),
+        credentials: lists
+            .credentials
+            .as_ref()
+            .map(|c| c.total.unwrap_or(c.items.len() as i64)),
     });
-    ctx.reach = reach(s.who.as_ref());
-    let period_tasks = tasks.iter().flatten().map(|(_, task)| task);
-    ctx.people = by_person(period_tasks, totals.as_deref());
     Ok(render_page_with_faults(
         &shell.engine,
         "farm",
@@ -291,8 +219,4 @@ pub async fn dashboard_page(
         Viewer::new(&shell.user, &shell.marketplace),
         &s.faults,
     ))
-}
-
-const fn credential_count(personal: &CredentialList, shared: &CredentialList) -> usize {
-    personal.items.len() + shared.items.len()
 }
