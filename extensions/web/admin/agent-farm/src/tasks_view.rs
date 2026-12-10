@@ -13,6 +13,7 @@ use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
 use systemprompt_web_admin_core::ssr::types::ribbon::{RibbonGroupView, RibbonView};
 use systemprompt_web_admin_core::ssr::types::tabs::TabLinkView;
 
+pub use crate::cost_tiles::thousands;
 use crate::filters::{
     Pager, Segment, Shown, UrlState, pager, ribbon, segments, tenant_group, value_group,
 };
@@ -260,18 +261,6 @@ fn tasks_ribbon(input: &TasksInput<'_>, rows: &[TaskRowView]) -> RibbonView {
         ribbon = ribbon.chip("Schedule", label, state.without("schedule"), None);
     }
     ribbon
-}
-
-pub fn thousands(n: i64) -> String {
-    let digits = n.abs().to_string();
-    let mut out = String::new();
-    for (i, c) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            out.push(',');
-        }
-        out.push(c);
-    }
-    if n < 0 { format!("-{out}") } else { out }
 }
 
 pub fn tasks_page(input: &TasksInput<'_>) -> TasksPageContext {

@@ -10,6 +10,18 @@ use crate::filters::UrlState;
 use crate::usage::format_usd;
 use crate::views::href;
 
+pub fn thousands(n: i64) -> String {
+    let digits = n.abs().to_string();
+    let mut out = String::new();
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    if n < 0 { format!("-{out}") } else { out }
+}
+
 const TASKS_URL: &str = "/admin/farm/tasks";
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
