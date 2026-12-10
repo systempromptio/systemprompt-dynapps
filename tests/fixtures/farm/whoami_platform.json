@@ -9,6 +9,7 @@
   "is_admin": false,
   "expires_at": "2027-10-26T00:00:00Z",
   "free_prompt": false,
+  "credentials_all": true,
   "tenants": [
     {
       "tenant": "dynapps-internal",

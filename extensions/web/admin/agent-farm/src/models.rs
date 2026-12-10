@@ -19,6 +19,10 @@ pub struct WhoAmI {
     pub reads: Option<String>,
     #[serde(default)]
     pub departments: Vec<String>,
+    // Why: an older farm-api omits it, and false keeps the console on the viewer's own
+    // credentials.
+    #[serde(default)]
+    pub credentials_all: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]

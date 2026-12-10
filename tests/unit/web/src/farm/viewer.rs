@@ -1,7 +1,9 @@
 //! The console reads farm-api with a token of the person looking, never with
 //! a service credential: each request asks the token source for that viewer,
 //! the farm decides what the token sees, and a department lead's lists ask
-//! for `view=members`. A refused token reads nothing.
+//! for `view=members` (credentials excepted: only a viewer farm-api says may,
+//! `credentials_all`, lists everybody's with `owner=all`). A refused token
+//! reads nothing.
 
 use std::sync::{Arc, Mutex};
 
@@ -212,7 +214,13 @@ async fn a_department_lead_lists_their_people() -> TestResult {
     let lists = list_reads(&seen);
     assert!(!lists.is_empty(), "{seen:?}");
     for read in lists {
-        assert!(read.contains("view=members"), "{read}");
+        if read.contains("/credentials?") {
+            // A person's credentials are no department's: a lead lists their own.
+            assert!(!read.contains("view="), "{read}");
+            assert!(!read.contains("owner="), "{read}");
+        } else {
+            assert!(read.contains("view=members"), "{read}");
+        }
     }
     assert!(
         seen.iter()
@@ -240,6 +248,48 @@ async fn a_user_and_an_owner_list_without_a_view() -> TestResult {
         }
         let seen = farm.seen();
         assert!(seen.iter().all(|r| !r.contains("view=")), "{seen:?}");
+    }
+    Ok(())
+}
+
+fn credential_reads(seen: &[String]) -> Vec<&String> {
+    seen.iter()
+        .filter(|r| r.contains("/credentials?"))
+        .collect()
+}
+
+#[tokio::test]
+async fn only_a_viewer_the_farm_lets_lists_everybodys_credentials() -> TestResult {
+    // `whoami_platform.json` says `credentials_all: true`; `whoami_own.json`
+    // and `whoami_lead.json` say `false`.
+    for (mode, everybody) in [
+        (Mode::Normal, true),
+        (Mode::Own, false),
+        (Mode::Lead, false),
+    ] {
+        let farm = fake_farm(mode).await?;
+        let tokens = FakeTokens::new(false);
+        let sp = Arc::new(FakeSp::new(SpMode::Normal));
+        for uri in ["/farm", "/farm/credentials"] {
+            get_page_as(
+                api(&farm.base, &tokens),
+                Arc::clone(&sp),
+                uri,
+                viewer(ALICE, false)?,
+            )
+            .await?;
+        }
+        let seen = farm.seen();
+        let reads = credential_reads(&seen);
+        assert_eq!(
+            reads.len(),
+            4,
+            "personal and shared, on both pages: {seen:?}"
+        );
+        for read in reads {
+            assert_eq!(read.contains("owner=all"), everybody, "{read}");
+            assert!(!read.contains("view="), "{read}");
+        }
     }
     Ok(())
 }

@@ -7,7 +7,10 @@
 //! call is a `GET`; the tenant is always named with `?tenant=`: a slug, or
 //! [`ALL_TENANTS`] on the list calls, which farm-api resolves to every tenant
 //! the token can see. A department lead's lists also ask for `view=members`
-//! ([`FarmApi::reading`]). The token only ever travels in the `Authorization`
+//! ([`FarmApi::reading`]), except credentials: a person's credentials are
+//! nobody else's, so they are listed with `owner=all` only when farm-api says
+//! the viewer may (`credentials_all`, a tenant admin), and otherwise are the
+//! viewer's own. The token only ever travels in the `Authorization`
 //! header: no error, log line or page carries it.
 
 mod error;
@@ -52,6 +55,7 @@ pub const COST_PAGE_SIZE: u32 = 100;
 pub const TAIL_LINES: u32 = 200;
 pub const READS_DEPARTMENT: &str = "department";
 const VIEW_MEMBERS: &str = "members";
+const OWNER_ALL: &str = "all";
 
 #[derive(Clone)]
 struct Inner {
@@ -59,6 +63,7 @@ struct Inner {
     base: String,
     token: Token,
     members: bool,
+    credentials_all: bool,
 }
 
 /// The farm-api client the pages share. `None` inside means the console has
@@ -121,6 +126,7 @@ impl FarmApi {
                     base,
                     token,
                     members: false,
+                    credentials_all: false,
                 }),
             },
             Err(e) => {
@@ -154,6 +160,7 @@ impl FarmApi {
     pub fn reading(&mut self, who: &WhoAmI) {
         if let Some(inner) = self.inner.as_mut() {
             inner.members = who.reads.as_deref() == Some(READS_DEPARTMENT);
+            inner.credentials_all = who.credentials_all;
         }
     }
 
@@ -229,7 +236,9 @@ impl FarmApi {
         scope: &str,
     ) -> Result<CredentialList, FarmApiError> {
         let mut query = vec![("tenant", tenant), ("scope", scope)];
-        query.extend(self.view());
+        if self.inner.as_ref().is_some_and(|i| i.credentials_all) {
+            query.push(("owner", OWNER_ALL));
+        }
         self.get("/credentials", &query).await
     }
 
