@@ -37,6 +37,7 @@
 
 pub mod agents;
 pub mod agents_detail;
+pub mod attention;
 pub mod client;
 pub mod config;
 pub mod cost;
@@ -47,6 +48,8 @@ pub mod cost_view;
 pub mod credentials;
 pub mod credentials_view;
 pub mod dashboard;
+pub mod dashboard_tiles;
+pub mod dashboard_view;
 pub mod filters;
 pub mod handlers;
 pub mod handlers_task;
@@ -61,8 +64,10 @@ pub mod tasks_list;
 pub mod tasks_row;
 pub mod tasks_view;
 pub mod tenants;
+pub mod tenants_view;
 pub mod types;
 pub mod usage;
 pub mod views;
 pub mod views_task;
 pub mod views_tenant;
+pub mod window;

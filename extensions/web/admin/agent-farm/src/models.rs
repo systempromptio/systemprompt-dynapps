@@ -23,6 +23,10 @@ pub struct WhoAmI {
     // credentials.
     #[serde(default)]
     pub credentials_all: bool,
+    #[serde(default)]
+    pub is_admin: bool,
+    #[serde(default)]
+    pub scopes: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -30,6 +34,26 @@ pub struct TenantRef {
     pub tenant: String,
     #[serde(default)]
     pub name: Option<String>,
+    #[serde(default)]
+    pub quotas: Option<TenantQuotas>,
+}
+
+/// A tenant's quotas and how much of each is in use. farm-api sends them only
+/// to a tenant admin or a platform reader; every part may be missing.
+#[derive(Debug, Clone, Copy, Default, Deserialize)]
+pub struct TenantQuotas {
+    #[serde(default)]
+    pub schedules: Option<QuotaUse>,
+    #[serde(default)]
+    pub concurrent_tasks: Option<QuotaUse>,
+}
+
+#[derive(Debug, Clone, Copy, Default, Deserialize)]
+pub struct QuotaUse {
+    #[serde(default)]
+    pub used: Option<i64>,
+    #[serde(default)]
+    pub max: Option<i64>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -74,6 +98,8 @@ pub struct TaskOut {
     pub session_ref: Option<String>,
     #[serde(default)]
     pub resumable: Option<bool>,
+    #[serde(default)]
+    pub waiting_input: bool,
     #[serde(default)]
     pub queue_position: Option<i64>,
     #[serde(default)]
@@ -176,6 +202,8 @@ pub struct AgentOut {
     #[serde(default)]
     pub plugin_agent: Option<String>,
     #[serde(default)]
+    pub sharing: Option<AgentSharing>,
+    #[serde(default)]
     pub mcp_servers: Vec<McpServerRef>,
     #[serde(default)]
     pub env_credentials: std::collections::BTreeMap<String, String>,
@@ -195,6 +223,13 @@ pub struct AgentOut {
     pub work_size: Option<String>,
     #[serde(default)]
     pub profile: Option<String>,
+}
+
+/// Who a shared agent is shared with; only its presence is read.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct AgentSharing {
+    #[serde(default)]
+    pub created_by: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]

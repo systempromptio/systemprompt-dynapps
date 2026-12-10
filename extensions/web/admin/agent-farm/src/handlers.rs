@@ -104,6 +104,7 @@ pub fn tenant_list(who: &WhoAmI) -> Vec<TenantRef> {
         return vec![TenantRef {
             tenant: who.tenant.clone(),
             name: None,
+            quotas: None,
         }];
     }
     who.tenants.clone()

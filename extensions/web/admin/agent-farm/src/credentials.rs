@@ -74,6 +74,7 @@ pub fn filter_for(state: &UrlState, level: Option<&str>, cursor: Option<&str>) -
         created_by: state.get("created_by").map(ToOwned::to_owned),
         agent: state.get("agent").map(ToOwned::to_owned),
         q: state.get("q").map(ToOwned::to_owned),
+        expires_before: None,
         cursor: cursor.map(ToOwned::to_owned),
     }
 }

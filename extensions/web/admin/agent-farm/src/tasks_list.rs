@@ -99,6 +99,7 @@ pub fn task_filter(state: &UrlState, cursor: Option<&str>, now: DateTime<Utc>) -
         q: owned("q"),
         since,
         until: custom.then(|| day_start(state.get("to"), 1)).flatten(),
+        waiting_input: false,
         cursor: cursor
             .map(str::trim)
             .filter(|c| !c.is_empty())

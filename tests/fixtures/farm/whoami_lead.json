@@ -10,5 +10,12 @@
   "free_prompt": false,
   "credentials_all": false,
   "reads": "department",
-  "departments": ["servicios"]
+  "departments": ["servicios"],
+  "tenants": [
+    {
+      "tenant": "dynapps-internal",
+      "name": "Dynapps internal",
+      "quotas": { "schedules": { "used": 18, "max": 20 }, "concurrent_tasks": { "max": 10 } }
+    }
+  ]
 }

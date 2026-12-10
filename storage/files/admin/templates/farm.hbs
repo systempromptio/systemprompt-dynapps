@@ -1,67 +1,86 @@
 {{!--
-  Farm › Dashboard: the farm at a glance across all tenants, or one if picked. Every tile is a
-  link to the view that holds its numbers. Read-only. Counts come from farm-api
-  read with the viewer's own token (so they are what that person may see:
-  `reach` says how far), the cost from what systemprompt
-  recorded for the tasks' gateway sessions, in USD. What could not be read
-  shows a dash, and the reason is in the shell's "could not be loaded" notice.
+  Farm › Dashboard: the farm at a glance over a window (24h, 7d, 30d), every
+  tenant mixed or one if picked. Read-only. Number tiles link to the view that
+  holds them; runs per day by how they ended; what needs the viewer (runs
+  waiting for an answer, failed runs, paused schedules, credentials that expire
+  soon); who launched what, only for a viewer who reads other people's runs;
+  and the catalogue in short. Counts are what farm-api lets this person read;
+  cost is what systemprompt recorded, in USD. What could not be read shows a
+  dash, and the reason is in the shell's "could not be loaded" notice.
 --}}
 {{#> layout page_title=title page_id=page}}
     {{#*inline "content"}}
     {{> components/breadcrumbs crumbs=breadcrumbs}}
-    {{> components/page-header title=title subtitle="The Dynapps Farm at a glance: every tenant mixed, or one if you pick it. Read-only."}}
+    {{#> components/page-header title=title subtitle="The Dynapps Farm at a glance: how the runs went, what they cost and what needs you. Read-only."}}
+        {{#*inline "header_meta"}}{{#if reach}}<span>{{reach}}</span>{{/if}}<span>{{scope_label}}</span>{{/inline}}
+        {{#*inline "header_actions"}}{{> components/tabs tabs=windows nav_label="Window"}}{{/inline}}
+    {{/components/page-header}}
 
     <section class="sp-section" aria-label="Overview">
-    {{#if reach}}<p class="sp-u-text-tertiary">{{reach}}</p>{{/if}}
-    {{#if select.has_tenants}}
-    <form method="get" action="/admin/farm" class="sp-toolbar">
-        <label class="sp-toolbar__count" for="farm-tenant">Tenant</label>
-        <select id="farm-tenant" name="tenant" class="sp-search-input" data-autosubmit>
-            <option value=""{{#if select.all_selected}} selected{{/if}}>All tenants</option>
-            {{#each select.tenants}}<option value="{{slug}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
-        </select>
-        <noscript><button type="submit" class="sp-btn sp-btn--sm sp-btn--outline">Show</button></noscript>
-    </form>
-    {{/if}}
+    {{> components/filter-ribbon ribbon}}
+    {{#if partial}}{{> components/notice tone="warn" message=partial}}{{/if}}
 
-    <div class="sp-kpi-grid">
-        {{#each overview}}{{> components/kpi this}}{{/each}}
+    <div class="sp-kpi-grid sp-u-mt-4" aria-label="The window in numbers">
+        {{#each kpis}}{{> components/kpi this}}{{/each}}
+    </div>
+
+    <div class="sp-requests-charts sp-u-mt-4">
+      <div class="sp-requests-charts__panel">{{> components/svg-line-chart chart}}</div>
+      <div class="sp-requests-charts__panel">
+        {{> components/section title="Needs attention" count=attention_count}}
+        {{#if attention}}
+        <div class="sp-u-flex sp-u-flex-col sp-u-gap-4" role="list" aria-label="Needs attention">
+          {{#each attention}}
+          <a class="sp-entity-row" role="listitem" href="{{href}}"><span class="sp-entity-row__icon">{{> components/icon name=icon}}</span><span class="sp-entity-row__body"><span class="sp-entity-row__name">{{title}}</span><span class="sp-entity-row__meta">{{meta}}</span></span></a>
+          {{/each}}
+        </div>
+        {{else}}
+        {{> components/empty-state heading="Nothing needs you" message="No run waits for an answer, nothing failed in the window, no schedule is paused and no credential expires soon."}}
+        {{/if}}
+      </div>
     </div>
     </section>
 
-    <section class="sp-section" aria-label="Tasks">
-        {{> components/section title="Tasks, last 7 days" note=period}}
-        {{#if partial}}<p class="sp-u-text-tertiary"><strong>{{partial}}</strong></p>{{/if}}
-        <div class="sp-kpi-grid">
-            {{#each task_tiles}}{{> components/kpi this}}{{/each}}
-        </div>
-    </section>
-
-    {{#if people}}
+    {{#if show_people}}
     <section class="sp-section" aria-label="By person">
-        {{> components/section title="By person" note="Who launched each task of the period"}}
-        {{#> components/table caption="Tasks by person"}}
-          <thead><tr>
-            <th scope="col">Person</th>
-            <th scope="col">Tasks</th>
-            <th scope="col">Failed</th>
-            <th scope="col">Cost</th>
-          </tr></thead>
-          <tbody>
-          {{#each people}}
-          <tr>
-            <td class="sp-table__cell--primary">{{person}}</td>
-            <td>{{tasks}}</td>
-            <td>{{failed}}</td>
-            <td>{{cost}}</td>
-          </tr>
-          {{/each}}
-          </tbody>
-        {{/components/table}}
+    {{> components/section title="By person" note="Who launched the window's tasks. Shown to the owner of the tenant and to department leads (their people)."}}
+    {{#if people}}
+    {{#> components/table caption="Tasks by person"}}
+      <thead><tr>
+        <th scope="col">Person</th>
+        <th scope="col" class="sp-table__cell--num">Tasks</th>
+        <th scope="col">Success</th>
+        <th scope="col" class="sp-table__cell--num">Failed</th>
+        <th scope="col" class="sp-table__cell--num">Spend</th>
+        <th scope="col" class="sp-table__cell--actions"><span class="sp-u-sr-only">Open</span></th>
+      </tr></thead>
+      <tbody>
+      {{#each people}}
+      <tr>
+        <td><span class="sp-entity-row"><span class="sp-entity-row__icon">{{> components/icon name="user"}}</span><span class="sp-entity-row__body"><span class="sp-entity-row__name">{{person}}</span>{{#if top_agent}}<span class="sp-entity-row__meta">most used: {{top_agent}}</span>{{/if}}</span></span></td>
+        <td class="sp-table__cell--num">{{tasks}}</td>
+        <td>{{> components/share-bar share_pct=success_pct decorative=true}} <span class="sp-share-bar__value">{{success_pct}}%</span></td>
+        <td class="sp-table__cell--num">{{failed}}</td>
+        <td class="sp-table__cell--num">{{spend}}</td>
+        <td class="sp-table__cell--actions">{{#if href}}<a class="sp-btn sp-btn--xs sp-btn--outline" href="{{href}}">Tasks</a>{{/if}}</td>
+      </tr>
+      {{/each}}
+      </tbody>
+    {{/components/table}}
+    {{else}}
+    {{> components/empty-state heading="No runs in the window" message="Nobody launched a task in this window."}}
+    {{/if}}
     </section>
     {{/if}}
+
+    <section class="sp-section" aria-label="Catalogue">
+    <div class="sp-kpi-grid sp-kpi-grid--compact">
+        {{#each catalogue}}{{> components/kpi this}}{{/each}}
+    </div>
+    </section>
     {{/inline}}
     {{#*inline "scripts"}}
     <script data-cfasync="false" type="module" src="/js/pages/admin-farm.js"></script>
+    <script type="module" src="/js/components/sp-chart.js?v={{css_version}}"></script>
     {{/inline}}
 {{/layout}}

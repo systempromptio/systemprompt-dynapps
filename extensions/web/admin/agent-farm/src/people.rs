@@ -16,6 +16,8 @@ use crate::types::SessionTotalRow;
 use crate::usage::{costs_by_link, format_usd, task_link};
 
 const FAILED: &str = "failed";
+const SUCCEEDED: &str = "succeeded";
+const PLATFORM_READ: &str = "farm:platform:read";
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
 pub struct PersonRow {
@@ -86,4 +88,91 @@ pub fn reach(who: Option<&WhoAmI>) -> Option<String> {
         _ => "You see your own runs and those of the shared agents you are in.".to_owned(),
     };
     Some(sentence)
+}
+
+pub fn reads_people(who: Option<&WhoAmI>) -> bool {
+    who.is_some_and(|w| {
+        matches!(w.reads.as_deref(), Some("tenant" | "department"))
+            || w.scopes.iter().any(|s| s == PLATFORM_READ)
+    })
+}
+
+/// One person of the dashboard's table: what they launched in the window,
+/// how it went, what it cost and the agent they used most.
+#[derive(Debug, Serialize, PartialEq, Eq)]
+pub struct PersonView {
+    pub person: String,
+    pub top_agent: Option<String>,
+    pub tasks: usize,
+    pub failed: usize,
+    pub success_pct: i64,
+    pub spend: String,
+    pub href: Option<String>,
+    #[serde(skip)]
+    spend_micros: i64,
+}
+
+#[derive(Default)]
+struct Tally<'a> {
+    tasks: usize,
+    failed: usize,
+    succeeded: usize,
+    micros: i64,
+    agents: BTreeMap<&'a str, usize>,
+}
+
+pub fn person_views<'a>(
+    tasks: impl IntoIterator<Item = &'a TaskOut>,
+    totals: Option<&[SessionTotalRow]>,
+    tasks_url: impl Fn(&str) -> String,
+) -> Vec<PersonView> {
+    let costs: HashMap<TaskLink, i64> = totals.map_or_else(HashMap::new, |rows| {
+        costs_by_link(rows)
+            .into_iter()
+            .map(|(link, row)| (link, row.cost_microdollars))
+            .collect()
+    });
+    let mut groups: BTreeMap<String, Tally<'a>> = BTreeMap::new();
+    for task in tasks {
+        let tally = groups.entry(person_of(task)).or_default();
+        tally.tasks += 1;
+        tally.failed += usize::from(task.state == FAILED);
+        tally.succeeded += usize::from(task.state == SUCCEEDED);
+        tally.micros += task_link(task)
+            .and_then(|l| costs.get(&l).copied())
+            .unwrap_or(0);
+        let agent = task
+            .agent
+            .as_deref()
+            .filter(|a| !a.is_empty())
+            .unwrap_or("free prompt");
+        *tally.agents.entry(agent).or_default() += 1;
+    }
+    let mut rows: Vec<PersonView> = groups
+        .into_iter()
+        .map(|(person, t)| {
+            let finished = t.succeeded + t.failed;
+            PersonView {
+                href: (person != NONE).then(|| tasks_url(&person)),
+                top_agent: t
+                    .agents
+                    .iter()
+                    .max_by_key(|(name, n)| (**n, std::cmp::Reverse(**name)))
+                    .map(|(name, _)| (*name).to_owned()),
+                success_pct: (t.succeeded * 100).checked_div(finished).unwrap_or(0) as i64,
+                spend: totals.map_or_else(|| NONE.to_owned(), |_| format_usd(t.micros)),
+                spend_micros: t.micros,
+                person,
+                tasks: t.tasks,
+                failed: t.failed,
+            }
+        })
+        .collect();
+    rows.sort_by(|a, b| {
+        b.spend_micros
+            .cmp(&a.spend_micros)
+            .then(b.tasks.cmp(&a.tasks))
+            .then_with(|| a.person.cmp(&b.person))
+    });
+    rows
 }

@@ -243,8 +243,12 @@ fn detail_gate(s: &FakeState, uri: &Uri, headers: &HeaderMap) -> Option<Response
 async fn tasks(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
     task_gate(&s, &uri, &headers).unwrap_or_else(|| {
         let dated = uri.query().is_some_and(|q| q.contains("since="));
-        if !dated {
-            return list_for_tenant(&uri, &["tasks_page.json", "tasks_lab_b.json"]);
+        let narrowed = param(&uri, "state").is_some() || param(&uri, "waiting_input").is_some();
+        if !dated || narrowed {
+            return ok_json(&narrow_tasks(
+                &uri,
+                list_value(&uri, &["tasks_page.json", "tasks_lab_b.json"]),
+            ));
         }
         // The cost page asks for a date range: serve the cost fixtures.
         if s.mode == Mode::Endless {
@@ -268,6 +272,27 @@ async fn tasks(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Resp
             json(StatusCode::OK, "cost_page1.json")
         }
     })
+}
+
+// The items of `body` farm-api's `state` (several with commas) and
+// `waiting_input=true` keep.
+fn narrow_tasks(uri: &Uri, mut body: serde_json::Value) -> serde_json::Value {
+    let states = param(uri, "state");
+    let waiting = param(uri, "waiting_input").is_some_and(|w| w == "true");
+    let kept: Vec<serde_json::Value> = body["items"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|t| {
+            states
+                .as_deref()
+                .is_none_or(|s| s.split(',').any(|one| t["state"].as_str() == Some(one)))
+                && (!waiting || t["waiting_input"].as_bool() == Some(true))
+        })
+        .collect();
+    body["items"] = serde_json::Value::from(kept);
+    body
 }
 
 // `body` with its `next_cursor` replaced.
@@ -339,7 +364,21 @@ async fn credentials(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -
                 _ => parts.extend(["credentials.json", "credentials_lab_b.json"]),
             }
         }
-        let body = list_value(&uri, &parts);
+        let mut body = list_value(&uri, &parts);
+        if let Some(before) = param(&uri, "expires_before") {
+            let kept: Vec<serde_json::Value> = body["items"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|c| {
+                    c["expires_at"]
+                        .as_str()
+                        .is_some_and(|at| at < before.as_str())
+                })
+                .collect();
+            body["items"] = serde_json::Value::from(kept);
+        }
         if s.mode != Mode::OldFarm && param(&uri, "limit").is_some() {
             return ok_json(&with_total(body));
         }

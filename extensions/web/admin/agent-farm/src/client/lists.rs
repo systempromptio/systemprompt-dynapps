@@ -24,6 +24,7 @@ pub struct TaskFilter {
     pub q: Option<String>,
     pub since: Option<String>,
     pub until: Option<String>,
+    pub waiting_input: bool,
     pub cursor: Option<String>,
 }
 
@@ -39,6 +40,7 @@ impl TaskFilter {
             ("q", self.q.as_deref()),
             ("since", self.since.as_deref()),
             ("until", self.until.as_deref()),
+            ("waiting_input", self.waiting_input.then_some("true")),
             ("cursor", self.cursor.as_deref()),
         ])
     }
@@ -53,6 +55,7 @@ pub struct CredentialFilter {
     pub created_by: Option<String>,
     pub agent: Option<String>,
     pub q: Option<String>,
+    pub expires_before: Option<String>,
     pub cursor: Option<String>,
 }
 
@@ -208,6 +211,7 @@ impl FarmApi {
             ("created_by", filter.created_by.as_deref()),
             ("agent", filter.agent.as_deref()),
             ("q", filter.q.as_deref()),
+            ("expires_before", filter.expires_before.as_deref()),
             ("cursor", filter.cursor.as_deref()),
         ]));
         self.get("/credentials", &borrowed(&owned)).await
