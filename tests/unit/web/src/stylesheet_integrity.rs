@@ -71,10 +71,8 @@ fn faults(css: &str) -> Vec<Fault> {
             }
             match tail.first() {
                 Some(b'{') => braces.push(line_no),
-                Some(b'}') => {
-                    if braces.pop().is_none() {
-                        out.push(Fault::StrayBrace(line_no));
-                    }
+                Some(b'}') if braces.pop().is_none() => {
+                    out.push(Fault::StrayBrace(line_no));
                 },
                 _ => {},
             }
@@ -162,7 +160,12 @@ fn every_registered_stylesheet_is_linked_by_a_template() {
         .required_assets(&paths)
         .iter()
         .map(|a| a.destination().to_owned())
-        .filter(|d| d.starts_with("css/") && d.ends_with(".css"))
+        .filter(|d| {
+            d.starts_with("css/")
+                && Path::new(d)
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("css"))
+        })
         .filter(|d| !NOT_LINKED.contains(&d.as_str()))
         .filter(|d| !linked.contains(&format!("/{d}")))
         .collect();
