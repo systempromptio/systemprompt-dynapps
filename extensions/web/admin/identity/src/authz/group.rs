@@ -1,4 +1,13 @@
 //! Current database-backed group attributes for authorization (rung 150).
+//!
+//! `known_values` answers the organisation's whole group catalogue rather than
+//! the caller's memberships: the trait is asked once, with no user, and a
+//! document share has to be able to name a group the sharer is not in. What
+//! that exposes to any signed-in person is the set of group ids — the same ids
+//! the scope filter already carries in every admin list URL — and never who
+//! belongs to one: membership stays behind `values_for`, which answers for one
+//! user at a time. A group with no members is listed like any other, because
+//! membership decides what a rule binds, not what a value is.
 
 use async_trait::async_trait;
 use sqlx::PgPool;
@@ -65,6 +74,19 @@ impl SubjectAttributeProvider for GroupAttributeProvider {
             primary.as_ref().map(GroupId::as_str),
             ids,
         ))
+    }
+
+    async fn known_values(&self) -> Result<Option<Vec<String>>, AuthzError> {
+        let mut ids: Vec<String> =
+            systemprompt_web_admin_core::repositories::scope::containers::list_group_options(
+                &self.pool,
+            )
+            .await?
+            .into_iter()
+            .map(|group| group.id.as_str().to_owned())
+            .collect();
+        ids.sort();
+        Ok(Some(ids))
     }
 }
 

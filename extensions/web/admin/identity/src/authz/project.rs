@@ -1,4 +1,18 @@
 //! Current database-backed project attributes for authorization (rung 140).
+//!
+//! Unlike `group` there is no derived fallback. Work attribution is optional,
+//! so a user on no project holds no value here and matches no project rule —
+//! which is what makes a project grant the narrowest statement an operator can
+//! write.
+//!
+//! `known_values` answers the organisation's whole project catalogue rather
+//! than the caller's memberships: the trait is asked once, with no user, and a
+//! document share has to be able to name a project the sharer is not on. What
+//! that exposes to any signed-in person is the set of project ids — the same
+//! ids the scope filter already carries in every admin list URL — and never
+//! who is on one: membership stays behind `values_for`, which answers for one
+//! user at a time. A project nobody is on is listed like any other, because
+//! membership decides what a rule binds, not what a value is.
 
 use async_trait::async_trait;
 use sqlx::PgPool;
@@ -65,6 +79,19 @@ impl SubjectAttributeProvider for ProjectAttributeProvider {
             primary.as_ref().map(ProjectId::as_str),
             ids,
         ))
+    }
+
+    async fn known_values(&self) -> Result<Option<Vec<String>>, AuthzError> {
+        let mut ids: Vec<String> =
+            systemprompt_web_admin_core::repositories::scope::containers::list_project_options(
+                &self.pool,
+            )
+            .await?
+            .into_iter()
+            .map(|project| project.id.as_str().to_owned())
+            .collect();
+        ids.sort();
+        Ok(Some(ids))
     }
 }
 
