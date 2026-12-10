@@ -60,7 +60,7 @@ async fn agents_page_lists_every_tenants_catalogue() -> TestResult {
 #[tokio::test]
 async fn every_agent_filter_reaches_farm_api() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
-    let uri = "/farm/agents?scope=shared&owner=luis%40example.org&model=sonnet&image=custom&has_schedule=true&q=notes";
+    let uri = "/farm/agents?scope=shared&created_by=luis%40example.org&model=sonnet&image=custom&has_schedule=true&q=notes";
     get_page(fixed_api(&farm.base, TOKEN), uri, true).await?;
     let lists = reads(&farm.seen(), "/agents?");
     assert!(
@@ -68,7 +68,7 @@ async fn every_agent_filter_reaches_farm_api() -> TestResult {
             r,
             &[
                 "shared=true",
-                "owner=luis@example.org",
+                "created_by=luis@example.org",
                 "model=sonnet",
                 "image=custom",
                 "has_schedule=true",

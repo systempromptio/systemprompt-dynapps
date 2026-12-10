@@ -180,10 +180,10 @@ fn groups(input: &AgentsInput<'_>) -> Vec<RibbonGroupView> {
     vec![
         tenant_group(input.tenants, state.get("tenant")),
         value_group(
-            "owner",
+            "created_by",
             "Owner / created by",
             "user",
-            state.get("owner"),
+            state.get("created_by"),
             people,
         ),
         value_group("model", "Model", "bolt", state.get("model"), models),
@@ -204,7 +204,7 @@ pub fn agents_view(input: &AgentsInput<'_>) -> AgentsPageContext {
     let rows: Vec<AgentRowView> = items.iter().map(|a| agent_row(a, input)).collect();
     let chips = [
         ("Tenant", "tenant"),
-        ("Owner / created by", "owner"),
+        ("Owner / created by", "created_by"),
         ("Model", "model"),
         ("Image", "image"),
         ("Has schedule", "has_schedule"),

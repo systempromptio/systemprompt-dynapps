@@ -1,6 +1,6 @@
 //! Agents: the catalogue, narrowed by farm-api, and one agent's page.
 //!
-//! The list sends every filter to `GET /agents` (scope, shared, created_by,
+//! The list sends every filter to `GET /agents` (scope, shared, `created_by`,
 //! model, image, has a schedule, text) and pages by cursor. Each agent's window
 //! (runs, success, last run, spend) is grouped from the window's light listing,
 //! read once for the page; schedules per agent come from farm-api's
