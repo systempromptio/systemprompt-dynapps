@@ -19,6 +19,11 @@ pub struct WhoAmI {
     pub reads: Option<String>,
     #[serde(default)]
     pub departments: Vec<String>,
+    /// farm-api answers `owner=all` on `/credentials` for this caller (a
+    /// tenant admin): the console then lists every person's credentials.
+    /// Absent (an older farm-api) is `false`.
+    #[serde(default)]
+    pub credentials_all: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
