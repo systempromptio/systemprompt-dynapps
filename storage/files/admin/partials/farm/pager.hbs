@@ -1,0 +1,24 @@
+{{!--
+  The footer of a cursor-paged Farm list, inside its .sp-table card: where the
+  page sits and the links to the first and the next page, both keeping every
+  filter. farm-api pages by cursor, so there is no "previous" page to name.
+
+    {{> farm/pager pager}}
+
+  Root context: a filters::Pager (info, first_url?, next_url?).
+--}}
+<nav class="sp-pagination" aria-label="Pagination">
+  <span class="sp-pagination__info">{{info}}</span>
+  <div class="sp-pagination__controls">
+    {{#if first_url}}
+      <a class="sp-btn sp-btn--sm sp-btn--outline" href="{{first_url}}" rel="first">&larr; First</a>
+    {{else}}
+      <span class="sp-btn sp-btn--sm sp-btn--outline is-disabled" aria-disabled="true">&larr; First</span>
+    {{/if}}
+    {{#if next_url}}
+      <a class="sp-btn sp-btn--sm sp-btn--outline" href="{{next_url}}" rel="next">Next &rarr;</a>
+    {{else}}
+      <span class="sp-btn sp-btn--sm sp-btn--outline is-disabled" aria-disabled="true">Next &rarr;</span>
+    {{/if}}
+  </div>
+</nav>

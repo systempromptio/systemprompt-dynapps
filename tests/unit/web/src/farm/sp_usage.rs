@@ -157,7 +157,7 @@ async fn cost_page_reads_systemprompt_in_one_query_and_counts_unlinked_tasks() -
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(!page.has_fault_notice(), "unexpected fault notice");
-    assert!(page.has("1 without SP link"));
+    assert!(page.has("No SP link") && page.has(r#"<span class="sp-kpi__value">1</span>"#));
     assert!(!page.has("€"), "farm-api's cost_eur is never used");
     let totals: Vec<String> = sp
         .seen()

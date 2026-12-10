@@ -197,9 +197,9 @@ async fn schedules_page_shows_cron_next_fire_and_state() -> TestResult {
     // The other tenant's schedule is in the same list, with its tenant.
     assert!(page.has("15 3 * * *"));
     assert!(page.has("person.three"));
-    assert!(page.has("<td>lab-b</td>"));
-    assert!(page.has("<td>dynapps-internal</td>"));
-    assert!(page.has(r#"<option value="" selected>All tenants</option>"#));
+    assert!(page.has("· lab-b"));
+    assert!(page.has("· dynapps-internal"));
+    assert!(page.has(r#"name="tenant" value="" checked>"#));
     // A paused schedule has no next firing.
     assert!(page.has("—"));
     // The stored prompt is customer data: never on the page.
@@ -253,25 +253,21 @@ async fn credentials_page_shows_metadata_only() -> TestResult {
     }
     assert!(page.has("git_token"));
     assert!(page.has("mcp_url"));
-    assert!(page.has("shared"));
-    assert!(page.has("personal"));
+    assert!(page.has(">team<"));
+    assert!(page.has(">personal<"));
     assert!(page.has("Deepwiki MCP endpoint"));
     assert!(page.has("2027-01-15 00:00:00 UTC"));
     assert!(page.has("dynapps-internal"));
     // The other tenant's credential (metadata only) is in the same list.
     assert!(page.has("lab-b-token"));
     assert!(page.has("<td>lab-b</td>"));
-    assert!(page.has(r#"<option value="" selected>All tenants</option>"#));
-    // Personal and shared are both read, for every tenant.
+    assert!(page.has(r#"name="tenant" value="" checked>"#));
+    // Personal, shared and agent are read together, for every tenant.
     let seen = farm.seen();
     assert!(
         seen.iter()
-            .any(|r| r.starts_with("/farm/api/v1/credentials?") && r.contains("scope=shared")),
-        "{seen:?}"
-    );
-    assert!(
-        seen.iter()
-            .any(|r| r.starts_with("/farm/api/v1/credentials?") && r.contains("scope=personal")),
+            .any(|r| r.starts_with("/farm/api/v1/credentials?")
+                && r.contains("scope=personal%2Cshared%2Cagent")),
         "{seen:?}"
     );
     assert!(
@@ -320,10 +316,24 @@ async fn no_credentials_template_renders_a_value_field() -> TestResult {
         .find("</section>")
         .ok_or("credentials section not closed")?;
     let section = page.html[start..start + end].to_lowercase();
-    assert!(
-        !section.contains("<input"),
-        "a credentials page has no input"
-    );
+    // The only inputs are the filter ribbon's: choices and the text filter,
+    // each named for the query parameter it sets. None can take a secret.
+    for tag in section.split("<input").skip(1) {
+        let tag = tag.split('>').next().unwrap_or_default();
+        let kind_ok = [
+            "type=\"radio\"",
+            "type=\"search\"",
+            "type=\"hidden\"",
+            "type=\"checkbox\"",
+        ]
+        .iter()
+        .any(|k| tag.contains(k));
+        assert!(kind_ok, "an input that is not a filter: {tag}");
+        assert!(
+            !tag.contains("name=\"value\"") && !tag.contains("name=\"secret\""),
+            "{tag}"
+        );
+    }
     let html = page.html.to_lowercase();
     assert!(!html.contains("<textarea"));
     assert!(!html.contains("type=\"password\""));
@@ -381,14 +391,16 @@ async fn cost_page_sums_sp_usage_by_agent_tenant_and_person() -> TestResult {
     // systemprompt's cost of the linked tasks, in USD: 0.50 + 0.25 + 1.25 +
     // 0.0025 over two farm-api pages (task 0003 has no gateway session).
     assert!(page.has("$2.00"), "total");
-    assert!(page.has("5 tasks"));
-    assert!(page.has("1 without SP link"));
-    // By agent: code-reviewer 0.7525, free prompt 1.25.
-    assert!(page.has("code-reviewer"));
-    assert!(page.has("$0.75"));
-    assert!(page.has("free prompt"));
-    assert!(page.has("$1.25"));
-    // By person: person.one 1.75, person.two 0.25, unknown 0.0025.
+    assert!(
+        page.has(r#"<span class="sp-kpi__value">5</span>"#),
+        "5 tasks"
+    );
+    assert!(
+        page.has(r#"<span class="sp-kpi__value">1</span>"#),
+        "1 without SP link"
+    );
+    // By person (the default breakdown): person.one 1.75, person.two 0.25,
+    // unknown 0.0025.
     assert!(page.has("person.one"));
     assert!(page.has("$1.75"));
     assert!(page.has("person.two"));
@@ -399,16 +411,33 @@ async fn cost_page_sums_sp_usage_by_agent_tenant_and_person() -> TestResult {
     assert!(page.has("2026-10-20"));
     assert!(page.has("2026-10-27"));
     assert!(!page.has("Partial"), "all pages were read");
+    // By agent: code-reviewer 0.7525, free prompt 1.25.
+    let by_agent = get_page(
+        fixed_api(&farm.base, TOKEN),
+        "/farm/cost?tenant=dynapps-internal&from=2026-10-20&to=2026-10-27&by=agent",
+        true,
+    )
+    .await?;
+    assert!(by_agent.has("code-reviewer") && by_agent.has("$0.75"));
+    assert!(by_agent.has("free prompt") && by_agent.has("$1.25"));
 
-    // The range reached farm-api as [from 00:00, to+1 00:00), 100 per page,
-    // following the cursor.
+    // The range reached farm-api's light listing as [from 00:00, to+1 00:00),
+    // 1000 per page, following the cursor.
     let seen = decoded(&farm.seen());
-    let dated: Vec<&String> = seen.iter().filter(|r| r.contains("since=")).collect();
+    let dated: Vec<&String> = seen
+        .iter()
+        .filter(|r| r.contains("since=") && !r.contains("by="))
+        .take(2)
+        .collect();
     assert_eq!(dated.len(), 2, "{seen:?}");
+    assert!(
+        dated[0].starts_with("/farm/api/v1/tasks/gateway-sessions?"),
+        "{dated:?}"
+    );
     assert!(dated[0].contains("tenant=dynapps-internal"), "{dated:?}");
     assert!(dated[0].contains("since=2026-10-20T00:00:00Z"), "{dated:?}");
     assert!(dated[0].contains("until=2026-10-28T00:00:00Z"), "{dated:?}");
-    assert!(dated[0].contains("limit=100"), "{dated:?}");
+    assert!(dated[0].contains("limit=1000"), "{dated:?}");
     assert!(dated[1].contains("cursor=c2"), "{dated:?}");
     Ok(())
 }
@@ -427,12 +456,14 @@ async fn cost_page_covers_every_tenant_by_default_in_one_stream() -> TestResult 
     assert!(!page.has_fault_notice(), "unexpected fault notice");
     // 2.0025 + 4.00
     assert!(page.has("$6.00"), "total");
-    assert!(page.has("6 tasks"));
-    assert!(page.has("lab-b"));
-    assert!(page.has("$4.00"));
-    assert!(page.has("release-notes"));
+    assert!(
+        page.has(r#"<span class="sp-kpi__value">6</span>"#),
+        "6 tasks"
+    );
     assert!(page.has("person.three"));
-    assert!(page.has(r#"<option value="" selected>All tenants</option>"#));
+    assert!(page.has("$4.00"));
+    assert!(page.has(r#"name="tenant" value="" checked>"#));
+    assert!(page.has("release-notes"), "an agent the ribbon offers");
     // One cursor-chained stream with `tenant=*`: three pages, never a read per
     // tenant.
     let dated: Vec<String> = decoded(&farm.seen())

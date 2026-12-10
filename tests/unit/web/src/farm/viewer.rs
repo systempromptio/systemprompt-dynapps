@@ -283,8 +283,8 @@ async fn only_a_viewer_the_farm_lets_lists_everybodys_credentials() -> TestResul
         let reads = credential_reads(&seen);
         assert_eq!(
             reads.len(),
-            4,
-            "personal and shared, on both pages: {seen:?}"
+            7,
+            "personal and shared on the dashboard; the list and a count per level on the page: {seen:?}"
         );
         for read in reads {
             assert_eq!(read.contains("owner=all"), everybody, "{read}");

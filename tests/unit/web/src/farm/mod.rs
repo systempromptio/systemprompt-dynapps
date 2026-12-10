@@ -9,6 +9,7 @@ mod cost_pure;
 mod credentials_pure;
 mod dashboard;
 mod dashboard_pure;
+mod filter_pages;
 mod more_pages;
 mod redirects;
 mod routes_pure;

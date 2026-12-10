@@ -1,38 +1,43 @@
-//! Cost: what the farm's tasks of a date range cost in systemprompt, by
-//! agent, tenant and person, in USD.
+//! Cost: what the farm's tasks of a window cost in systemprompt, in USD, as
+//! number tiles, spend per day and one breakdown (person, agent or tenant).
 //!
-//! farm-api knows the tasks (agent, tenant, owner); systemprompt knows what
-//! each one cost. The console reads the tasks created in the range from
-//! farm-api (`since`/`until`, 100 per page, following `next_cursor`), then
-//! sums systemprompt's `ai_requests` for all their gateway sessions in one
-//! query, and groups the result here. Reading the tasks is bounded, not
-//! scalable: at most [`MAX_PAGES`] farm-api pages per request, and when the
-//! range holds more the page says its totals are partial. Tasks without a
-//! gateway session cannot be linked to systemprompt and are counted apart.
-
+//! farm-api knows the tasks (agent, tenant, who launched them); systemprompt
+//! knows what each one cost. The page reads the window's tasks from farm-api's
+//! light listing (`GET /tasks/gateway-sessions`, 1000 a page, narrowed by
+//! farm-api to the person and agent chosen), then sums systemprompt's
+//! `ai_requests` for all their gateway sessions in one query and groups the
+//! result here. Reading is bounded: at most [`MAX_PAGES`] pages, and when the
+//! window holds more the page says its totals are partial. A farm-api without
+//! the light listing (`404`) is read through `GET /tasks` instead. Tasks
+//! without a gateway session cannot be linked to systemprompt and are counted
+//! apart.
 
 use axum::Extension;
 use axum::extract::Query;
 use axum::response::Response;
 use chrono::Utc;
-use serde::Serialize;
 use systemprompt_web_admin_core::error::AdminHtmlResult;
 use systemprompt_web_admin_core::ssr::faults::Faults;
 use systemprompt_web_admin_core::ssr::helpers::{Viewer, render_page_with_faults};
 use systemprompt_web_admin_core::ssr::page::Page;
-use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
 
-use crate::client::{COST_PAGE_SIZE, FarmApi, is_all_tenants};
-pub use crate::cost_range::{CostQuery, DEFAULT_DAYS, DayRange, clean, parse_day, resolve_range};
-pub use crate::cost_report::{Bucket, CostReport, CostRow, aggregate, rows, sessions};
+use crate::client::{
+    COST_PAGE_SIZE, FarmApi, FarmApiError, SESSIONS_PAGE_SIZE, TaskFilter, is_all_tenants,
+};
+pub use crate::cost_range::{
+    CostQuery, DEFAULT_DAYS, DayRange, clean, parse_day, range_for, resolve_range,
+};
+pub use crate::cost_report::{Bucket, CostReport, CostRow, aggregate, person_of, rows, sessions};
+use crate::cost_view::URL;
+pub use crate::cost_view::{CostPageContext, CostViewInput, cost_page_view};
+use crate::filters::UrlState;
 use crate::handlers::{FarmFor, TenantQuery, scope};
-use crate::models::{TaskOut, TenantRef};
+use crate::models::TaskOut;
 use crate::sp::SharedSp;
 use crate::types::SessionTotalRow;
-use crate::views::{TenantSelect, tenant_select};
 
-const URL: &str = "/admin/farm/cost";
 pub const MAX_PAGES: u32 = 20;
+const NOT_FOUND: u16 = 404;
 
 pub async fn session_totals(
     sp: &SharedSp,
@@ -49,49 +54,6 @@ pub async fn session_totals(
             faults.record("Systemprompt usage", &e);
             None
         },
-    }
-}
-
-#[derive(Debug, Serialize)]
-pub struct CostPageContext {
-    pub page: &'static str,
-    pub title: &'static str,
-    pub breadcrumbs: Vec<BreadcrumbView>,
-    pub select: TenantSelect,
-    pub from: String,
-    pub to: String,
-    pub notes: Vec<String>,
-    pub report: Option<CostReport>,
-    pub partial: Option<String>,
-}
-
-#[derive(Debug)]
-pub struct CostInput<'a> {
-    pub tenant: &'a str,
-    pub tenants: &'a [TenantRef],
-    pub range: &'a DayRange,
-    pub tasks: Option<&'a [(String, TaskOut)]>,
-    pub totals: Option<&'a [SessionTotalRow]>,
-    pub partial: Option<String>,
-}
-
-pub fn cost_view(input: &CostInput<'_>) -> CostPageContext {
-    CostPageContext {
-        page: "farm-cost",
-        title: "Cost",
-        breadcrumbs: vec![
-            BreadcrumbView::link("Farm", "/admin/farm"),
-            BreadcrumbView::current("Cost"),
-        ],
-        select: tenant_select(URL, input.tenants, input.tenant),
-        from: input.range.from.to_string(),
-        to: input.range.to.to_string(),
-        notes: input.range.notes.clone(),
-        report: input
-            .tasks
-            .zip(input.totals)
-            .map(|(tasks, totals)| aggregate(tasks, totals)),
-        partial: input.partial.clone(),
     }
 }
 
@@ -146,6 +108,119 @@ pub async fn fetch(
     (tasks, partial)
 }
 
+
+fn partial_note(read: usize) -> String {
+    format!(
+        "Partial total: the window holds more than the {read} tasks this page reads. \
+         Narrow the window, a person or an agent."
+    )
+}
+
+const fn missing_listing(e: &FarmApiError) -> bool {
+    matches!(e, FarmApiError::Status { status, .. } if *status == NOT_FOUND)
+}
+
+async fn read_full_tasks(
+    api: &FarmApi,
+    tenant: &str,
+    filter: &TaskFilter,
+    max_pages: u32,
+    faults: &mut Faults,
+) -> (Vec<(String, TaskOut)>, Option<String>) {
+    let mut tasks = Vec::new();
+    let mut page = filter.clone();
+    for _ in 0..max_pages {
+        match api.list_tasks_where(tenant, &page).await {
+            Ok(list) => {
+                tasks.extend(list.items.into_iter().map(|t| (tenant.to_owned(), t)));
+                match list.next_cursor.filter(|c| !c.is_empty()) {
+                    Some(next) => page.cursor = Some(next),
+                    None => return (tasks, None),
+                }
+            },
+            Err(e) => {
+                faults.record("Cost", &e);
+                return (
+                    tasks,
+                    Some("Partial total: the tasks could not be read completely.".to_owned()),
+                );
+            },
+        }
+    }
+    let read = tasks.len();
+    (tasks, Some(partial_note(read)))
+}
+
+pub async fn fetch_sessions(
+    api: &FarmApi,
+    tenant: &str,
+    filter: &TaskFilter,
+    max_pages: u32,
+    faults: &mut Faults,
+) -> (Vec<(String, TaskOut)>, Option<String>) {
+    let mut tasks = Vec::new();
+    let mut page = filter.clone();
+    for _ in 0..max_pages {
+        match api.list_gateway_sessions(tenant, &page).await {
+            Ok(list) => {
+                tasks.extend(
+                    list.items
+                        .into_iter()
+                        .map(|t| (tenant.to_owned(), t.into_task())),
+                );
+                match list.next_cursor.filter(|c| !c.is_empty()) {
+                    Some(next) => page.cursor = Some(next),
+                    None => return (tasks, None),
+                }
+            },
+            Err(e) if tasks.is_empty() && missing_listing(&e) => {
+                return read_full_tasks(api, tenant, filter, max_pages, faults).await;
+            },
+            Err(e) => {
+                faults.record("Cost", &e);
+                return (
+                    tasks,
+                    Some("Partial total: the tasks could not be read completely.".to_owned()),
+                );
+            },
+        }
+    }
+    (
+        tasks,
+        Some(partial_note(
+            max_pages as usize * SESSIONS_PAGE_SIZE as usize,
+        )),
+    )
+}
+
+impl CostQuery {
+    pub fn state(&self) -> UrlState {
+        UrlState::new(
+            URL,
+            &[
+                ("tenant", self.tenant.as_deref()),
+                ("window", self.window.as_deref()),
+                ("from", self.from.as_deref()),
+                ("to", self.to.as_deref()),
+                ("owner", self.owner.as_deref()),
+                ("agent", self.agent.as_deref()),
+                ("by", self.by.as_deref()),
+            ],
+        )
+    }
+}
+
+pub fn cost_filter(state: &UrlState, range: &DayRange) -> TaskFilter {
+    let (since, until) = range.instants();
+    TaskFilter {
+        owner: state.get("owner").map(ToOwned::to_owned),
+        agent: state.get("agent").map(ToOwned::to_owned),
+        since: Some(since),
+        until: Some(until),
+        ..TaskFilter::default()
+    }
+}
+
 pub async fn cost_page(
     shell: Page,
     FarmFor(mut api): FarmFor,
@@ -157,32 +232,33 @@ pub async fn cost_page(
         cursor: None,
     };
     let mut s = scope(&mut api, &tenant_query).await;
-    let range = resolve_range(
+    let state = query.state();
+    let range = range_for(
+        state.get("window"),
         clean(query.from.as_ref()),
         clean(query.to.as_ref()),
         Utc::now().date_naive(),
     );
     let (tasks, partial) = if s.ready {
-        let (tasks, partial) = fetch(
-            &api,
-            std::slice::from_ref(&s.tenant),
-            &range,
-            MAX_PAGES,
-            &mut s.faults,
-        )
-        .await;
+        let filter = cost_filter(&state, &range);
+        let (tasks, partial) =
+            fetch_sessions(&api, &s.tenant, &filter, MAX_PAGES, &mut s.faults).await;
         (Some(tasks), partial)
     } else {
         (None, None)
     };
     let totals = session_totals(&sp, tasks.as_deref(), &mut s.faults).await;
-    let ctx = cost_view(&CostInput {
-        tenant: &s.tenant,
+    let report = tasks
+        .as_deref()
+        .zip(totals.as_deref())
+        .map(|(tasks, totals)| aggregate(tasks, totals));
+    let ctx = cost_page_view(&CostViewInput {
+        state: &state,
         tenants: &s.tenants,
         range: &range,
-        tasks: tasks.as_deref(),
-        totals: totals.as_deref(),
+        report: report.as_ref(),
         partial,
+        show_all: query.all.as_deref() == Some("1"),
     });
     Ok(render_page_with_faults(
         &shell.engine,

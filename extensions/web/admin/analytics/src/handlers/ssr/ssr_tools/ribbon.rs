@@ -6,10 +6,10 @@
 use systemprompt::identifiers::UserId;
 
 use super::query::{Lens, ToolsQuery};
-use crate::handlers::ssr::analysis::ribbon::{RibbonGroupView, RibbonView};
 use systemprompt_web_admin_core::repositories::tool_activity::{
     ArtifactKind, ToolActivityResult, ToolFacet, ToolState,
 };
+use systemprompt_web_admin_core::ssr::types::ribbon::{RibbonGroupView, RibbonView};
 
 fn facet(items: &[ToolFacet]) -> impl Iterator<Item = (&str, String, i64)> {
     items.iter().map(|f| {

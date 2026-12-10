@@ -40,7 +40,7 @@ async fn tenants_page_has_a_row_per_tenant_with_counts_states_and_cost() -> Test
         "{internal}"
     );
     assert!(
-        internal.contains("/admin/farm/schedules?tenant=dynapps-internal\">3<"),
+        internal.contains("/admin/farm/schedules?tenant=dynapps-internal\">4<"),
         "{internal}"
     );
     assert!(

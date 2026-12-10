@@ -1,56 +1,58 @@
 {{!--
-  Farm › Schedules: the recurring tasks of every tenant (or one). Read-only. The
-  stored prompt is never shown; only the agent the schedule launches.
+  Farm › Schedules: the recurring and event-driven tasks, narrowed by farm-api
+  (state, tenant, agent, owner, kind, name). Read-only. The stored prompt is
+  never shown; only the agent the schedule launches. Runs opens the tasks the
+  schedule fired. Every filter is in the URL, so the footer keeps it.
 --}}
 {{#> layout page_title=title page_id=page}}
     {{#*inline "content"}}
     {{> components/breadcrumbs crumbs=breadcrumbs}}
-    {{> components/page-header title=title subtitle="Recurring tasks of the Dynapps Farm, every tenant mixed unless you pick one: when they fire next and how the last firing went. Read-only."}}
+    {{#> components/page-header title=title subtitle="Recurring and event-driven tasks: when they fire next and how the last firing went. Read-only."}}
+        {{#*inline "header_meta"}}<span>{{count_label}}</span>{{/inline}}
+    {{/components/page-header}}
 
     <section class="sp-section" aria-label="Schedules">
-    {{#if select.has_tenants}}
-    <form method="get" action="{{select.action}}" class="sp-toolbar">
-        <label class="sp-toolbar__count" for="farm-tenant">Tenant</label>
-        <select id="farm-tenant" name="tenant" class="sp-search-input" data-autosubmit>
-            <option value=""{{#if select.all_selected}} selected{{/if}}>All tenants</option>
-            {{#each select.tenants}}<option value="{{slug}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
-        </select>
-        <noscript><button type="submit" class="sp-btn sp-btn--sm sp-btn--outline">Show</button></noscript>
-    </form>
-    {{/if}}
+    {{> components/tabs tabs=states nav_label="State"}}
+    <div class="sp-u-mt-4">{{> components/filter-ribbon ribbon}}</div>
 
     {{#if has_rows}}
-    {{#> components/table caption=count_label}}
-      <thead><tr>
-        <th scope="col">Schedule</th>
-        <th scope="col">Agent</th>
-        <th scope="col">Tenant</th>
-        <th scope="col">Owner</th>
-        <th scope="col">Cron</th>
-        <th scope="col">State</th>
-        <th scope="col" class="sp-col-date">Next firing</th>
-        <th scope="col" class="sp-col-date">Last firing</th>
-        <th scope="col">Runs</th>
-      </tr></thead>
-      <tbody>
-        {{#each rows}}
-        <tr>
-          <td class="sp-table__cell--primary"><span class="sp-u-mono" title="{{schedule_id}}">{{short_id}}</span></td>
-          <td>{{#if is_prompt}}<span class="sp-u-text-tertiary">{{agent}}</span>{{else}}<code class="sp-code-inline">{{agent}}</code>{{/if}}{{#if scope}} <span class="sp-chip sp-chip--muted">{{scope}}</span>{{/if}}</td>
-          <td>{{tenant}}</td>
-          <td>{{owner}}</td>
-          <td><code class="sp-code-inline">{{cron}}</code> {{timezone}}{{#if window}}<br><span class="sp-u-text-tertiary">{{window}}</span>{{/if}}<br><span class="sp-u-text-tertiary">overlap: {{overlap}}</span></td>
-          <td>{{> components/badge tone=state_tone text=state}}</td>
-          <td class="sp-col-date">{{next_fire}}</td>
-          <td class="sp-col-date">{{last_fired}}<br>{{> components/badge tone=last_tone text=last_state}}{{#if last_error}}<br><span class="sp-u-text-tertiary">{{last_error}}</span>{{/if}}</td>
-          <td>{{runs}}</td>
-        </tr>
-        {{/each}}
-      </tbody>
-    {{/components/table}}
+    <div class="sp-u-mt-4">
+    <div class="sp-table">
+      <div class="sp-table__scroll" tabindex="0">
+        <table class="sp-table__el">
+          <caption class="sp-u-sr-only">{{count_label}}</caption>
+          <thead><tr>
+            <th scope="col">Name</th>
+            <th scope="col">Agent</th>
+            <th scope="col">Owner</th>
+            <th scope="col">Kind</th>
+            <th scope="col">Next fire</th>
+            <th scope="col">Last result</th>
+            <th scope="col">Paused reason</th>
+            <th scope="col" class="sp-table__cell--num">Runs</th>
+          </tr></thead>
+          <tbody>
+            {{#each rows}}
+            <tr>
+              <td class="sp-table__cell--stacked"><span class="sp-table__cell--primary">{{name}}</span><span class="sp-table__cell--secondary sp-u-mono" title="{{schedule_id}}">{{short_id}} · {{tenant}}</span></td>
+              <td>{{#if agent_href}}<a class="sp-chip sp-chip--tag" href="{{agent_href}}">{{agent}}</a>{{else}}<span class="sp-table__cell--muted">{{agent}}</span>{{/if}}</td>
+              <td>{{owner}}</td>
+              <td class="sp-table__cell--stacked"><span class="sp-table__cell--primary">{{kind}}</span><span class="sp-table__cell--secondary">{{kind_detail}}</span>{{#if window}}<span class="sp-table__cell--secondary">{{window}}</span>{{/if}}</td>
+              <td class="sp-table__cell--date">{{next_fire}}</td>
+              <td><span title="{{last_fired}}{{#if last_error}} · {{last_error}}{{/if}}">{{> components/badge tone=last_tone text=last_state}}</span></td>
+              <td>{{#if paused_reason}}<span class="sp-table__cell--stacked"><span class="sp-table__cell--primary">{{paused_reason}}</span>{{#if paused_detail}}<span class="sp-table__cell--secondary">{{paused_detail}}</span>{{/if}}</span>{{else}}{{#if (eq state "active")}}<span class="sp-table__cell--muted">—</span>{{else}}{{> components/badge tone=state_tone text=state}}{{/if}}{{/if}}</td>
+              <td class="sp-table__cell--num"><a class="sp-table__link" href="{{runs_href}}">{{runs}}</a></td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+      {{> farm/pager pager}}
+    </div>
+    </div>
     {{else}}
     {{#if loaded}}
-    {{> components/empty-state heading="No schedules" message="farm-api has no schedules to show."}}
+    {{> components/empty-state heading="No schedules" message="No schedule matches these filters."}}
     {{else}}
     {{> components/empty-state heading="Schedules unavailable" message="The farm could not be read; the notice above says why."}}
     {{/if}}

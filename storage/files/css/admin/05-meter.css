@@ -13,7 +13,11 @@
    which is how the same partial wore two widths and two radii. It is a shared partial
    (components/share-bar), so it lives in the kit and both pages render it (decision 15, G74). */
 
+/* The share is set on the bar itself (components/share-bar writes `--sp-share-pct` on this element)
+   and the fill inherits it. The default lives here, never on the fill: a declaration on the fill
+   outranked the inherited value, so every bar was drawn empty. */
 .sp-share-bar {
+    --sp-share-pct: 0%;
     display: inline-block;
     inline-size: 5.625rem;
     block-size: var(--sp-space-15);
@@ -24,7 +28,6 @@
 }
 
 .sp-share-bar__fill {
-    --sp-share-pct: 0%;
     display: block;
     block-size: 100%;
     inline-size: var(--sp-share-pct);

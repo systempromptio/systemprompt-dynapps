@@ -44,7 +44,7 @@ async fn dashboard_summarises_every_tenant_and_links_every_view() -> TestResult 
     assert!(page.has("Agents"));
     assert!(page.has("Schedules"));
     assert!(page.has("Credentials"));
-    assert!(page.has("3 active"), "schedules note");
+    assert!(page.has("4 active"), "schedules note");
     assert!(page.has("succeeded"));
     assert!(page.has(r#"<option value="" selected>All tenants</option>"#));
     assert!(page.has(r#"<option value="lab-b">"#));
@@ -74,10 +74,10 @@ async fn dashboard_counts_are_the_counts_of_each_list() -> TestResult {
     // Tenants, Agents, Schedules, Credentials, Cost, then the tasks of the
     // period (total, then one tile per state).
     for (uri, expected) in [
-        ("/farm", ["2", "4", "4", "10", "$6.00", "6", "6"]),
+        ("/farm", ["2", "4", "5", "10", "$6.00", "6", "6"]),
         (
             "/farm?tenant=dynapps-internal",
-            ["2", "3", "3", "9", "$2.00", "5", "5"],
+            ["2", "3", "4", "9", "$2.00", "5", "5"],
         ),
         (
             "/farm?tenant=lab-b",
@@ -281,13 +281,16 @@ async fn tenant_selector_reloads_on_change_and_keeps_a_no_js_button() -> TestRes
         let page = get_page(fixed_api(&farm.base, TOKEN), uri, true).await?;
         assert_eq!(page.status, StatusCode::OK, "{uri}");
         assert!(
-            page.has("data-autosubmit"),
-            "{uri}: select must auto-submit"
+            page.has("data-autosubmit") || page.has("data-filter-ribbon"),
+            "{uri}: the tenant must be pickable"
         );
         assert!(
             page.has("/js/pages/admin-farm.js"),
             "{uri}: the page script is not loaded"
         );
+        if !page.has("data-autosubmit") {
+            continue;
+        }
         // The button is only for readers without JS.
         assert!(
             page.has("<noscript>"),

@@ -11,12 +11,12 @@ use super::views::{ScopeLinkView, SkillsPageContext};
 use super::{SkillsQuery, SkillsTab};
 use crate::handlers::ssr::analysis::help::skills_help;
 use crate::handlers::ssr::analysis::reports::banner::ReportBannerView;
-use crate::handlers::ssr::analysis::ribbon::{RibbonGroupView, RibbonView};
 use crate::repositories::analysis::skills::{MarketplaceAdoptionRow, SkillFactRow, SkillSort};
 use systemprompt_web_admin_core::catalog_index::inventory_index::{
     InventoryIndex, MarketplaceAudience,
 };
 use systemprompt_web_admin_core::ssr::analysis_urls::ANALYSIS_SKILLS_URL;
+use systemprompt_web_admin_core::ssr::types::ribbon::{RibbonGroupView, RibbonView};
 use systemprompt_web_admin_core::ssr::types::tabs::TabLinkView;
 
 pub(super) struct SkillsRead<'a> {

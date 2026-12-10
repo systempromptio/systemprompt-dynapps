@@ -38,6 +38,10 @@ pub struct TaskList {
     pub items: Vec<TaskOut>,
     #[serde(default)]
     pub next_cursor: Option<String>,
+    #[serde(default)]
+    pub total: Option<i64>,
+    #[serde(default)]
+    pub total_capped: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -56,6 +60,8 @@ pub struct TaskOut {
     pub failure_reason: Option<String>,
     #[serde(default)]
     pub origin: Option<String>,
+    #[serde(default)]
+    pub schedule_id: Option<String>,
     #[serde(default)]
     pub owner: Option<String>,
     #[serde(default)]
@@ -209,89 +215,7 @@ pub struct AgentCapabilities {
     pub denied_tools: Vec<String>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
-pub struct ScheduleList {
-    #[serde(default)]
-    pub items: Vec<ScheduleOut>,
-}
-
-/// A schedule (`routers/schedules.py`). The stored `task` body is not modelled
-/// except for the agent it names: it carries the prompt.
-#[derive(Debug, Clone, Default, Deserialize)]
-pub struct ScheduleOut {
-    pub schedule_id: String,
-    #[serde(default)]
-    pub tenant: Option<String>,
-    #[serde(default)]
-    pub owner: Option<String>,
-    #[serde(default)]
-    pub task: Option<ScheduleTask>,
-    #[serde(default)]
-    pub recurrence: Option<Recurrence>,
-    #[serde(default)]
-    pub overlap: Option<String>,
-    #[serde(default)]
-    pub state: String,
-    #[serde(default)]
-    pub next_fire_at: Option<String>,
-    #[serde(default)]
-    pub missed_runs: Option<i64>,
-    #[serde(default)]
-    pub runs_count: Option<i64>,
-    #[serde(default)]
-    pub last_fired_at: Option<String>,
-    #[serde(default)]
-    pub last_fire_state: Option<String>,
-    #[serde(default)]
-    pub last_fire_error: Option<String>,
-}
-
-#[derive(Debug, Clone, Default, Deserialize)]
-pub struct ScheduleTask {
-    #[serde(default, rename = "agent_id")]
-    pub agent: Option<String>,
-    #[serde(default)]
-    pub scope: Option<String>,
-}
-
-#[derive(Debug, Clone, Default, Deserialize)]
-pub struct Recurrence {
-    #[serde(default)]
-    pub cron: String,
-    #[serde(default)]
-    pub timezone: Option<String>,
-    #[serde(default)]
-    pub ends_at: Option<String>,
-    #[serde(default)]
-    pub max_runs: Option<i64>,
-}
-
-#[derive(Debug, Clone, Default, Deserialize)]
-pub struct CredentialList {
-    #[serde(default)]
-    pub items: Vec<CredentialOut>,
-}
-
-/// A credential's metadata.
-///
-/// By design there is no field for a value, the fingerprint or the free-form
-/// metadata: whatever farm-api sends beyond these is dropped on
-/// deserialisation and so can never reach a page.
-#[derive(Debug, Clone, Default, Deserialize)]
-pub struct CredentialOut {
-    pub name: String,
-    #[serde(default)]
-    pub scope: Option<String>,
-    #[serde(default, rename = "type")]
-    pub kind: Option<String>,
-    #[serde(default)]
-    pub tenant: Option<String>,
-    #[serde(default)]
-    pub description: Option<String>,
-    #[serde(default)]
-    pub expires_at: Option<String>,
-    #[serde(default)]
-    pub created_at: Option<String>,
-    #[serde(default)]
-    pub updated_at: Option<String>,
-}
+pub use crate::models_lists::{
+    CredentialList, CredentialOut, GatewaySessionList, GatewaySessionOut, Recurrence, ScheduleList,
+    ScheduleOut, ScheduleTask, ScheduleTrigger,
+};

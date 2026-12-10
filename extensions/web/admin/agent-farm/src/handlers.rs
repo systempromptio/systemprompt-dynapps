@@ -1,4 +1,4 @@
-//! What every Farm page shares, and the Tasks list.
+//! What every Farm page shares.
 //!
 //! The pages are open to every signed-in person and read-only: each reads
 //! farm-api through [`FarmFor`], the client bound to the person looking, so
@@ -9,17 +9,12 @@
 
 use std::collections::HashMap;
 
-use axum::Extension;
-use axum::extract::{FromRequestParts, Query};
+use axum::extract::FromRequestParts;
 use axum::http::StatusCode;
 use axum::http::request::Parts;
-use axum::response::Response;
 use serde::Deserialize;
-use systemprompt_web_admin_core::error::AdminHtmlResult;
 use systemprompt_web_admin_core::extension_services::ExtensionServices;
 use systemprompt_web_admin_core::ssr::faults::Faults;
-use systemprompt_web_admin_core::ssr::helpers::{Viewer, render_page_with_faults};
-use systemprompt_web_admin_core::ssr::page::Page;
 use systemprompt_web_admin_core::types::UserContext;
 
 use crate::client::{ALL_TENANTS, FarmApi, FarmApiError, ViewerRequest, is_all_tenants};
@@ -27,7 +22,6 @@ pub use crate::handlers_task::{TaskRead, read_sp, read_task, result_or_fault, ta
 use crate::models::{TaskList, TenantRef, WhoAmI};
 use crate::sp::{SharedSp, TaskLink};
 use crate::usage;
-use crate::views::{self, TasksInput};
 
 pub const SP_FAULT: &str = "Systemprompt usage";
 const LEGACY_ALL: &str = "all";
@@ -53,7 +47,7 @@ impl TenantQuery {
             .map_or_else(|| ALL_TENANTS.to_owned(), ToOwned::to_owned)
     }
 
-    fn cursor(&self) -> Option<&str> {
+    pub fn cursor(&self) -> Option<&str> {
         self.cursor
             .as_deref()
             .map(str::trim)
@@ -162,7 +156,7 @@ pub async fn scope(api: &mut FarmApi, query: &TenantQuery) -> Scope {
     }
 }
 
-async fn page_costs(
+pub async fn page_costs(
     sp: &SharedSp,
     list: Option<&TaskList>,
     faults: &mut Faults,
@@ -199,39 +193,4 @@ pub fn or_fault<T>(
             None
         },
     }
-}
-
-pub async fn tasks_page(
-    shell: Page,
-    FarmFor(mut api): FarmFor,
-    Extension(sp): Extension<SharedSp>,
-    Query(query): Query<TenantQuery>,
-) -> AdminHtmlResult<Response> {
-    let mut s = scope(&mut api, &query).await;
-    let list = if s.ready {
-        match api.list_tasks(&s.tenant, query.cursor()).await {
-            Ok(list) => Some(list),
-            Err(e) => {
-                s.faults.record("Tasks", &e);
-                None
-            },
-        }
-    } else {
-        None
-    };
-    let costs = page_costs(&sp, list.as_ref(), &mut s.faults).await;
-    let ctx = views::tasks_page(&TasksInput {
-        tenant: &s.tenant,
-        tenants: &s.tenants,
-        cursor: query.cursor(),
-        list: list.as_ref(),
-        costs: costs.as_ref(),
-    });
-    Ok(render_page_with_faults(
-        &shell.engine,
-        "farm-tasks",
-        &ctx,
-        Viewer::new(&shell.user, &shell.marketplace),
-        &s.faults,
-    ))
 }

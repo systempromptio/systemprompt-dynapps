@@ -15,6 +15,7 @@
 
 mod error;
 mod ids;
+mod lists;
 mod token;
 mod viewer;
 
@@ -28,13 +29,11 @@ use systemprompt::models::net::{LoopbackPolicy, validate_outbound_url};
 pub use self::error::{FarmApiError, status_error};
 use self::ids::task_path;
 pub use self::ids::{is_agent_slug, is_task_id};
+pub use self::lists::{CredentialFilter, ScheduleFilter, TaskFilter};
 use self::token::Token;
 pub use self::viewer::{SignedIdentity, ViewerRequest, ViewerTokenError, ViewerTokens};
 use crate::config::FarmConfig;
-use crate::models::{
-    AgentList, AgentOut, CredentialList, ScheduleList, TaskList, TaskLogs, TaskOut, TaskResult,
-    WhoAmI,
-};
+use crate::models::{TaskLogs, TaskOut, TaskResult, WhoAmI};
 
 pub const ALL_TENANTS: &str = "*";
 
@@ -52,6 +51,7 @@ pub fn is_all_tenants(tenant: &str) -> bool {
 const HTTP_TIMEOUT: Duration = Duration::from_secs(10);
 pub const PAGE_SIZE: u32 = 50;
 pub const COST_PAGE_SIZE: u32 = 100;
+pub const SESSIONS_PAGE_SIZE: u32 = 1000;
 pub const TAIL_LINES: u32 = 200;
 pub const READS_DEPARTMENT: &str = "department";
 const VIEW_MEMBERS: &str = "members";
@@ -173,73 +173,6 @@ impl FarmApi {
 
     pub async fn whoami(&self) -> Result<WhoAmI, FarmApiError> {
         self.get("/whoami", &[]).await
-    }
-
-    pub async fn list_tasks(
-        &self,
-        tenant: &str,
-        cursor: Option<&str>,
-    ) -> Result<TaskList, FarmApiError> {
-        let limit = PAGE_SIZE.to_string();
-        let mut query = vec![("tenant", tenant), ("limit", limit.as_str())];
-        if let Some(cursor) = cursor {
-            query.push(("cursor", cursor));
-        }
-        query.extend(self.view());
-        self.get("/tasks", &query).await
-    }
-
-    pub async fn list_tasks_between(
-        &self,
-        tenant: &str,
-        since: &str,
-        until: &str,
-        cursor: Option<&str>,
-    ) -> Result<TaskList, FarmApiError> {
-        let limit = COST_PAGE_SIZE.to_string();
-        let mut query = vec![
-            ("tenant", tenant),
-            ("limit", limit.as_str()),
-            ("since", since),
-            ("until", until),
-        ];
-        if let Some(cursor) = cursor {
-            query.push(("cursor", cursor));
-        }
-        query.extend(self.view());
-        self.get("/tasks", &query).await
-    }
-
-    pub async fn list_agents(&self, tenant: &str) -> Result<AgentList, FarmApiError> {
-        let mut query = vec![("tenant", tenant)];
-        query.extend(self.view());
-        self.get("/agents", &query).await
-    }
-
-    pub async fn get_agent(&self, tenant: &str, slug: &str) -> Result<AgentOut, FarmApiError> {
-        if !is_agent_slug(slug) {
-            return Err(FarmApiError::BadSlug(slug.to_owned()));
-        }
-        self.get(&format!("/agents/{slug}"), &[("tenant", tenant)])
-            .await
-    }
-
-    pub async fn list_schedules(&self, tenant: &str) -> Result<ScheduleList, FarmApiError> {
-        let mut query = vec![("tenant", tenant)];
-        query.extend(self.view());
-        self.get("/schedules", &query).await
-    }
-
-    pub async fn list_credentials(
-        &self,
-        tenant: &str,
-        scope: &str,
-    ) -> Result<CredentialList, FarmApiError> {
-        let mut query = vec![("tenant", tenant), ("scope", scope)];
-        if self.inner.as_ref().is_some_and(|i| i.credentials_all) {
-            query.push(("owner", OWNER_ALL));
-        }
-        self.get("/credentials", &query).await
     }
 
     pub async fn get_task(&self, tenant: &str, id: &str) -> Result<TaskOut, FarmApiError> {

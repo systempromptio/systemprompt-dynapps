@@ -8,7 +8,6 @@ use super::query::{Lens, ToolsQuery};
 use super::ribbon::ribbon;
 use super::rows::{ToolActivityRowView, kind_icon, kind_label, tool_row};
 use crate::handlers::ssr::analysis::help::HelpView;
-use crate::handlers::ssr::analysis::ribbon::RibbonView;
 use systemprompt_web_admin_core::repositories::tool_activity::{
     ToolActivityResult, ToolBreakdownBy, ToolBucketRow, ToolSort,
 };
@@ -18,6 +17,7 @@ use systemprompt_web_admin_core::ssr::list_view::{
 };
 use systemprompt_web_admin_core::ssr::tone::{deny_tone, error_rate_tone, latency_tone, percent};
 use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
+use systemprompt_web_admin_core::ssr::types::ribbon::RibbonView;
 use systemprompt_web_admin_core::ssr::types::svg_line::SvgLineChartView;
 use systemprompt_web_admin_core::ssr::types::table::SortHeaderView;
 use systemprompt_web_admin_core::ssr::types::tabs::TabLinkView;

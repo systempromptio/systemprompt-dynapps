@@ -1,7 +1,7 @@
 //! The Cost page's period: the query, its parsing and the instants farm-api is
 //! asked for.
 
-use chrono::{Duration, NaiveDate};
+use chrono::{Datelike, Duration, NaiveDate};
 use serde::Deserialize;
 
 pub const DEFAULT_DAYS: i64 = 7;
@@ -11,9 +11,19 @@ pub struct CostQuery {
     #[serde(default)]
     pub tenant: Option<String>,
     #[serde(default)]
+    pub window: Option<String>,
+    #[serde(default)]
     pub from: Option<String>,
     #[serde(default)]
     pub to: Option<String>,
+    #[serde(default)]
+    pub owner: Option<String>,
+    #[serde(default)]
+    pub agent: Option<String>,
+    #[serde(default)]
+    pub by: Option<String>,
+    #[serde(default)]
+    pub all: Option<String>,
 }
 
 pub fn clean(value: Option<&String>) -> Option<&str> {
@@ -64,4 +74,26 @@ pub fn resolve_range(from: Option<&str>, to: Option<&str>, today: NaiveDate) -> 
         };
     }
     DayRange { from, to, notes }
+}
+
+pub fn range_for(
+    window: Option<&str>,
+    from: Option<&str>,
+    to: Option<&str>,
+    today: NaiveDate,
+) -> DayRange {
+    if from.is_some() || to.is_some() {
+        return resolve_range(from, to, today);
+    }
+    let from = match window {
+        Some("30d") => today - Duration::days(29),
+        Some("90d") => today - Duration::days(89),
+        Some("month") => today.with_day(1).unwrap_or(today),
+        _ => today - Duration::days(DEFAULT_DAYS - 1),
+    };
+    DayRange {
+        from,
+        to: today,
+        notes: Vec::new(),
+    }
 }

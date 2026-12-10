@@ -20,7 +20,7 @@ use systemprompt_web_admin_core::extension_boot::ExtensionBoot;
 use crate::client::{FarmApi, SignedIdentity};
 use crate::config::FarmConfig;
 use crate::sp::{PgSpUsage, SharedSp};
-use crate::{agents, cost, credentials, dashboard, handlers, schedules, tenants};
+use crate::{agents, cost, credentials, dashboard, handlers, schedules, tasks_list, tenants};
 
 const NEW_ROOT: &str = "/admin/farm";
 
@@ -55,7 +55,7 @@ pub fn routes_with<S: Clone + Send + Sync + 'static>(api: FarmApi, sp: SharedSp)
     Router::new()
         .route("/farm", get(dashboard::dashboard_page))
         .route("/farm/tenants", get(tenants::tenants_page))
-        .route("/farm/tasks", get(handlers::tasks_page))
+        .route("/farm/tasks", get(tasks_list::tasks_page))
         .route("/farm/tasks/{task_id}", get(handlers::task_page))
         .route("/farm/agents", get(agents::agents_page))
         .route("/farm/agents/{slug}", get(agents::agent_page))
