@@ -11,7 +11,7 @@ use crate::models::{AgentHistory, AgentList};
 pub struct AgentFilter {
     pub scope: Option<String>,
     pub shared: Option<bool>,
-    pub owner: Option<String>,
+    pub created_by: Option<String>,
     pub model: Option<String>,
     pub image: Option<String>,
     pub has_schedule: Option<bool>,
@@ -40,7 +40,7 @@ impl FarmApi {
         owned.extend(pairs(&[
             ("scope", filter.scope.as_deref()),
             ("shared", flag(filter.shared)),
-            ("owner", filter.owner.as_deref()),
+            ("created_by", filter.created_by.as_deref()),
             ("model", filter.model.as_deref()),
             ("image", filter.image.as_deref()),
             ("has_schedule", flag(filter.has_schedule)),

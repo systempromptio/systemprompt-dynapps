@@ -1,9 +1,9 @@
 //! Agents: the catalogue, narrowed by farm-api, and one agent's page.
 //!
-//! The list sends every filter to `GET /agents` (scope, shared, owner, model,
-//! image, has a schedule, text) and pages by cursor. Each agent's window (runs,
-//! success, last run, spend) is grouped from the window's light listing, read
-//! once for the page; schedules per agent come from farm-api's
+//! The list sends every filter to `GET /agents` (scope, shared, created_by,
+//! model, image, has a schedule, text) and pages by cursor. Each agent's window
+//! (runs, success, last run, spend) is grouped from the window's light listing,
+//! read once for the page; schedules per agent come from farm-api's
 //! `schedules_count` or, from a farm-api without it, from one schedules list.
 //! Credentials, MCP servers and environment variables appear by name only
 //! (farm-api sends no values); a personal agent's instructions are never
@@ -53,7 +53,7 @@ pub struct AgentsQuery {
     #[serde(default)]
     pub scope: Option<String>,
     #[serde(default)]
-    pub owner: Option<String>,
+    pub created_by: Option<String>,
     #[serde(default)]
     pub model: Option<String>,
     #[serde(default)]
@@ -76,7 +76,7 @@ impl AgentsQuery {
                 ("tenant", self.tenant.as_deref()),
                 ("window", self.window.as_deref()),
                 ("scope", self.scope.as_deref()),
-                ("owner", self.owner.as_deref()),
+                ("created_by", self.created_by.as_deref()),
                 ("model", self.model.as_deref()),
                 ("image", self.image.as_deref()),
                 ("has_schedule", self.has_schedule.as_deref()),
@@ -106,7 +106,7 @@ pub fn agent_filter(state: &UrlState, scope: &str, cursor: Option<&str>) -> Agen
     AgentFilter {
         scope: scope.map(ToOwned::to_owned),
         shared,
-        owner: owned("owner"),
+        created_by: owned("created_by"),
         model: owned("model"),
         image: owned("image").filter(|i| ["default", "custom"].contains(&i.as_str())),
         has_schedule: flag(state.get("has_schedule")),
