@@ -262,6 +262,18 @@ fn tasks_ribbon(input: &TasksInput<'_>, rows: &[TaskRowView]) -> RibbonView {
     ribbon
 }
 
+pub fn thousands(n: i64) -> String {
+    let digits = n.abs().to_string();
+    let mut out = String::new();
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    if n < 0 { format!("-{out}") } else { out }
+}
+
 pub fn tasks_page(input: &TasksInput<'_>) -> TasksPageContext {
     let state = input.state;
     let rows = page_rows(input);
@@ -270,7 +282,7 @@ pub fn tasks_page(input: &TasksInput<'_>) -> TasksPageContext {
     let capped = input.list.is_some_and(|l| l.total_capped);
     let next = input.list.and_then(|l| l.next_cursor.as_deref());
     let count_label = match total {
-        Some(t) if capped => format!("more than {t} tasks"),
+        Some(t) if capped => format!("{}+ tasks", thousands(t)),
         Some(t) => format!("{t} tasks"),
         None => format!("{} tasks on this page", rows.len()),
     };

@@ -70,6 +70,9 @@ pub(crate) enum Mode {
     Lead,
     // whoami says the caller reads only their own and shared rows.
     Own,
+    // whoami says the caller is a tenant admin, with its tenant's quotas at the
+    // top level.
+    Admin,
     // farm-api before the list filters: several credential scopes at once are
     // a 422 and there is no light task listing (404).
     OldFarm,
@@ -134,6 +137,7 @@ async fn whoami(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Res
     let body = match s.mode {
         Mode::Lead => "whoami_lead.json",
         Mode::Own => "whoami_own.json",
+        Mode::Admin => "whoami_admin.json",
         _ => "whoami_platform.json",
     };
     record(&s, &uri, &headers).unwrap_or_else(|| json(StatusCode::OK, body))

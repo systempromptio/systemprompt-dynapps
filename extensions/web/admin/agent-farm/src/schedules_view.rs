@@ -131,6 +131,7 @@ pub fn schedule_row(s: &ScheduleOut, filter: &str) -> ScheduleRowView {
                 opt_text(t.event.as_deref())
             ),
         ),
+        None if s.recurrence.is_none() => ("manual", "fired by hand only".to_owned()),
         None => (
             "cron",
             format!("{} {}", rec.cron, rec.timezone.clone().unwrap_or_default())

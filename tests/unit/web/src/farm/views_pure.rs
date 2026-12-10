@@ -171,3 +171,25 @@ fn runs_as_is_flagged_only_when_it_is_not_who_launched_it() {
     assert_eq!(service.launched_by, "ana@example.invalid");
     assert_eq!(service.run_as, "svc@example.invalid");
 }
+
+#[test]
+fn a_capped_total_reads_as_at_least_ten_thousand() {
+    let list = TaskList {
+        items: Vec::new(),
+        next_cursor: None,
+        total: Some(10_000),
+        total_capped: true,
+    };
+    let state = UrlState::new("/admin/farm/tasks", &[]);
+    let ctx = tasks_page(&TasksInput {
+        state: &state,
+        tenant: "*",
+        tenants: &[],
+        list: Some(&list),
+        costs: None,
+        agents: &[],
+        schedules: &[],
+        page: 1,
+    });
+    assert_eq!(ctx.count_label, "10,000+ tasks");
+}

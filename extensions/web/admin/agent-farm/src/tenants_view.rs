@@ -185,7 +185,11 @@ fn row(
             .count()
     });
     let name = t.name.clone().filter(|n| !n.is_empty() && n != slug);
-    let quotas = t.quotas.as_ref().filter(|_| capacity);
+    let own = input
+        .who
+        .filter(|w| w.tenant == slug)
+        .and_then(|w| w.quotas.as_ref());
+    let quotas = t.quotas.as_ref().or(own).filter(|_| capacity);
     let running = live("running");
     let queued = live("queued");
     let (now_tone, now_text, now_note) = now_badge(running, queued);

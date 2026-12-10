@@ -87,6 +87,23 @@ async fn nobody_else_sees_a_capacity_figure_even_when_sent() -> TestResult {
     Ok(())
 }
 
+#[tokio::test]
+async fn a_tenant_admin_sees_their_own_tenants_quotas_from_the_top_level() -> TestResult {
+    let farm = fake_farm(Mode::Admin).await?;
+    let page = get_page_as(
+        fixed_api(&farm.base, TOKEN),
+        Arc::new(FakeSp::new(SpMode::Normal)),
+        "/farm/tenants",
+        viewer("admin.one@example.com", false)?,
+    )
+    .await?;
+    assert_eq!(page.status, StatusCode::OK);
+    assert!(page.has("Concurrency"));
+    assert!(page.has("7 of 20"));
+    assert!(page.has("2 of 4"));
+    Ok(())
+}
+
 #[test]
 fn capacity_is_for_a_tenant_admin_or_a_platform_reader() {
     let admin = WhoAmI {

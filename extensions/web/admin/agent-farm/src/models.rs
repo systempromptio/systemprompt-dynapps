@@ -27,6 +27,8 @@ pub struct WhoAmI {
     pub is_admin: bool,
     #[serde(default)]
     pub scopes: Vec<String>,
+    #[serde(default)]
+    pub quotas: Option<TenantQuotas>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -39,13 +41,16 @@ pub struct TenantRef {
 }
 
 /// A tenant's quotas and how much of each is in use. farm-api sends them only
-/// to a tenant admin or a platform reader; every part may be missing.
+/// to a tenant admin (top-level `quotas`, their own tenant) or a platform
+/// reader (`tenants[].quotas`); absent for anybody else.
 #[derive(Debug, Clone, Copy, Default, Deserialize)]
 pub struct TenantQuotas {
     #[serde(default)]
     pub schedules: Option<QuotaUse>,
     #[serde(default)]
     pub concurrent_tasks: Option<QuotaUse>,
+    #[serde(default)]
+    pub tasks_per_hour: Option<QuotaUse>,
 }
 
 #[derive(Debug, Clone, Copy, Default, Deserialize)]
