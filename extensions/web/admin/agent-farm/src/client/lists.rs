@@ -70,7 +70,7 @@ pub struct ScheduleFilter {
     pub cursor: Option<String>,
 }
 
-fn pairs(values: &[(&'static str, Option<&str>)]) -> Vec<(&'static str, String)> {
+pub(super) fn pairs(values: &[(&'static str, Option<&str>)]) -> Vec<(&'static str, String)> {
     values
         .iter()
         .filter_map(|(key, value)| {
@@ -82,7 +82,7 @@ fn pairs(values: &[(&'static str, Option<&str>)]) -> Vec<(&'static str, String)>
         .collect()
 }
 
-fn borrowed<'a>(owned: &'a [(&'static str, String)]) -> Vec<(&'static str, &'a str)> {
+pub(super) fn borrowed<'a>(owned: &'a [(&'static str, String)]) -> Vec<(&'static str, &'a str)> {
     owned.iter().map(|(k, v)| (*k, v.as_str())).collect()
 }
 

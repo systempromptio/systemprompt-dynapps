@@ -1,57 +1,110 @@
 {{!--
-  Farm › Agent: one agent's configuration. Read-only. Credentials, MCP
-  servers and environment variables are shown by name; a personal agent's
-  instructions are private to its owner and are not shown.
+  Farm › Agent: one agent over a window (24h, 7d, 30d). Read-only. Number
+  tiles, its configuration (credentials, MCP servers and environment variables
+  by name only; a personal agent's instructions are never shown), who it is
+  shared with, its schedules, its recent runs and, for whoever farm-api lets
+  read it (a tenant admin, a personal agent's owner, a shared agent's
+  editors), its history. Every link opens the view filtered by this agent.
 --}}
 {{#> layout page_title=title page_id=page}}
     {{#*inline "content"}}
     {{> components/breadcrumbs crumbs=breadcrumbs}}
     {{#if agent}}
     {{#> components/page-header title=title subtitle=agent.description}}
-      {{#*inline "header_meta"}}
-        {{> components/badge tone=agent.scope_tone text=agent.scope}}
-      {{/inline}}
+      {{#*inline "header_meta"}}{{> components/badge tone=agent.scope_tone text=agent.scope}}{{#each meta}}<span>{{this}}</span>{{/each}}{{/inline}}
       {{#*inline "header_actions"}}
-        <a class="sp-btn sp-btn--sm sp-btn--outline" href="{{back_url}}">All agents</a>
+        {{> components/tabs tabs=windows nav_label="Window"}}
+        <a class="sp-btn sp-btn--sm sp-btn--outline" href="{{tasks_href}}">Tasks of this agent</a>
+        <a class="sp-btn sp-btn--sm sp-btn--outline" href="{{cost_href}}">Cost of this agent</a>
       {{/inline}}
     {{/components/page-header}}
 
-    <section class="sp-section" aria-label="Configuration">
-      <h2 class="sp-section__title">Configuration</h2>
-      <dl class="sp-kv-list">
-        {{#each agent.config}}<div class="sp-kv-row"><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}
-      </dl>
+    <section class="sp-section" aria-label="The window">
+    <div class="sp-kpi-grid sp-kpi-grid--compact">{{#each kpis}}{{> components/kpi this}}{{/each}}</div>
+
+    <div class="sp-requests-charts sp-u-mt-4">
+      <div class="sp-requests-charts__panel">
+        {{> components/section title="Configuration"}}
+        <dl class="sp-kv-list">
+          {{#each agent.config}}<div class="sp-kv-row"><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}
+          {{#each agent.limits}}<div class="sp-kv-row"><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}
+          <div class="sp-kv-row"><dt>MCP servers</dt><dd>{{#each agent.mcp_servers}}<span class="sp-chip">{{name}}</span> <code class="sp-code-inline">{{target}}</code> {{else}}<span class="sp-table__cell--muted">none</span>{{/each}}</dd></div>
+          <div class="sp-kv-row"><dt>Credentials</dt><dd>{{#each agent.credentials}}<a class="sp-chip sp-chip--tag" href="{{../credentials_href}}">{{this}}</a> {{else}}<span class="sp-table__cell--muted">none</span>{{/each}}</dd></div>
+          <div class="sp-kv-row"><dt>Environment</dt><dd>{{#each agent.env_credentials}}<code class="sp-code-inline">{{name}}</code> ← <code class="sp-code-inline">{{target}}</code> {{else}}<span class="sp-table__cell--muted">none</span>{{/each}}</dd></div>
+          <div class="sp-kv-row"><dt>Network</dt><dd>{{#each agent.egress}}<code class="sp-code-inline">{{this}}</code> {{else}}<span class="sp-table__cell--muted">none beyond the tenant's policy</span>{{/each}}</dd></div>
+          <div class="sp-kv-row"><dt>Denied tools</dt><dd>{{#each agent.denied_tools}}<code class="sp-code-inline">{{this}}</code> {{else}}<span class="sp-table__cell--muted">none</span>{{/each}}</dd></div>
+        </dl>
+      </div>
+      <div class="sp-requests-charts__panel">
+        {{> components/section title="Sharing"}}
+        <div class="sp-u-flex sp-u-flex-col sp-u-gap-4" role="list" aria-label="Sharing">
+          {{#each members}}
+          <span class="sp-entity-row" role="listitem"><span class="sp-entity-row__icon">{{#if group}}{{> components/icon name="people"}}{{else}}{{> components/icon name="user"}}{{/if}}</span><span class="sp-entity-row__body"><span class="sp-entity-row__name">{{name}}</span><span class="sp-entity-row__meta">{{role}}</span></span></span>
+          {{/each}}
+        </div>
+      </div>
+    </div>
     </section>
 
-    <section class="sp-section" aria-label="Default limits">
-      <h2 class="sp-section__title">Default limits</h2>
-      <dl class="sp-kv-list">
-        {{#each agent.limits}}<div class="sp-kv-row"><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}
-      </dl>
+    <section class="sp-section" aria-label="Schedules">
+    {{#> components/section title="Schedules"}}{{#*inline "section_actions"}}<a class="sp-btn sp-btn--xs sp-btn--outline" href="{{schedules_href}}">All its schedules</a>{{/inline}}{{/components/section}}
+    {{#if schedules}}
+    {{#> components/table caption="Schedules of this agent"}}
+      <thead><tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Owner</th><th scope="col">Next fire</th><th scope="col">Last result</th></tr></thead>
+      <tbody>
+        {{#each schedules}}
+        <tr>
+          <td><a class="sp-table__link" href="{{runs_href}}">{{name}}</a></td>
+          <td>{{kind}} <span class="sp-table__cell--secondary">{{kind_detail}}</span></td>
+          <td>{{owner}}</td>
+          <td class="sp-table__cell--date">{{#if paused_reason}}{{> components/badge tone="warn" text=paused_reason}}{{else}}{{next_fire}}{{/if}}</td>
+          <td>{{> components/badge tone=last_tone text=last_state}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    {{/components/table}}
+    {{else}}
+    {{> components/empty-state heading="No schedules" message="Nothing fires this agent on a schedule or an event."}}
+    {{/if}}
     </section>
 
-    <section class="sp-section" aria-label="Access">
-      <h2 class="sp-section__title">What it may touch</h2>
-      <dl class="sp-kv-list">
-        <div class="sp-kv-row"><dt>Network</dt><dd>{{#each agent.egress}}<code class="sp-code-inline">{{this}}</code> {{else}}<span class="sp-u-text-tertiary">none beyond the tenant's policy</span>{{/each}}</dd></div>
-        <div class="sp-kv-row"><dt>Credentials (names)</dt><dd>{{#each agent.credentials}}<code class="sp-code-inline">{{this}}</code> {{else}}<span class="sp-u-text-tertiary">none</span>{{/each}}</dd></div>
-        <div class="sp-kv-row"><dt>Denied tools</dt><dd>{{#each agent.denied_tools}}<code class="sp-code-inline">{{this}}</code> {{else}}<span class="sp-u-text-tertiary">none</span>{{/each}}</dd></div>
-        <div class="sp-kv-row"><dt>Environment</dt><dd>{{#each agent.env_credentials}}<code class="sp-code-inline">{{name}}</code> ← <code class="sp-code-inline">{{target}}</code> {{else}}<span class="sp-u-text-tertiary">none</span>{{/each}}</dd></div>
-        <div class="sp-kv-row"><dt>MCP servers</dt><dd>{{#each agent.mcp_servers}}<code class="sp-code-inline">{{name}}</code> via <code class="sp-code-inline">{{target}}</code> {{else}}<span class="sp-u-text-tertiary">none</span>{{/each}}</dd></div>
-      </dl>
+    <section class="sp-section" aria-label="Runs and history">
+    <div class="sp-requests-charts">
+      <div class="sp-requests-charts__panel">
+        {{#> components/section title="Recent runs"}}{{#*inline "section_actions"}}<a class="sp-btn sp-btn--xs sp-btn--outline" href="{{tasks_href}}">All its tasks</a>{{/inline}}{{/components/section}}
+        {{#if runs}}
+        <div class="sp-u-flex sp-u-flex-col sp-u-gap-4" role="list" aria-label="Recent runs">
+          {{#each runs}}<a class="sp-entity-row" role="listitem" href="{{href}}"><span class="sp-entity-row__icon">{{> components/icon name=icon}}</span><span class="sp-entity-row__body"><span class="sp-entity-row__name">{{title}}</span><span class="sp-entity-row__meta">{{meta}}</span></span></a>{{/each}}
+        </div>
+        {{else}}
+        {{> components/empty-state heading="No runs" message="This agent has not run yet."}}
+        {{/if}}
+      </div>
+      {{#if history}}
+      <div class="sp-requests-charts__panel">
+        {{> components/section title="History" note="Who changed what and when; never a value."}}
+        <div class="sp-u-flex sp-u-flex-col sp-u-gap-4" role="list" aria-label="History">
+          {{#each history}}<span class="sp-entity-row" role="listitem"><span class="sp-entity-row__icon">{{> components/icon name=icon}}</span><span class="sp-entity-row__body"><span class="sp-entity-row__name">{{title}}</span><span class="sp-entity-row__meta">{{meta}}</span></span></span>{{/each}}
+        </div>
+      </div>
+      {{/if}}
+    </div>
     </section>
 
     <section class="sp-section" aria-label="Instructions">
-      <h2 class="sp-section__title">Instructions</h2>
+      {{> components/section title="Instructions"}}
       {{#if agent.instructions}}
         <pre class="sp-connect__cmd"><code>{{agent.instructions}}</code></pre>
       {{else}}
-        <p class="sp-u-text-tertiary">{{#if agent.instructions_note}}{{agent.instructions_note}}{{else}}This agent has no instructions of its own.{{/if}}</p>
+        <p class="sp-table__cell--muted">{{#if agent.instructions_note}}{{agent.instructions_note}}{{else}}This agent has no instructions of its own, or farm-api does not show them to you.{{/if}}</p>
       {{/if}}
     </section>
     {{else}}
     {{> components/page-header title=title subtitle="This agent could not be loaded; the notice above says why."}}
     <p><a class="sp-btn sp-btn--sm sp-btn--outline" href="{{back_url}}">All agents</a></p>
     {{/if}}
+    {{/inline}}
+    {{#*inline "scripts"}}
+    <script data-cfasync="false" type="module" src="/js/pages/admin-farm.js"></script>
     {{/inline}}
 {{/layout}}

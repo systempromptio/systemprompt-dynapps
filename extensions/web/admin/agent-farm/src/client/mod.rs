@@ -13,6 +13,7 @@
 //! viewer's own. The token only ever travels in the `Authorization`
 //! header: no error, log line or page carries it.
 
+mod agents;
 mod error;
 mod ids;
 mod lists;
@@ -26,6 +27,7 @@ use std::time::Duration;
 use serde::de::DeserializeOwned;
 use systemprompt::models::net::{LoopbackPolicy, validate_outbound_url};
 
+pub use self::agents::AgentFilter;
 pub use self::error::{FarmApiError, status_error};
 use self::ids::task_path;
 pub use self::ids::{is_agent_slug, is_task_id};

@@ -1,55 +1,63 @@
 {{!--
-  Farm › Agents: the agent catalogue of every tenant (or one), read from farm-api.
-  Read-only. Credentials and MCP servers are named on the agent page, never
-  their secrets (farm-api sends none).
+  Farm › Agents: the agent catalogue, narrowed by farm-api (scope, tenant,
+  owner or creator, model, image, whether it has a schedule, text), over a
+  window (24h, 7d, 30d). Read-only. Each row says who owns or edits the agent,
+  what it runs on, its schedules, its last run and its window (runs, success,
+  spend), each linking to the filtered view. Every filter is in the URL, so
+  the footer keeps it.
 --}}
 {{#> layout page_title=title page_id=page}}
     {{#*inline "content"}}
     {{> components/breadcrumbs crumbs=breadcrumbs}}
-    {{> components/page-header title=title subtitle="The agents the Dynapps Farm offers, every tenant mixed unless you pick one: platform, team and personal. Read-only."}}
+    {{#> components/page-header title=title subtitle="The agents of the Dynapps Farm: platform, team, shared and personal. Who owns or edits each, what it runs on, and how its runs went. Read-only."}}
+        {{#*inline "header_meta"}}<span>{{period}}</span><span>{{count_label}}</span>{{/inline}}
+        {{#*inline "header_actions"}}{{> components/tabs tabs=windows nav_label="Window"}}{{/inline}}
+    {{/components/page-header}}
 
     <section class="sp-section" aria-label="Agents">
-    {{#if select.has_tenants}}
-    <form method="get" action="{{select.action}}" class="sp-toolbar">
-        <label class="sp-toolbar__count" for="farm-tenant">Tenant</label>
-        <select id="farm-tenant" name="tenant" class="sp-search-input" data-autosubmit>
-            <option value=""{{#if select.all_selected}} selected{{/if}}>All tenants</option>
-            {{#each select.tenants}}<option value="{{slug}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
-        </select>
-        <noscript><button type="submit" class="sp-btn sp-btn--sm sp-btn--outline">Show</button></noscript>
-    </form>
-    {{/if}}
+    {{> components/tabs tabs=scopes nav_label="Scope"}}
+    <div class="sp-u-mt-4">{{> components/filter-ribbon ribbon}}</div>
 
     {{#if has_rows}}
-    {{#> components/table caption=count_label}}
-      <thead><tr>
-        <th scope="col">Agent</th>
-        <th scope="col">Tenant</th>
-        <th scope="col">Level</th>
-        <th scope="col">Description</th>
-        <th scope="col">Plugin agent</th>
-        <th scope="col">Model</th>
-        <th scope="col">Harness</th>
-        <th scope="col">Workspace</th>
-      </tr></thead>
-      <tbody>
-        {{#each rows}}
-        <tr>
-          <td class="sp-table__cell--primary"><a class="sp-table__link" href="{{href}}">{{slug}}</a></td>
-          <td>{{tenant}}</td>
-          <td>{{> components/badge tone=scope_tone text=scope}}</td>
-          <td>{{description}}</td>
-          <td>{{plugin_agent}}</td>
-          <td>{{model}}</td>
-          <td>{{harness}}</td>
-          <td>{{workspace}}</td>
-        </tr>
-        {{/each}}
-      </tbody>
-    {{/components/table}}
+    <div class="sp-u-mt-4">
+    <div class="sp-table">
+      <div class="sp-table__scroll" tabindex="0">
+        <table class="sp-table__el">
+          <caption class="sp-u-sr-only">{{count_label}}</caption>
+          <thead><tr>
+            <th scope="col">Agent</th>
+            <th scope="col">Scope</th>
+            <th scope="col">Owner / editors</th>
+            <th scope="col">Model · image</th>
+            <th scope="col" class="sp-table__cell--num">Schedules</th>
+            <th scope="col">Last run</th>
+            <th scope="col">Runs · success</th>
+            <th scope="col" class="sp-table__cell--num">Spend</th>
+            <th scope="col">Last change</th>
+          </tr></thead>
+          <tbody>
+            {{#each rows}}
+            <tr>
+              <td class="sp-table__cell--stacked"><a class="sp-table__cell--primary sp-table__link" href="{{href}}"><code class="sp-code-inline">{{slug}}</code></a>{{#if description}}<span class="sp-table__cell--secondary">{{description}}</span>{{/if}}<span class="sp-table__cell--secondary">{{tenant}}</span></td>
+              <td>{{> components/badge tone=scope_tone text=scope}}</td>
+              <td class="sp-table__cell--stacked"><span class="sp-table__cell--primary">{{who}}</span>{{#if who_note}}<span class="sp-table__cell--secondary">{{who_note}}</span>{{/if}}</td>
+              <td class="sp-table__cell--stacked"><span class="sp-chip">{{model}}</span>{{#if custom_image}}<span class="sp-table__cell--secondary"><span class="sp-badge sp-badge--warn sp-badge--nodot">custom image</span></span>{{else}}<span class="sp-table__cell--secondary">default image</span>{{/if}}</td>
+              <td class="sp-table__cell--num"><a class="sp-table__link" href="{{schedules_href}}">{{schedules}}</a></td>
+              <td>{{#if last_state}}{{> components/badge tone=last_tone text=last_state}}<br><span class="sp-table__cell--secondary">{{last_at}}</span>{{else}}<span class="sp-table__cell--muted">no run in the window</span>{{/if}}</td>
+              <td>{{#if runs}}<a class="sp-table__link" href="{{tasks_href}}">{{runs_label}}</a><br>{{> components/share-bar share_pct=success_pct decorative=true}} <span class="sp-share-bar__value">{{success_pct}}%</span>{{else}}<span class="sp-table__cell--muted">—</span>{{/if}}</td>
+              <td class="sp-table__cell--num"><a class="sp-table__link" href="{{spend_href}}">{{spend}}</a></td>
+              <td>{{#if changed}}<span class="sp-table__cell--primary">{{changed}}</span>{{#if changed_by}}<br><span class="sp-table__cell--secondary">by {{changed_by}}</span>{{/if}}{{else}}<span class="sp-table__cell--muted">{{change_note}}</span>{{/if}}</td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+      {{> farm/pager pager}}
+    </div>
+    </div>
     {{else}}
     {{#if loaded}}
-    {{> components/empty-state heading="No agents" message="farm-api lists no agents to show."}}
+    {{> components/empty-state heading="No agents" message="No agent matches these filters."}}
     {{else}}
     {{> components/empty-state heading="Agents unavailable" message="The farm could not be read; the notice above says why."}}
     {{/if}}

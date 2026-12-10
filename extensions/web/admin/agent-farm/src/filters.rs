@@ -29,12 +29,12 @@ pub const PAGE: &str = "page";
 /// The active filters of one list page, in the order their parameters appear.
 #[derive(Debug, Clone)]
 pub struct UrlState {
-    pub base: &'static str,
+    pub base: String,
     pub pairs: Vec<(&'static str, String)>,
 }
 
 impl UrlState {
-    pub fn new(base: &'static str, values: &[(&'static str, Option<&str>)]) -> Self {
+    pub fn new(base: impl Into<String>, values: &[(&'static str, Option<&str>)]) -> Self {
         let pairs = values
             .iter()
             .filter_map(|(k, v)| {
@@ -43,7 +43,10 @@ impl UrlState {
                     .map(|v| (*k, v.to_owned()))
             })
             .collect();
-        Self { base, pairs }
+        Self {
+            base: base.into(),
+            pairs,
+        }
     }
 
     pub fn get(&self, key: &str) -> Option<&str> {
@@ -68,7 +71,7 @@ impl UrlState {
             }
         }
         let borrowed: Vec<(&str, &str)> = pairs.iter().map(|(k, v)| (*k, v.as_str())).collect();
-        href(self.base, &borrowed)
+        href(&self.base, &borrowed)
     }
 
     pub fn without(&self, key: &'static str) -> String {
@@ -154,7 +157,7 @@ pub fn ribbon(
     chips: &[(&'static str, &'static str)],
     kept: &[&str],
 ) -> RibbonView {
-    let mut view = RibbonView::new(state.base, clear).preserve(&state.preserved(kept));
+    let mut view = RibbonView::new(state.base.clone(), clear).preserve(&state.preserved(kept));
     for group in groups {
         view = view.group(group);
     }
