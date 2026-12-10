@@ -187,6 +187,10 @@ pub struct ApiError {
 pub struct AgentList {
     #[serde(default)]
     pub items: Vec<AgentOut>,
+    #[serde(default)]
+    pub next_cursor: Option<String>,
+    #[serde(default)]
+    pub total: Option<i64>,
 }
 
 /// An agent of the catalogue (`routers/agents.py`, `AgentOut`). Secrets never
@@ -228,13 +232,14 @@ pub struct AgentOut {
     pub work_size: Option<String>,
     #[serde(default)]
     pub profile: Option<String>,
-}
-
-/// Who a shared agent is shared with; only its presence is read.
-#[derive(Debug, Clone, Default, Deserialize)]
-pub struct AgentSharing {
     #[serde(default)]
-    pub created_by: Option<String>,
+    pub permission_ceiling: Option<String>,
+    #[serde(default)]
+    pub updated_at: Option<String>,
+    #[serde(default)]
+    pub updated_by: Option<String>,
+    #[serde(default)]
+    pub schedules_count: Option<i64>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -259,3 +264,5 @@ pub use crate::models_lists::{
     CredentialList, CredentialOut, GatewaySessionList, GatewaySessionOut, Recurrence, ScheduleList,
     ScheduleOut, ScheduleTask, ScheduleTrigger,
 };
+
+pub use crate::models_agents::{AgentChange, AgentHistory, AgentSharing, Runners, ShareMember};
