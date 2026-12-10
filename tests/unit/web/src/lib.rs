@@ -234,6 +234,8 @@ mod sso_permissions;
 #[cfg(test)]
 mod sso_policy;
 #[cfg(test)]
+mod stylesheet_integrity;
+#[cfg(test)]
 mod web_extension_providers;
 #[cfg(test)]
 mod web_extension_wiring;
