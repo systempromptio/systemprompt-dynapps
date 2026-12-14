@@ -4,10 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <title>{{default branding.domain "dynapps.es"}} Admin - {{page_title}}</title>
+    <title>{{default branding.domain "dynapps.es"}} Governance - {{page_title}}</title>
+    <link rel="icon" type="image/svg+xml" href="/files/images/icon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/files/images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/files/images/favicon-96x96.png">
+    <link rel="shortcut icon" href="/files/images/favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="/css/core/fonts.css?v={{css_version}}">
     <link rel="stylesheet" href="/css/admin-bundle.css?v={{css_version}}">
     {{#if vendor}}{{> vendor-head}}{{/if}}
@@ -44,7 +48,7 @@
                            role="combobox" aria-autocomplete="list" aria-expanded="false"
                            aria-controls="admin-header-search-list"
                            aria-label="Jump to a trace or request by ID" />
-                    <kbd class="sp-topbar__search-hint" aria-hidden="true">↵</kbd>
+                    <kbd class="sp-topbar__search-hint" aria-hidden="true">&#8984;K</kbd>
                     <span class="sp-topbar__search-status" id="admin-header-search-status" role="status" aria-live="polite"></span>
                     <ul class="sp-topbar__search-list" id="admin-header-search-list" role="listbox" aria-label="Matching ids" hidden></ul>
                     <template id="admin-header-search-item">
@@ -86,7 +90,6 @@
             <div class="sp-notice-region" id="global-limit-warnings" hidden></div>
             <div class="sp-notice-region" id="sp-flash" hidden></div>
             {{> components/unavailable}}
-            {{#if scope_selector}}{{> components/scope-selector}}{{/if}}
             {{> content}}
             {{#if export}}{{> components/export-dialog export}}{{/if}}
             {{#if help}}{{> components/help-dialog help}}{{/if}}

@@ -65,7 +65,7 @@
     padding-block-start: var(--sp-space-2);
     color: var(--sp-accent-text);
     font-size: var(--sp-text-xs);
-    font-weight: 600;
+    font-weight: var(--sp-font-semibold);
 }
 
 .sp-p-connect__section .sp-table__el tbody tr.is-active {

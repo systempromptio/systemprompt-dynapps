@@ -32,7 +32,7 @@
     vertical-align: top;
     max-width: 0;
     font-size: var(--sp-text-sm);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 
 /* Why: a td may never carry a display other than table-cell (06-table-cell.css);
@@ -81,8 +81,9 @@
     border-radius: var(--sp-radius-full);
     font-size: var(--sp-text-xs);
     color: var(--sp-text-secondary);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.9;
+    font-variant-numeric: var(--sp-font-variant-numeric);
+    --sp-tools-pinned-leading: 1.9;
+    line-height: var(--sp-tools-pinned-leading);
 }
 
 .sp-tools-pinned .sp-icon {
@@ -96,6 +97,6 @@
 
 .sp-tools-pinned__widen:hover,
 .sp-tools-pinned__widen:focus-visible {
-    text-decoration: underline;
+    text-decoration: var(--sp-link-decoration);
 }
 }

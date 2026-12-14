@@ -5,6 +5,13 @@
    with its container and every frame stays proportional. */
 
 .sp-deck {
+  /* The filmstrip renders each slide at a fraction of its real size, so its text needs its own
+     scale rather than the UI's: a fixed rem pair for the thumbnail, a container-relative pair
+     for the full-size stage, which is why the stage pair stays in cqi rather than becoming rem. */
+  --sp-deck-thumb-text: 0.3rem;
+  --sp-deck-thumb-title: 0.45rem;
+  --sp-deck-stage-text: 2.4cqi;
+  --sp-deck-stage-title: 4cqi;
   display: grid;
   grid-template-columns: 12rem 1fr;
   min-block-size: 100%;
@@ -30,7 +37,7 @@
   cursor: pointer;
 }
 
-.sp-deck-film__item:focus-visible { outline: 2px solid var(--sp-office-slides); outline-offset: 2px; }
+.sp-deck-film__item:focus-visible { outline: 2px solid var(--sp-office-slides); outline-offset: var(--sp-focus-ring-offset); }
 .sp-deck-film__number { color: var(--sp-doc-muted); font-size: var(--sp-text-xs); }
 
 .sp-deck-film__card {
@@ -56,8 +63,8 @@
   overflow: hidden;
 }
 
-.sp-deck-film__shape { color: var(--sp-doc-ink); font-size: 0.3rem; white-space: pre-line; }
-.sp-deck-film__shape--title { font-size: 0.45rem; font-weight: 600; }
+.sp-deck-film__shape { color: var(--sp-doc-ink); font-size: var(--sp-deck-thumb-text); white-space: pre-line; }
+.sp-deck-film__shape--title { font-size: var(--sp-deck-thumb-title); font-weight: var(--sp-font-bold); }
 
 .sp-deck-desk { display: grid; place-items: center; padding: var(--sp-space-8) var(--sp-space-6); }
 
@@ -72,12 +79,12 @@
   box-shadow: var(--sp-doc-shadow);
 }
 
-.sp-deck-shape { overflow: visible; border: 1px dashed transparent; }
+.sp-deck-shape { --sp-deck-shape-rest: transparent; overflow: visible; border: 1px dashed var(--sp-deck-shape-rest); }
 .sp-deck-shape:hover, .sp-deck-shape:focus-within { border-color: var(--sp-doc-rule); }
 .sp-deck-shape.is-dragging { border-color: var(--sp-office-slides); }
-.sp-deck-shape__text { block-size: 100%; outline: none; font-size: 2.4cqi; overflow: hidden; }
+.sp-deck-shape__text { block-size: 100%; outline: none; font-size: var(--sp-deck-stage-text); overflow: hidden; }
 .sp-deck-shape__text p { margin: 0 0 0.35em; }
-.sp-deck-shape--title .sp-deck-shape__text { font-size: 4cqi; font-weight: 600; }
+.sp-deck-shape--title .sp-deck-shape__text { font-size: var(--sp-deck-stage-title); font-weight: var(--sp-font-bold); }
 
 .sp-deck-shape--locked {
   display: grid;
@@ -91,26 +98,29 @@
 .sp-deck-shape__image { inline-size: 100%; block-size: 100%; object-fit: contain; }
 
 .sp-deck-shape__remove {
+  --sp-deck-icon-leading: 1;
+  --sp-deck-reveal: 1;
   position: absolute;
   inset-block-start: -0.7rem;
   inset-inline-end: -0.7rem;
   inline-size: 1.4rem;
   block-size: 1.4rem;
   border: 1px solid var(--sp-doc-rule);
-  border-radius: 50%;
+  border-radius: var(--sp-radius-full);
   background: var(--sp-doc-paper);
   color: var(--sp-doc-ink);
-  line-height: 1;
+  line-height: var(--sp-deck-icon-leading);
   cursor: pointer;
   opacity: 0;
 }
 
 .sp-deck-shape:hover .sp-deck-shape__remove,
 .sp-deck-shape:focus-within .sp-deck-shape__remove,
-.sp-deck-shape__remove:focus-visible { opacity: 1; }
+.sp-deck-shape__remove:focus-visible { opacity: var(--sp-deck-reveal); }
 
 .sp-deck-shape__grip,
 .sp-deck-shape__corner {
+  --sp-deck-reveal: 1;
   position: absolute;
   background: var(--sp-office-slides);
   opacity: 0;
@@ -120,7 +130,7 @@
 .sp-deck-shape:hover .sp-deck-shape__grip,
 .sp-deck-shape:focus-within .sp-deck-shape__grip,
 .sp-deck-shape:hover .sp-deck-shape__corner,
-.sp-deck-shape:focus-within .sp-deck-shape__corner { opacity: 1; }
+.sp-deck-shape:focus-within .sp-deck-shape__corner { opacity: var(--sp-deck-reveal); }
 
 .sp-deck-shape__grip {
   inset-block-start: calc(-1 * var(--sp-space-2));
@@ -150,6 +160,8 @@
 }
 
 .sp-deck-present {
+  --sp-deck-stage-text: 2.4cqi;
+  --sp-deck-stage-title: 4cqi;
   position: fixed;
   inset: 0;
   z-index: var(--sp-z-modal);
@@ -167,8 +179,8 @@
   color: var(--sp-doc-ink);
 }
 
-.sp-deck-present__shape { font-size: 2.4cqi; }
+.sp-deck-present__shape { font-size: var(--sp-deck-stage-text); }
 .sp-deck-present__shape p { margin: 0 0 0.35em; }
-.sp-deck-present__shape--title { font-size: 4cqi; font-weight: 600; }
+.sp-deck-present__shape--title { font-size: var(--sp-deck-stage-title); font-weight: var(--sp-font-bold); }
 
 }

@@ -1,7 +1,7 @@
 //! The bearer accessor core calls for a person or a service account: it
 //! resolves the caller from the forwarded token and returns a live access
 //! token for the requested provider, spending a service account's credential
-//! only for the purposes its caller header allows.
+//! only for the purposes its token's `purpose` claim allows.
 //!
 //! A grant that must be connected again (the provider refused to refresh it,
 //! or it can no longer be opened) is answered 404, like no grant at all:
@@ -22,13 +22,10 @@ use axum::response::{IntoResponse, Response};
 use sqlx::PgPool;
 use std::sync::Arc;
 use systemprompt::identifiers::UserId;
-use systemprompt_web_admin_core::auth::session::extract_mcp_accessor_user;
+use systemprompt_web_admin_core::auth::session::{
+    extract_mcp_accessor_purpose, extract_mcp_accessor_user,
+};
 use systemprompt_web_admin_core::error::{AdminError, AdminResult};
-
-// Why: core's external-MCP client forwards the run's declared purpose under
-// this header; a service account's credential is spent only for the purposes
-// `machine_credentials::caller` allows.
-const CALLER_HEADER: &str = "x-systemprompt-caller";
 
 pub(crate) async fn token(
     State(pool): State<Arc<PgPool>>,
@@ -46,7 +43,8 @@ pub(crate) async fn token(
     // has no interactive session behind it; the purpose-bound caller check in
     // `broker_token` is that account's trust anchor instead of `live_user`.
     let claimed = extract_mcp_accessor_user(boot.token_authority().as_ref(), &headers)?;
-    let caller = headers.get(CALLER_HEADER).and_then(|v| v.to_str().ok());
+    let purpose = extract_mcp_accessor_purpose(boot.token_authority().as_ref(), &headers)?;
+    let caller = purpose.as_deref();
     if accounts.is_service_account(&claimed.user_id).await? {
         let value = service_account_token(&pool, &deps, &claimed.user_id, provider, caller).await?;
         return Ok(bearer_response(&value));

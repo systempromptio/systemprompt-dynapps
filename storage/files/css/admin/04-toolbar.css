@@ -29,18 +29,38 @@
     min-width: 0;
 }
 
+/* A select or a button beside the search box keeps its own width; only the text box stretches. */
+.sp-toolbar__search select,
+.sp-toolbar__search .sp-btn {
+    flex: 0 0 auto;
+}
+
+/* One row, one height: the search box, every select and the button in a toolbar line up on the
+   same 34px, whatever class each one carries (.sp-search-input pads for a page-wide search box
+   and stood a head taller than the filter selects beside it). */
+.sp-toolbar :is(input[type="search"], input[type="text"], select),
+.sp-toolbar .sp-btn {
+    min-height: var(--sp-control-height-sm);
+    block-size: var(--sp-control-height-sm);
+    padding-block: 0;
+    font-size: var(--sp-text-sm);
+}
+
 .sp-toolbar__filter {
     display: flex;
     align-items: center;
     gap: var(--sp-space-2);
 }
 
+/* G81. A filter's label is the mockup's `.sel` caption: 12.5px grey, sentence case, no tracking.
+   It names the control beside it and nothing more, so it is set in the label tier rather than
+   shouted in capitals. */
 .sp-toolbar__filter-label,
 .sp-toolbar__field-label {
-    font-size: var(--sp-text-2xs);
-    font-weight: var(--sp-font-semibold);
-    letter-spacing: var(--sp-tracking-wide);
-    text-transform: uppercase;
+    font-size: var(--sp-text-sm);
+    font-weight: var(--sp-font-normal);
+    letter-spacing: var(--sp-tracking-normal);
+    text-transform: none;
     color: var(--sp-text-tertiary);
 }
 

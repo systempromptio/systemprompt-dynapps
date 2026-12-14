@@ -11,11 +11,16 @@
     <link rel="stylesheet" href="/css/core/fonts.css?v={{css_version}}">
     <link rel="stylesheet" href="/css/admin-bundle.css?v={{css_version}}">
 </head>
-<body class="sp-device-page">
-    <main class="sp-card sp-device-card">
+<body class="sp-entry-page">
+    <div class="sp-entry-mark" aria-hidden="true">
+        <img src="/files/images/icon.svg" alt="" class="sp-entry-mark__icon">
+    </div>
+
+    <main class="sp-entry-stage">
+    <div class="sp-card sp-entry-card sp-device-card">
         <div class="sp-device-card__brand">
             <img class="sp-device-card__logo" src="/files/images/logo.svg" alt="{{branding.domain}}">
-            <span class="sp-device-card__eyebrow">Device authorisation</span>
+            <span class="sp-badge sp-badge--muted sp-badge--nodot">Device authorisation</span>
         </div>
 
         <h1 class="sp-device-card__title">Authorise a device</h1>
@@ -44,8 +49,8 @@
             Only approve if you started <code>{{#if redirect_host}}sp-bridge-auth{{else}}dynapps-bridge login{{/if}}</code> yourself.
         </p>
 
-        <div class="sp-device-actions">
-            <form method="POST" action="/bridge-auth/device-link/approve" class="sp-device-actions__form">
+        <div id="device-actions" class="sp-device-actions">
+            <form method="POST" action="/bridge-auth/device-link/approve" class="sp-device-actions__form" data-device-form>
                 {{#if redirect}}<input type="hidden" name="redirect" value="{{redirect}}">{{/if}}
                 {{#if ui}}
                 <input type="hidden" name="client_id" value="{{ui.client_id}}">
@@ -57,16 +62,24 @@
                 {{#if replaces}}<input type="hidden" name="replaces" value="{{replaces}}">{{/if}}
                 <button type="submit" class="sp-btn sp-btn--primary">Allow</button>
             </form>
-            <form method="POST" action="/bridge-auth/device-link/deny" class="sp-device-actions__form">
+            <form method="POST" action="/bridge-auth/device-link/deny" class="sp-device-actions__form" data-device-form>
                 {{#if redirect}}<input type="hidden" name="redirect" value="{{redirect}}">{{/if}}
                 <button type="submit" class="sp-btn sp-btn--secondary">Deny</button>
             </form>
         </div>
 
+        <div id="device-waiting" class="sp-loading" hidden aria-live="polite">
+            <div class="sp-spinner" role="status" aria-label="Waiting"></div>
+            <p>Waiting for authorisation&hellip;</p>
+        </div>
+
         <p class="sp-device-footnote">
             Didn't start this? Click Deny and review your active tokens on
-            <a href="/admin/profile">your profile</a>.
+            <a class="sp-login-link" href="/admin/profile">your profile</a>.
         </p>
+    </div>
     </main>
+
+    <script src="/js/device-link-form.js" type="module"></script>
 </body>
 </html>

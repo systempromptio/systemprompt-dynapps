@@ -31,7 +31,10 @@
     height: 18px;
     padding: 0 0.3125rem;
     font-size: var(--sp-text-xs);
-    font-weight: 600;
+    /* G52's counter. 600 is the one weight above 500 the interface keeps, and it keeps it here for
+       the same reason as a monogram: two digits reversed out of violet at 12px need the extra
+       weight to stay legible (G21). */
+    font-weight: var(--sp-font-semibold);
     line-height: 18px;
     text-align: center;
     color: var(--sp-text-on-accent);
@@ -83,7 +86,7 @@
 
 .sp-install-dropdown-title {
     font-size: var(--sp-text-sm);
-    font-weight: 600;
+    font-weight: var(--sp-font-medium);
     color: var(--sp-text-primary);
     margin-bottom: var(--sp-space-2);
 }

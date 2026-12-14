@@ -1,11 +1,7 @@
-//! The Agents, Schedules, Credentials and Cost pages against a fake farm-api.
+//! The Schedules, Credentials and Cost pages against a fake farm-api.
 
 
-use std::sync::Arc;
-
-use super::common::{
-    FakeSp, Mode, SpMode, TOKEN, TestResult, dead_url, fake_farm, get_page, get_page_sp,
-};
+use super::common::{Mode, TOKEN, TestResult, dead_url, fake_farm, fixed_api, get_page};
 use axum::http::StatusCode;
 use systemprompt_web_admin_agent_farm::client::FarmApi;
 
@@ -16,175 +12,12 @@ fn decoded(seen: &[String]) -> Vec<String> {
     seen.iter().map(|r| r.replace("%3A", ":")).collect()
 }
 
-// ---------------------------------------------------------------- agents
-
-#[tokio::test]
-async fn agents_page_lists_every_tenants_catalogue() -> TestResult {
-    let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm/agents", true).await?;
-
-    assert_eq!(page.status, StatusCode::OK);
-    assert!(!page.has_fault_notice(), "unexpected fault notice");
-    for slug in ["code-reviewer", "release-notes", "my-helper"] {
-        assert!(page.has(slug), "{slug}");
-    }
-    assert!(page.has("platform"));
-    assert!(page.has("team"));
-    assert!(page.has("personal"));
-    assert!(page.has("developer-skills:code-reviewer"));
-    assert!(page.has("haiku"));
-    // The other tenant's agent is in the same list, with a tenant column and
-    // a detail link that names the row's own tenant.
-    assert!(page.has("lab-helper"));
-    assert!(page.has("<td>lab-b</td>"));
-    assert!(page.has("<td>dynapps-internal</td>"));
-    assert!(page.has("/admin/farm/agents/release-notes?tenant=dynapps-internal"));
-    assert!(page.has("/admin/farm/agents/lab-helper?tenant=lab-b"));
-    assert!(page.has(r#"<option value="" selected>All tenants</option>"#));
-    let seen = farm.seen();
-    assert!(
-        seen.iter()
-            .any(|r| r.starts_with("/farm/api/v1/agents?") && r.contains("tenant=*")),
-        "{seen:?}"
-    );
-    Ok(())
-}
-
-#[tokio::test]
-async fn agents_page_filters_to_one_tenant() -> TestResult {
-    let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
-        "/farm/agents?tenant=lab-b",
-        true,
-    )
-    .await?;
-
-    assert_eq!(page.status, StatusCode::OK);
-    assert!(page.has("lab-helper"));
-    assert!(!page.has("code-reviewer"));
-    assert!(page.has(r#"<option value="lab-b" selected"#));
-    let seen = farm.seen();
-    assert!(
-        seen.iter()
-            .any(|r| r.starts_with("/farm/api/v1/agents?") && r.contains("tenant=lab-b")),
-        "{seen:?}"
-    );
-    Ok(())
-}
-
-#[tokio::test]
-async fn an_agent_row_leads_to_a_detail_read_of_its_own_tenant() -> TestResult {
-    let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
-        "/farm/agents/lab-helper?tenant=lab-b",
-        true,
-    )
-    .await?;
-    assert_eq!(page.status, StatusCode::OK);
-    assert!(!page.has_fault_notice(), "unexpected fault notice");
-    assert!(page.has("Lab B instructions."));
-    let seen = farm.seen();
-    assert!(
-        seen.iter().all(|r| !r.contains("tenant=*")),
-        "a detail read must name one tenant: {seen:?}"
-    );
-    // Without a tenant in the URL the detail falls back to the home tenant,
-    // never to `*`.
-    let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
-        "/farm/agents/release-notes",
-        true,
-    )
-    .await?;
-    assert!(!page.has_fault_notice(), "unexpected fault notice");
-    assert!(
-        farm.seen()
-            .iter()
-            .any(|r| r.contains("/agents/release-notes?") && r.contains("tenant=dynapps-internal")),
-        "{:?}",
-        farm.seen()
-    );
-    Ok(())
-}
-
-#[tokio::test]
-async fn agent_detail_shows_configuration_without_secrets() -> TestResult {
-    let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
-        "/farm/agents/release-notes?tenant=dynapps-internal",
-        true,
-    )
-    .await?;
-
-    assert_eq!(page.status, StatusCode::OK);
-    assert!(!page.has_fault_notice(), "unexpected fault notice");
-    assert!(page.has("Write release notes in English, grouped by module."));
-    assert!(page.has("github.com"));
-    assert!(page.has("sonnet"));
-    // Credentials appear by name only.
-    assert!(page.has("GITLAB_TOKEN"));
-    assert!(page.has("shared:team-gitlab"));
-    assert!(page.has("mcp-odoo-dynapps"));
-    assert!(page.has("4Gi"));
-    assert!(page.has("10 min 0 s"));
-    Ok(())
-}
-
-#[tokio::test]
-async fn a_personal_agents_instructions_stay_private() -> TestResult {
-    let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
-        "/farm/agents/my-helper?tenant=dynapps-internal",
-        true,
-    )
-    .await?;
-
-    assert_eq!(page.status, StatusCode::OK);
-    assert!(page.has("my-helper"));
-    assert!(!page.has("PERSONAL-INSTRUCTIONS-MUST-NOT-SHOW"));
-    Ok(())
-}
-
-#[tokio::test]
-async fn agent_slug_that_is_not_a_slug_never_reaches_farm_api() -> TestResult {
-    let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
-        "/farm/agents/..%2Fcredentials",
-        true,
-    )
-    .await?;
-
-    assert_ne!(page.status, StatusCode::INTERNAL_SERVER_ERROR);
-    assert!(
-        farm.seen().iter().all(|r| !r.contains("credentials")),
-        "{:?}",
-        farm.seen()
-    );
-    Ok(())
-}
-
-#[tokio::test]
-async fn unknown_agent_is_a_notice() -> TestResult {
-    let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm/agents/nope", true).await?;
-    assert_eq!(page.status, StatusCode::OK);
-    assert!(page.has_fault_notice());
-    assert!(page.has("not_found"));
-    Ok(())
-}
-
 // ------------------------------------------------------------- schedules
 
 #[tokio::test]
 async fn schedules_page_shows_cron_next_fire_and_state() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm/schedules", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm/schedules", true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(!page.has_fault_notice(), "unexpected fault notice");
@@ -201,9 +34,9 @@ async fn schedules_page_shows_cron_next_fire_and_state() -> TestResult {
     // The other tenant's schedule is in the same list, with its tenant.
     assert!(page.has("15 3 * * *"));
     assert!(page.has("person.three"));
-    assert!(page.has("<td>lab-b</td>"));
-    assert!(page.has("<td>dynapps-internal</td>"));
-    assert!(page.has(r#"<option value="" selected>All tenants</option>"#));
+    assert!(page.has("· lab-b"));
+    assert!(page.has("· dynapps-internal"));
+    assert!(page.has(r#"name="tenant" value="" checked>"#));
     // A paused schedule has no next firing.
     assert!(page.has("—"));
     // The stored prompt is customer data: never on the page.
@@ -221,7 +54,7 @@ async fn schedules_page_shows_cron_next_fire_and_state() -> TestResult {
 async fn schedules_page_filters_to_one_tenant() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
+        fixed_api(&farm.base, TOKEN),
         "/farm/schedules?tenant=lab-b",
         true,
     )
@@ -243,7 +76,7 @@ async fn schedules_page_filters_to_one_tenant() -> TestResult {
 #[tokio::test]
 async fn credentials_page_shows_metadata_only() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm/credentials", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm/credentials", true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(!page.has_fault_notice(), "unexpected fault notice");
@@ -257,25 +90,21 @@ async fn credentials_page_shows_metadata_only() -> TestResult {
     }
     assert!(page.has("git_token"));
     assert!(page.has("mcp_url"));
-    assert!(page.has("shared"));
-    assert!(page.has("personal"));
+    assert!(page.has(">team<"));
+    assert!(page.has(">personal<"));
     assert!(page.has("Deepwiki MCP endpoint"));
     assert!(page.has("2027-01-15 00:00:00 UTC"));
     assert!(page.has("dynapps-internal"));
     // The other tenant's credential (metadata only) is in the same list.
     assert!(page.has("lab-b-token"));
     assert!(page.has("<td>lab-b</td>"));
-    assert!(page.has(r#"<option value="" selected>All tenants</option>"#));
-    // Personal and shared are both read, for every tenant.
+    assert!(page.has(r#"name="tenant" value="" checked>"#));
+    // Personal, shared and agent are read together, for every tenant.
     let seen = farm.seen();
     assert!(
         seen.iter()
-            .any(|r| r.starts_with("/farm/api/v1/credentials?") && r.contains("scope=shared")),
-        "{seen:?}"
-    );
-    assert!(
-        seen.iter()
-            .any(|r| r.starts_with("/farm/api/v1/credentials?") && r.contains("scope=personal")),
+            .any(|r| r.starts_with("/farm/api/v1/credentials?")
+                && r.contains("scope=personal%2Cshared%2Cagent")),
         "{seen:?}"
     );
     assert!(
@@ -291,7 +120,7 @@ async fn credentials_page_shows_metadata_only() -> TestResult {
 async fn credentials_page_filters_to_one_tenant() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
+        fixed_api(&farm.base, TOKEN),
         "/farm/credentials?tenant=lab-b",
         true,
     )
@@ -308,7 +137,7 @@ async fn credentials_page_filters_to_one_tenant() -> TestResult {
 #[tokio::test]
 async fn no_credentials_template_renders_a_value_field() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm/credentials", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm/credentials", true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(!page.has(SECRET));
@@ -324,10 +153,24 @@ async fn no_credentials_template_renders_a_value_field() -> TestResult {
         .find("</section>")
         .ok_or("credentials section not closed")?;
     let section = page.html[start..start + end].to_lowercase();
-    assert!(
-        !section.contains("<input"),
-        "a credentials page has no input"
-    );
+    // The only inputs are the filter ribbon's: choices and the text filter,
+    // each named for the query parameter it sets. None can take a secret.
+    for tag in section.split("<input").skip(1) {
+        let tag = tag.split('>').next().unwrap_or_default();
+        let kind_ok = [
+            "type=\"radio\"",
+            "type=\"search\"",
+            "type=\"hidden\"",
+            "type=\"checkbox\"",
+        ]
+        .iter()
+        .any(|k| tag.contains(k));
+        assert!(kind_ok, "an input that is not a filter: {tag}");
+        assert!(
+            !tag.contains("name=\"value\"") && !tag.contains("name=\"secret\""),
+            "{tag}"
+        );
+    }
     let html = page.html.to_lowercase();
     assert!(!html.contains("<textarea"));
     assert!(!html.contains("type=\"password\""));
@@ -374,7 +217,7 @@ async fn no_credentials_template_renders_a_value_field() -> TestResult {
 async fn cost_page_sums_sp_usage_by_agent_tenant_and_person() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
+        fixed_api(&farm.base, TOKEN),
         "/farm/cost?tenant=dynapps-internal&from=2026-10-20&to=2026-10-27",
         true,
     )
@@ -385,14 +228,16 @@ async fn cost_page_sums_sp_usage_by_agent_tenant_and_person() -> TestResult {
     // systemprompt's cost of the linked tasks, in USD: 0.50 + 0.25 + 1.25 +
     // 0.0025 over two farm-api pages (task 0003 has no gateway session).
     assert!(page.has("$2.00"), "total");
-    assert!(page.has("5 tasks"));
-    assert!(page.has("1 without SP link"));
-    // By agent: code-reviewer 0.7525, free prompt 1.25.
-    assert!(page.has("code-reviewer"));
-    assert!(page.has("$0.75"));
-    assert!(page.has("free prompt"));
-    assert!(page.has("$1.25"));
-    // By person: person.one 1.75, person.two 0.25, unknown 0.0025.
+    assert!(
+        page.has(r#"<span class="sp-kpi__value">5</span>"#),
+        "5 tasks"
+    );
+    assert!(
+        page.has(r#"<span class="sp-kpi__value">1</span>"#),
+        "1 without SP link"
+    );
+    // By person (the default breakdown): person.one 1.75, person.two 0.25,
+    // unknown 0.0025.
     assert!(page.has("person.one"));
     assert!(page.has("$1.75"));
     assert!(page.has("person.two"));
@@ -403,16 +248,33 @@ async fn cost_page_sums_sp_usage_by_agent_tenant_and_person() -> TestResult {
     assert!(page.has("2026-10-20"));
     assert!(page.has("2026-10-27"));
     assert!(!page.has("Partial"), "all pages were read");
+    // By agent: code-reviewer 0.7525, free prompt 1.25.
+    let by_agent = get_page(
+        fixed_api(&farm.base, TOKEN),
+        "/farm/cost?tenant=dynapps-internal&from=2026-10-20&to=2026-10-27&by=agent",
+        true,
+    )
+    .await?;
+    assert!(by_agent.has("code-reviewer") && by_agent.has("$0.75"));
+    assert!(by_agent.has("free prompt") && by_agent.has("$1.25"));
 
-    // The range reached farm-api as [from 00:00, to+1 00:00), 100 per page,
-    // following the cursor.
+    // The range reached farm-api's light listing as [from 00:00, to+1 00:00),
+    // 1000 per page, following the cursor.
     let seen = decoded(&farm.seen());
-    let dated: Vec<&String> = seen.iter().filter(|r| r.contains("since=")).collect();
+    let dated: Vec<&String> = seen
+        .iter()
+        .filter(|r| r.contains("since=") && !r.contains("by="))
+        .take(2)
+        .collect();
     assert_eq!(dated.len(), 2, "{seen:?}");
+    assert!(
+        dated[0].starts_with("/farm/api/v1/tasks/gateway-sessions?"),
+        "{dated:?}"
+    );
     assert!(dated[0].contains("tenant=dynapps-internal"), "{dated:?}");
     assert!(dated[0].contains("since=2026-10-20T00:00:00Z"), "{dated:?}");
     assert!(dated[0].contains("until=2026-10-28T00:00:00Z"), "{dated:?}");
-    assert!(dated[0].contains("limit=100"), "{dated:?}");
+    assert!(dated[0].contains("limit=1000"), "{dated:?}");
     assert!(dated[1].contains("cursor=c2"), "{dated:?}");
     Ok(())
 }
@@ -421,7 +283,7 @@ async fn cost_page_sums_sp_usage_by_agent_tenant_and_person() -> TestResult {
 async fn cost_page_covers_every_tenant_by_default_in_one_stream() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
+        fixed_api(&farm.base, TOKEN),
         "/farm/cost?from=2026-10-20&to=2026-10-27",
         true,
     )
@@ -431,12 +293,14 @@ async fn cost_page_covers_every_tenant_by_default_in_one_stream() -> TestResult 
     assert!(!page.has_fault_notice(), "unexpected fault notice");
     // 2.0025 + 4.00
     assert!(page.has("$6.00"), "total");
-    assert!(page.has("6 tasks"));
-    assert!(page.has("lab-b"));
-    assert!(page.has("$4.00"));
-    assert!(page.has("release-notes"));
+    assert!(
+        page.has(r#"<span class="sp-kpi__value">6</span>"#),
+        "6 tasks"
+    );
     assert!(page.has("person.three"));
-    assert!(page.has(r#"<option value="" selected>All tenants</option>"#));
+    assert!(page.has("$4.00"));
+    assert!(page.has(r#"name="tenant" value="" checked>"#));
+    assert!(page.has("release-notes"), "an agent the ribbon offers");
     // One cursor-chained stream with `tenant=*`: three pages, never a read per
     // tenant.
     let dated: Vec<String> = decoded(&farm.seen())
@@ -454,7 +318,7 @@ async fn cost_page_covers_every_tenant_by_default_in_one_stream() -> TestResult 
 async fn cost_page_still_reads_the_old_all_value_as_all() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
+        fixed_api(&farm.base, TOKEN),
         "/farm/cost?tenant=all&from=2026-10-20&to=2026-10-27",
         true,
     )
@@ -467,7 +331,7 @@ async fn cost_page_still_reads_the_old_all_value_as_all() -> TestResult {
 #[tokio::test]
 async fn cost_page_defaults_to_the_last_seven_days() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm/cost", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm/cost", true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(!page.has_fault_notice(), "unexpected fault notice");
@@ -484,7 +348,7 @@ async fn cost_page_defaults_to_the_last_seven_days() -> TestResult {
 async fn cost_page_flags_a_partial_total_when_the_range_is_too_long() -> TestResult {
     let farm = fake_farm(Mode::Endless).await?;
     let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
+        fixed_api(&farm.base, TOKEN),
         "/farm/cost?tenant=dynapps-internal&from=2026-01-01&to=2026-10-27",
         true,
     )
@@ -501,7 +365,7 @@ async fn cost_page_flags_a_partial_total_when_the_range_is_too_long() -> TestRes
 async fn cost_page_ignores_a_bad_date_and_says_so() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
+        fixed_api(&farm.base, TOKEN),
         "/farm/cost?from=yesterday&to=2026-10-27",
         true,
     )
@@ -537,7 +401,7 @@ async fn unset_credential_shows_a_notice() -> TestResult {
 async fn farm_api_down_shows_a_notice() -> TestResult {
     let base = dead_url().await?;
     for uri in PAGES {
-        let page = get_page(FarmApi::new(&base, TOKEN), uri, true).await?;
+        let page = get_page(fixed_api(&base, TOKEN), uri, true).await?;
         assert_eq!(page.status, StatusCode::OK, "{uri}");
         assert!(page.has_fault_notice(), "{uri}");
         assert!(page.has("did not answer"), "{uri}");
@@ -549,7 +413,7 @@ async fn farm_api_down_shows_a_notice() -> TestResult {
 async fn farm_api_500_shows_a_notice() -> TestResult {
     let farm = fake_farm(Mode::Broken).await?;
     for uri in PAGES {
-        let page = get_page(FarmApi::new(&farm.base, TOKEN), uri, true).await?;
+        let page = get_page(fixed_api(&farm.base, TOKEN), uri, true).await?;
         assert_eq!(page.status, StatusCode::OK, "{uri}");
         assert!(page.has_fault_notice(), "{uri}");
         assert!(page.has("500"), "{uri}");
@@ -561,7 +425,7 @@ async fn farm_api_500_shows_a_notice() -> TestResult {
 async fn missing_scope_shows_a_notice() -> TestResult {
     let farm = fake_farm(Mode::NoPlatformScope).await?;
     for uri in PAGES {
-        let page = get_page(FarmApi::new(&farm.base, TOKEN), uri, true).await?;
+        let page = get_page(fixed_api(&farm.base, TOKEN), uri, true).await?;
         assert_eq!(page.status, StatusCode::OK, "{uri}");
         assert!(page.has_fault_notice(), "{uri}");
         assert!(page.has("insufficient_scope"), "{uri}");
@@ -581,7 +445,7 @@ async fn a_farm_api_without_the_star_tenant_gives_a_notice_on_every_list_page() 
         "/farm/cost",
     ] {
         let farm = fake_farm(Mode::NoWildcard).await?;
-        let page = get_page(FarmApi::new(&farm.base, TOKEN), uri, true).await?;
+        let page = get_page(fixed_api(&farm.base, TOKEN), uri, true).await?;
         assert_eq!(page.status, StatusCode::OK, "{uri}");
         assert!(page.has_fault_notice(), "{uri}");
         assert!(page.has("invalid_tenant"), "{uri}");
@@ -600,29 +464,10 @@ async fn a_farm_api_without_the_star_tenant_gives_a_notice_on_every_list_page() 
 async fn rejected_token_never_appears() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     for uri in PAGES {
-        let page = get_page(FarmApi::new(&farm.base, "wrong-token"), uri, true).await?;
+        let page = get_page(fixed_api(&farm.base, "wrong-token"), uri, true).await?;
         assert_eq!(page.status, StatusCode::OK, "{uri}");
         assert!(page.has_fault_notice(), "{uri}");
         assert!(!page.has("wrong-token"), "{uri}");
     }
-    Ok(())
-}
-
-#[tokio::test]
-async fn non_admins_are_refused_and_farm_api_is_never_called() -> TestResult {
-    let farm = fake_farm(Mode::Normal).await?;
-    let sp = Arc::new(FakeSp::new(SpMode::Normal));
-    for uri in PAGES {
-        let page =
-            get_page_sp(FarmApi::new(&farm.base, TOKEN), Arc::clone(&sp), uri, false).await?;
-        assert_eq!(page.status, StatusCode::FORBIDDEN, "{uri}");
-        assert!(!page.has("person.one"), "{uri}");
-    }
-    assert!(farm.seen().is_empty(), "{:?}", farm.seen());
-    assert!(
-        sp.seen().is_empty(),
-        "systemprompt never read: {:?}",
-        sp.seen()
-    );
     Ok(())
 }

@@ -12,7 +12,8 @@
 }
 
 .sp-ac-audience {
-    border-collapse: separate;
+    --sp-ac-audience-collapse: separate;
+    border-collapse: var(--sp-ac-audience-collapse);
     border-spacing: 0;
     font-size: var(--sp-text-sm);
     min-width: 100%;
@@ -49,8 +50,8 @@
     z-index: var(--sp-z-sticky-header);
     background: var(--sp-bg-card-header);
     font-size: var(--sp-text-2xs);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
     min-width: 16rem;
 }
@@ -60,8 +61,8 @@
 .sp-ac-audience__band {
     font-size: var(--sp-text-2xs);
     font-weight: var(--sp-font-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-secondary);
     border-left: 1px solid var(--sp-border-default);
 }
@@ -90,7 +91,7 @@
 }
 
 .sp-ac-audience__col-link { color: inherit; text-decoration: none; }
-.sp-ac-audience__col-link:hover { text-decoration: underline; }
+.sp-ac-audience__col-link:hover { text-decoration: var(--sp-link-decoration); }
 
 .sp-ac-audience__col-counts {
     display: flex;
@@ -99,7 +100,7 @@
     margin-top: var(--sp-space-05);
     font-size: var(--sp-text-2xs);
     font-weight: var(--sp-font-medium);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 
 .sp-ac-audience__count--ok { color: var(--sp-success-strong); }
@@ -117,8 +118,8 @@
 .sp-ac-audience__group-label {
     font-size: var(--sp-text-2xs);
     font-weight: var(--sp-font-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-secondary);
 }
 
@@ -138,7 +139,7 @@
     text-decoration: none;
 }
 
-.sp-ac-audience__entity-link:hover { color: var(--sp-accent-text); text-decoration: underline; }
+.sp-ac-audience__entity-link:hover { color: var(--sp-accent-text); text-decoration: var(--sp-link-decoration); }
 
 .sp-ac-audience__entity-sub {
     font-family: var(--sp-font-mono);
@@ -150,24 +151,29 @@
 }
 
 .sp-ac-audience__row:hover .sp-ac-audience__entity { background: var(--sp-bg-tertiary); }
-.sp-ac-audience__row:hover .sp-ac-audience__cell { filter: saturate(1.6); }
+.sp-ac-audience__row:hover .sp-ac-audience__cell {
+    --sp-ac-cell-hover-saturate: 1.6;
+    filter: saturate(var(--sp-ac-cell-hover-saturate));
+}
 
 /* Why: the decision is the colour and the mark; the band word is deliberately
    quiet. Denied cells carry a real tint so a closed row is unmistakable, and
    no zebra striping competes with it. */
 .sp-ac-audience__cell {
+    --sp-ac-cell-leading: 1.15;
     padding: var(--sp-space-1) var(--sp-space-2);
     border-bottom: 1px solid var(--sp-border-subtle);
     border-left: 1px solid color-mix(in oklch, var(--sp-border-subtle) 50%, transparent);
     text-align: center;
-    line-height: 1.15;
+    line-height: var(--sp-ac-cell-leading);
 }
 
 .sp-ac-audience__cell .sp-ac-audience__glyph { display: block; font-size: var(--sp-text-sm); font-weight: var(--sp-font-semibold); }
 .sp-ac-audience__layer {
+    --sp-ac-layer-tracking: 0.02em;
     display: block;
     font-size: var(--sp-text-2xs);
-    letter-spacing: 0.02em;
+    letter-spacing: var(--sp-ac-layer-tracking);
     color: var(--sp-text-secondary);
 }
 

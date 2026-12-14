@@ -1,0 +1,83 @@
+@layer components {
+
+/* G78. The switch: a 36×22 track with a 16px knob, grey when off and violet when on, and 14px of
+   travel in 0.22s on a curve that overshoots a little so the knob lands rather than slides.
+ 
+   The input is a real checkbox, kept in the accessibility tree and the tab order and only moved
+   out of sight: the state is read from `:checked`, so there is no script to keep in step with the
+   track and the keyboard path is the browser's own.
+ 
+   A switch is for something that takes effect at once — a routine that is on, a rule that is
+   active. A checkbox is for something a form will save later; those stay checkboxes. */
+
+.sp-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-space-2);
+    font-size: var(--sp-text-sm);
+    color: var(--sp-text-secondary);
+    cursor: pointer;
+}
+
+.sp-toggle__input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.sp-toggle__track {
+    position: relative;
+    flex: 0 0 auto;
+    inline-size: 2.25rem;
+    block-size: 1.375rem;
+    border-radius: var(--sp-radius-full);
+    background: var(--sp-border-strong);
+    transition: background var(--sp-duration-switch) var(--sp-ease-out);
+}
+
+.sp-toggle__track::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-start: 3px;
+    inline-size: 1rem;
+    block-size: 1rem;
+    border-radius: var(--sp-radius-full);
+    background: var(--sp-toggle-knob);
+    box-shadow: var(--sp-shadow-knob);
+    transition: transform var(--sp-duration-switch) var(--sp-ease-switch);
+}
+
+.sp-toggle__input:checked + .sp-toggle__track {
+    background: var(--sp-accent);
+}
+
+.sp-toggle__input:checked + .sp-toggle__track::after {
+    transform: translateX(0.875rem);
+}
+
+.sp-toggle__input:focus-visible + .sp-toggle__track {
+    box-shadow: var(--sp-shadow-focus-ring);
+}
+
+.sp-toggle__input:disabled + .sp-toggle__track {
+    background: var(--sp-border-default);
+    cursor: default;
+}
+
+.sp-toggle:has(.sp-toggle__input:disabled) {
+    color: var(--sp-text-placeholder);
+    cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sp-toggle__track,
+    .sp-toggle__track::after { transition: none; }
+}
+
+}

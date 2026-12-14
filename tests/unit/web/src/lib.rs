@@ -240,6 +240,8 @@ mod sso_permissions;
 #[cfg(test)]
 mod sso_policy;
 #[cfg(test)]
+mod stylesheet_integrity;
+#[cfg(test)]
 mod web_extension_providers;
 #[cfg(test)]
 mod web_extension_wiring;
@@ -283,6 +285,8 @@ mod authz_quota_subjects;
 mod boot_fixture;
 #[cfg(test)]
 mod config_gateway_pure;
+#[cfg(test)]
+mod design_rules;
 #[cfg(test)]
 mod frontend_standards;
 #[cfg(test)]

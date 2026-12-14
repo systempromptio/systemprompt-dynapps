@@ -22,27 +22,10 @@
     white-space: nowrap;
 }
 
-.sp-share-bar {
-    display: inline-block;
-    width: 6.5rem;
-    height: 0.5rem;
-    margin-right: var(--sp-space-2);
-    vertical-align: middle;
-    border-radius: var(--sp-radius-sm);
-    background:
-        linear-gradient(
-            to right,
-            var(--sp-accent) 0,
-            var(--sp-accent) var(--v, 0%),
-            color-mix(in oklch, var(--sp-warm-900) 6%, transparent) var(--v, 0%)
-        );
-}
-
-.sp-share-bar__value {
-    font-size: var(--sp-text-xs);
-    color: var(--sp-text-tertiary);
-    font-variant-numeric: tabular-nums;
-}
+/* The bar used to be drawn here as a background gradient keyed on `--v`, while components/share-bar
+   drew the same name as a track with a child fill keyed on `--sp-share-pct`: one class, two
+   implementations, two radii. The partial's form won and this table renders it (05-meter.css, G72). */
+.sp-table__el td.sp-col-share .sp-share-bar { margin-right: var(--sp-space-2); }
 
 .sp-breakdown-row:hover td {
     background: var(--sp-accent-dim);
@@ -53,7 +36,7 @@
 }
 
 .sp-breakdown-row__key:hover {
-    text-decoration: underline;
+    text-decoration: var(--sp-link-decoration);
 }
 
 .sp-breakdown-row--errors .sp-share-bar {

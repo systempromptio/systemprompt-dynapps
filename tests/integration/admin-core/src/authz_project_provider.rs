@@ -96,3 +96,76 @@ async fn the_project_band_is_narrower_than_the_group_band() {
     assert_eq!(dimension.precedence, 140);
     db.cleanup().await;
 }
+
+#[tokio::test]
+async fn every_project_is_a_known_value_so_a_share_can_search_them() {
+    let Some(db) = TempDb::create().await else {
+        return;
+    };
+    let user = insert_user(&db.pool, &unique("user"), &unclaimed_email("pknown")).await;
+    let mine = unique_project("proj");
+    let theirs = unique_project("proj");
+    insert_project(&db.pool, &mine, "Storefront").await;
+    insert_project(&db.pool, &theirs, "Warehouse").await;
+    insert_project_member(&db.pool, &mine, &user, "manual").await;
+    let provider = ProjectAttributeProvider::new(Arc::new((*db.pool).clone()));
+
+    let known = provider
+        .known_values()
+        .await
+        .expect("project catalogue")
+        .expect("the project dimension enumerates its values, or sharing cannot offer it");
+
+    assert!(known.contains(&mine.as_str().to_owned()));
+    assert!(
+        known.contains(&theirs.as_str().to_owned()),
+        "the catalogue is the organisation's projects, not the caller's, or nobody could share outwards"
+    );
+    db.cleanup().await;
+}
+
+#[tokio::test]
+async fn a_project_nobody_is_on_is_still_a_known_value() {
+    let Some(db) = TempDb::create().await else {
+        return;
+    };
+    let empty = unique_project("proj");
+    insert_project(&db.pool, &empty, "Not staffed yet").await;
+    let provider = ProjectAttributeProvider::new(Arc::new((*db.pool).clone()));
+
+    assert!(
+        provider
+            .known_values()
+            .await
+            .expect("project catalogue")
+            .expect("enumerable")
+            .contains(&empty.as_str().to_owned()),
+        "membership decides what a rule binds, never what a value is; an empty project is shareable"
+    );
+    db.cleanup().await;
+}
+
+#[tokio::test]
+async fn the_known_project_values_come_back_sorted() {
+    let Some(db) = TempDb::create().await else {
+        return;
+    };
+    for (id, name) in [("zulu", "Alpha"), ("alpha", "Zulu")] {
+        insert_project(&db.pool, &unique_project(id), name).await;
+    }
+    let provider = ProjectAttributeProvider::new(Arc::new((*db.pool).clone()));
+
+    let known = provider
+        .known_values()
+        .await
+        .expect("project catalogue")
+        .expect("enumerable");
+
+    let mut sorted = known.clone();
+    sorted.sort();
+    assert_eq!(
+        known, sorted,
+        "the search takes the first matches, so the order must follow the value shown"
+    );
+    db.cleanup().await;
+}

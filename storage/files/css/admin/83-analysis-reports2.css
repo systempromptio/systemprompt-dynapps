@@ -20,7 +20,7 @@
     border: 1px solid var(--sp-border-subtle);
     border-radius: var(--sp-radius-sm);
     font-size: var(--sp-text-xs);
-    line-height: 1.7;
+    line-height: var(--sp-leading-loose);
     color: var(--sp-text-secondary);
     text-decoration: none;
 }
@@ -40,7 +40,7 @@
 .sp-report-evidence__chip:hover,
 .sp-report-evidence__chip:focus-visible {
     border-color: var(--sp-border-strong);
-    text-decoration: underline;
+    text-decoration: var(--sp-link-decoration);
 }
 
 .sp-report-recs {

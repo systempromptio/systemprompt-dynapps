@@ -11,15 +11,20 @@
     <link rel="stylesheet" href="/css/core/fonts.css?v={{css_version}}">
     <link rel="stylesheet" href="/css/admin-bundle.css?v={{css_version}}">
 </head>
-<body class="sp-device-page">
-    <main class="sp-card sp-device-card">
+<body class="sp-entry-page">
+    <div class="sp-entry-mark" aria-hidden="true">
+        <img src="/files/images/icon.svg" alt="" class="sp-entry-mark__icon">
+    </div>
+
+    <main class="sp-entry-stage">
+    <div class="sp-card sp-entry-card sp-device-card">
         <div class="sp-device-card__brand">
             <img class="sp-device-card__logo" src="/files/images/logo.svg" alt="{{branding.domain}}">
-            <span class="sp-device-card__eyebrow">Device authorisation</span>
+            <span class="sp-badge sp-badge--muted sp-badge--nodot">Device authorisation</span>
         </div>
 
         {{#if approved}}
-        <h1 class="sp-device-card__title">Your device code</h1>
+        <h1 class="sp-device-card__title">Your device code <span class="sp-badge sp-badge--ok">Approved</span></h1>
         <p class="sp-device-card__lede">
             Paste this command into the terminal that asked for a code. It can be used once.
         </p>
@@ -35,7 +40,7 @@
 
         <details class="sp-connect__raw sp-u-mt-3">
             <summary>Just the code</summary>
-            <pre class="sp-connect__cmd"><code>{{code}}</code></pre>
+            <pre class="sp-connect__cmd sp-connect__cmd--code"><code>{{code}}</code></pre>
         </details>
 
         <p class="sp-device-footnote">
@@ -47,9 +52,10 @@
             No code was issued and nothing was granted. You can close this page.
         </p>
         <p class="sp-device-footnote">
-            Review your active tokens on <a href="/admin/profile">your profile</a>.
+            Review your active tokens on <a class="sp-login-link" href="/admin/profile">your profile</a>.
         </p>
         {{/if}}
+    </div>
     </main>
     <script src="/js/components/sp-copy.js?v={{css_version}}" defer></script>
 </body>

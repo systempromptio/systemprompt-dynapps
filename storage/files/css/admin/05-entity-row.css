@@ -1,0 +1,77 @@
+@layer components {
+
+/* G64. A thing with a face: a 30px rounded square holding the type's glyph, then the thing's name
+   at weight 500 with a grey second line under it. It is how a person, a document, a connector or a
+   skill is named everywhere in the console — in a table cell, in a card, in a drawer's header — so
+   one row of it in a list of forty is what makes the list scannable by shape rather than by
+   reading.
+ 
+   The glyph tile is violet on the accent at 9%, except a folder, which is the one type with its
+   own colour (sand and its ink) because a folder is a container and not a record.
+ 
+   The row has no padding and no background of its own: it is a label, and whatever holds it — a
+   cell, a card, a header — owns the space around it. */
+
+.sp-entity-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-space-3);
+    min-width: 0;
+}
+
+.sp-entity-row__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    border-radius: var(--sp-radius-sm);
+    background: var(--sp-accent-dim);
+    color: var(--sp-accent);
+}
+
+/* Large: a card's or a drawer header's face, where the row is the heading rather than a line in a
+   list. */
+.sp-entity-row__icon--lg {
+    inline-size: 2.625rem;
+    block-size: 2.625rem;
+    border-radius: var(--sp-radius-md);
+}
+
+.sp-entity-row__icon--folder {
+    background: var(--sp-primitive-sand);
+    color: var(--sp-primitive-sand-ink);
+}
+
+.sp-entity-row__body {
+    min-width: 0;
+}
+
+.sp-entity-row__name {
+    display: block;
+    font-weight: var(--sp-font-medium);
+    color: var(--sp-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sp-entity-row__meta {
+    display: block;
+    font-size: var(--sp-text-xs);
+    color: var(--sp-text-tertiary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* A row that is a link stays ink-coloured — the name is the thing, not a link to it — and says so
+   on hover. */
+a.sp-entity-row {
+    text-decoration: none;
+    color: inherit;
+}
+
+a.sp-entity-row:hover .sp-entity-row__name { color: var(--sp-accent-text); }
+
+}

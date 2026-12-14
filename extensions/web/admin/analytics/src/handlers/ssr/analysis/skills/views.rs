@@ -4,7 +4,7 @@ use serde::Serialize;
 
 use crate::handlers::ssr::analysis::help::HelpView;
 use crate::handlers::ssr::analysis::reports::banner::ReportBannerView;
-use crate::handlers::ssr::analysis::ribbon::RibbonView;
+use systemprompt_web_admin_core::ssr::types::ribbon::RibbonView;
 use systemprompt_web_admin_core::ssr::types::sparkline::SparklineView;
 use systemprompt_web_admin_core::ssr::types::svg_line::SvgLineChartView;
 use systemprompt_web_admin_core::ssr::types::tabs::TabLinkView;

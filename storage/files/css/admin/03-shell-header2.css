@@ -1,0 +1,38 @@
+/* The topbar's search, icons, actions and user, split out of 03-shell-header.css to hold the
+   200-line limit; loads right after it. */
+
+@layer components {
+
+.sp-topbar__search-toggle:hover,
+
+.sp-topbar__search-toggle[aria-expanded="true"] {
+    background: var(--sp-accent-dim);
+    color: var(--sp-text-primary);
+}
+
+.sp-topbar__search-toggle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--sp-bg-canvas), 0 0 0 4px var(--sp-accent);
+}
+
+.sp-topbar__spacer {
+    flex: 1;
+    min-height: 1px;
+}
+
+@layer responsive {
+
+
+@media (max-width: 53.75rem) {
+    .sp-topbar__search {
+        max-width: none;
+        margin: 0 var(--sp-space-2);
+    }
+    .sp-topbar__search-hint,
+    .sp-topbar__search-status {
+        display: none;
+    }
+}
+
+}
+}

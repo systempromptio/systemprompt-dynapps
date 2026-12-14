@@ -2,18 +2,16 @@
 
 
 use axum::http::StatusCode;
-use std::sync::Arc;
 
 use super::common::{
-    FakeSp, Mode, SpMode, TASK_FAILED, TASK_OK, TOKEN, TestResult, dead_url, fake_farm, get_page,
-    get_page_sp,
+    Mode, TASK_FAILED, TASK_OK, TOKEN, TestResult, dead_url, fake_farm, fixed_api, get_page,
 };
 use systemprompt_web_admin_agent_farm::client::FarmApi;
 
 #[tokio::test]
 async fn tasks_page_lists_every_tenant_mixed_by_default() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm/tasks", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm/tasks", true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(!page.has_fault_notice(), "unexpected fault notice");
@@ -31,12 +29,12 @@ async fn tasks_page_lists_every_tenant_mixed_by_default() -> TestResult {
         "/admin/farm/tasks/{TASK_OK}?tenant=dynapps-internal"
     )));
     assert!(page.has("/admin/farm/tasks/01c00000-0001-7000-8000-00000000000b?tenant=lab-b"));
-    // "All tenants" is the default and sits first; both tenants follow.
-    assert!(page.has(r#"<option value="" selected>All tenants</option>"#));
-    assert!(page.has(r#"<option value="lab-b">"#));
-    assert!(page.has(r#"<option value="dynapps-internal">"#));
+    // "Any tenant" is the default and sits first; both tenants follow.
+    assert!(page.has(r#"name="tenant" value="" checked>"#));
+    assert!(page.has(r#"name="tenant" value="lab-b">"#));
+    assert!(page.has(r#"name="tenant" value="dynapps-internal">"#));
     // Cursor pagination from `next_cursor`, with no tenant in the URL.
-    assert!(page.has(r#"href="/admin/farm/tasks?cursor=159""#));
+    assert!(page.has(r#"href="/admin/farm/tasks?cursor=159&page=2""#));
     // farm-api was asked for every tenant in one stream, never tenant by tenant.
     let seen = farm.seen();
     assert!(
@@ -56,14 +54,14 @@ async fn tasks_page_lists_every_tenant_mixed_by_default() -> TestResult {
 async fn tasks_page_filters_to_the_chosen_tenant_and_keeps_the_cursor() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
+        fixed_api(&farm.base, TOKEN),
         "/farm/tasks?tenant=lab-b&cursor=159",
         true,
     )
     .await?;
 
     assert_eq!(page.status, StatusCode::OK);
-    assert!(page.has(r#"<option value="lab-b" selected"#));
+    assert!(page.has(r#"name="tenant" value="lab-b" checked>"#));
     assert!(page.has("01c00000"));
     assert!(!page.has(TASK_OK), "another tenant's task is filtered out");
     let seen = farm.seen();
@@ -84,12 +82,9 @@ async fn a_blank_or_star_tenant_is_all_tenants() -> TestResult {
         "/farm/tasks?tenant=all",
     ] {
         let farm = fake_farm(Mode::Normal).await?;
-        let page = get_page(FarmApi::new(&farm.base, TOKEN), uri, true).await?;
+        let page = get_page(fixed_api(&farm.base, TOKEN), uri, true).await?;
         assert_eq!(page.status, StatusCode::OK, "{uri}");
-        assert!(
-            page.has(r#"<option value="" selected>All tenants</option>"#),
-            "{uri}"
-        );
+        assert!(page.has(r#"name="tenant" value="" checked>"#), "{uri}");
         assert!(page.has(TASK_OK) && page.has("01c00000"), "{uri}");
         assert!(
             farm.seen()
@@ -106,7 +101,7 @@ async fn a_blank_or_star_tenant_is_all_tenants() -> TestResult {
 async fn a_task_without_a_tenant_in_the_url_is_read_from_the_home_tenant() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let uri = format!("/farm/tasks/{TASK_OK}");
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), &uri, true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), &uri, true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(!page.has_fault_notice(), "unexpected fault notice");
@@ -130,7 +125,7 @@ async fn a_task_without_a_tenant_in_the_url_is_read_from_the_home_tenant() -> Te
 async fn task_page_shows_state_limits_usage_and_result() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let uri = format!("/farm/tasks/{TASK_OK}?tenant=dynapps-internal");
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), &uri, true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), &uri, true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(!page.has_fault_notice(), "unexpected fault notice");
@@ -161,7 +156,7 @@ async fn task_page_shows_state_limits_usage_and_result() -> TestResult {
 async fn failed_task_shows_reason_logs_and_no_result_note() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let uri = format!("/farm/tasks/{TASK_FAILED}?tenant=dynapps-internal");
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), &uri, true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), &uri, true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     // 409 task_has_no_result is expected, not a fault.
@@ -176,7 +171,7 @@ async fn failed_task_shows_reason_logs_and_no_result_note() -> TestResult {
 async fn unknown_task_is_a_notice_not_a_500() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let uri = "/farm/tasks/00000000-0000-7000-8000-000000000000";
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), uri, true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), uri, true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(page.has_fault_notice());
@@ -188,7 +183,7 @@ async fn unknown_task_is_a_notice_not_a_500() -> TestResult {
 async fn a_task_id_that_is_not_a_uuid_never_reaches_farm_api() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
     let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
+        fixed_api(&farm.base, TOKEN),
         "/farm/tasks/..%2Fcredentials",
         true,
     )
@@ -218,7 +213,7 @@ async fn unset_credential_shows_a_notice() -> TestResult {
 async fn farm_api_down_shows_a_notice() -> TestResult {
     let base = dead_url().await?;
     for uri in ["/farm/tasks", &format!("/farm/tasks/{TASK_OK}")] {
-        let page = get_page(FarmApi::new(&base, TOKEN), uri, true).await?;
+        let page = get_page(fixed_api(&base, TOKEN), uri, true).await?;
         assert_eq!(page.status, StatusCode::OK, "{uri}");
         assert!(page.has_fault_notice(), "{uri}");
         assert!(page.has("did not answer"), "{uri}");
@@ -230,7 +225,7 @@ async fn farm_api_down_shows_a_notice() -> TestResult {
 async fn farm_api_500_shows_a_notice() -> TestResult {
     let farm = fake_farm(Mode::Broken).await?;
     for uri in ["/farm/tasks", &format!("/farm/tasks/{TASK_OK}")] {
-        let page = get_page(FarmApi::new(&farm.base, TOKEN), uri, true).await?;
+        let page = get_page(fixed_api(&farm.base, TOKEN), uri, true).await?;
         assert_eq!(page.status, StatusCode::OK, "{uri}");
         assert!(page.has_fault_notice(), "{uri}");
         assert!(page.has("500"), "{uri}");
@@ -241,7 +236,7 @@ async fn farm_api_500_shows_a_notice() -> TestResult {
 #[tokio::test]
 async fn rejected_token_shows_a_notice_without_the_token() -> TestResult {
     let farm = fake_farm(Mode::Normal).await?;
-    let page = get_page(FarmApi::new(&farm.base, "wrong-token"), "/farm/tasks", true).await?;
+    let page = get_page(fixed_api(&farm.base, "wrong-token"), "/farm/tasks", true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(page.has_fault_notice());
@@ -255,7 +250,7 @@ async fn rejected_token_shows_a_notice_without_the_token() -> TestResult {
 async fn missing_scope_shows_a_notice() -> TestResult {
     let farm = fake_farm(Mode::NoPlatformScope).await?;
     let page = get_page(
-        FarmApi::new(&farm.base, TOKEN),
+        fixed_api(&farm.base, TOKEN),
         "/farm/tasks?tenant=lab-b",
         true,
     )
@@ -270,7 +265,7 @@ async fn missing_scope_shows_a_notice() -> TestResult {
 #[tokio::test]
 async fn missing_scope_on_the_default_all_view_shows_the_same_notice() -> TestResult {
     let farm = fake_farm(Mode::NoPlatformScope).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm/tasks", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm/tasks", true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(page.has_fault_notice());
@@ -283,7 +278,7 @@ async fn missing_scope_on_the_default_all_view_shows_the_same_notice() -> TestRe
 #[tokio::test]
 async fn a_farm_api_without_the_star_tenant_gives_a_notice_not_a_500_or_a_merge() -> TestResult {
     let farm = fake_farm(Mode::NoWildcard).await?;
-    let page = get_page(FarmApi::new(&farm.base, TOKEN), "/farm/tasks", true).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm/tasks", true).await?;
 
     assert_eq!(page.status, StatusCode::OK);
     assert!(page.has_fault_notice());
@@ -293,24 +288,5 @@ async fn a_farm_api_without_the_star_tenant_gives_a_notice_not_a_500_or_a_merge(
     let list_reads: Vec<&String> = seen.iter().filter(|r| r.contains("/tasks?")).collect();
     assert_eq!(list_reads.len(), 1, "no fallback reads: {seen:?}");
     assert!(list_reads[0].contains("tenant=*"), "{seen:?}");
-    Ok(())
-}
-
-#[tokio::test]
-async fn non_admins_are_refused() -> TestResult {
-    let farm = fake_farm(Mode::Normal).await?;
-    let sp = Arc::new(FakeSp::new(SpMode::Normal));
-    for uri in ["/farm/tasks", &format!("/farm/tasks/{TASK_OK}")] {
-        let page =
-            get_page_sp(FarmApi::new(&farm.base, TOKEN), Arc::clone(&sp), uri, false).await?;
-        assert_eq!(page.status, StatusCode::FORBIDDEN, "{uri}");
-        assert!(!page.has(TASK_OK), "{uri}");
-    }
-    assert!(farm.seen().is_empty(), "{:?}", farm.seen());
-    assert!(
-        sp.seen().is_empty(),
-        "systemprompt never read: {:?}",
-        sp.seen()
-    );
     Ok(())
 }

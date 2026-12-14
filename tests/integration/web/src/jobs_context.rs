@@ -15,6 +15,7 @@ use systemprompt::manifest::profile::{
     ContentNegotiationConfig, PathsConfig, RateLimitsConfig, RetentionConfig, SecurityHeadersConfig,
 };
 use systemprompt::manifest::{Config, PathResolution};
+use systemprompt::models::auth::IssuablePurposes;
 use systemprompt::traits::{Job, JobContext};
 use systemprompt_web_jobs::{
     BundleAdminCssJob, ContentIngestionJob, CopyExtensionAssetsJob, LlmsTxtGenerationJob,
@@ -125,6 +126,7 @@ pub(crate) fn test_config() -> Arc<Config> {
         allow_registration: false,
         allow_dynamic_client_registration: false,
         api_key_max_lifetime_days: None,
+        api_key_issuable_purposes: IssuablePurposes::default(),
         system_admin_username: "admin".to_owned(),
         system_admin_email: None,
         ui_session: systemprompt::manifest::profile::UiSessionConfig::default(),

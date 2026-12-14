@@ -1,6 +1,7 @@
 //! The single agent page's view model.
 
-use crate::agents::{scope_tone, yes_no};
+use crate::agents::yes_no;
+use crate::agents_who::{scope_label, scope_tone};
 use crate::models::AgentOut;
 use crate::views::{KeyValue, format_duration, opt_text};
 use serde::Serialize;
@@ -14,7 +15,7 @@ pub struct NamePair {
 #[derive(Debug, Serialize)]
 pub struct AgentDetailView {
     pub slug: String,
-    pub scope: String,
+    pub scope: &'static str,
     pub scope_tone: &'static str,
     pub description: String,
     pub config: Vec<KeyValue>,
@@ -51,12 +52,12 @@ pub fn limit_rows(agent: &AgentOut) -> Vec<KeyValue> {
 }
 
 pub fn agent_detail(agent: &AgentOut) -> AgentDetailView {
-    let scope = agent.scope.clone().unwrap_or_default();
     let caps = agent.capabilities.clone().unwrap_or_default();
-    let personal = scope == "personal";
+    let personal = agent.scope.as_deref() == Some("personal");
     AgentDetailView {
         slug: agent.slug.clone(),
-        scope_tone: scope_tone(&scope),
+        scope: scope_label(agent),
+        scope_tone: scope_tone(agent),
         description: opt_text(agent.description.as_deref()),
         config: vec![
             KeyValue {
@@ -81,7 +82,14 @@ pub fn agent_detail(agent: &AgentOut) -> AgentDetailView {
             },
             KeyValue {
                 label: "Image",
-                value: opt_text(agent.image.as_deref()),
+                value: agent.image.clone().filter(|i| !i.is_empty()).map_or_else(
+                    || "default (platform image)".to_owned(),
+                    |i| format!("custom: {i}"),
+                ),
+            },
+            KeyValue {
+                label: "Permission ceiling",
+                value: opt_text(agent.permission_ceiling.as_deref()),
             },
             KeyValue {
                 label: "Resource profile",
@@ -115,6 +123,5 @@ pub fn agent_detail(agent: &AgentOut) -> AgentDetailView {
                 target: opt_text(m.credential.as_deref()),
             })
             .collect(),
-        scope,
     }
 }

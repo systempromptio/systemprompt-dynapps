@@ -1,5 +1,9 @@
 @layer components {
 
+/* G77. The popup menu: a 16px corner, no border, a real shadow, 6px of padding and 13px rows with
+   a 10px corner of their own. It floats, so it is one of the four things in the console allowed a
+   shadow rather than a ring. */
+
 .sp-actions-menu {
     position: relative;
     display: inline-block;
@@ -10,25 +14,70 @@
     top: 100%;
     right: 0;
     margin-top: var(--sp-space-1);
+    min-width: 13rem;
+    max-width: 20rem;
+    padding: var(--sp-space-15);
     background: var(--sp-bg-surface-overlay);
-    border: 1px solid var(--sp-border-default);
-    border-radius: var(--sp-corners-inner-md);
-    box-shadow: var(--sp-shadow-float);
+    border: 0;
+    border-radius: var(--sp-radius-xl);
+    box-shadow: var(--sp-shadow-lg);
     z-index: var(--sp-z-dropdown);
-    min-width: 140px;
-    padding: var(--sp-space-1) 0;
     opacity: 0;
     visibility: hidden;
     transform: translateY(-4px);
-    transition: opacity var(--sp-duration-fast) var(--sp-ease-in-out),
-                visibility var(--sp-duration-fast) var(--sp-ease-in-out),
-                transform var(--sp-duration-fast) var(--sp-ease-in-out);
+    transition:
+        opacity var(--sp-duration-fast) var(--sp-ease-out),
+        visibility var(--sp-duration-fast) var(--sp-ease-out),
+        transform var(--sp-duration-fast) var(--sp-ease-out);
 }
 
 .sp-actions-menu.is-open .sp-actions-dropdown {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
+}
+
+/* A row in either menu — the anchored one above or the portalled one in 07-dropdown.css. The hover
+   is a chip-grey pill, not an accent tint: a menu of eight rows with a violet hover reads as eight
+   links. */
+.sp-actions-dropdown > a,
+.sp-actions-dropdown > button,
+.sp-dropdown-menu > a,
+.sp-dropdown-menu > button {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-space-2);
+    width: 100%;
+    padding: var(--sp-space-2) var(--sp-space-2);
+    border: 0;
+    border-radius: var(--sp-radius-sm);
+    background: transparent;
+    color: var(--sp-text-primary);
+    font-family: inherit;
+    font-size: var(--sp-text-base);
+    font-weight: var(--sp-font-normal);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--sp-duration-micro) var(--sp-ease-out);
+}
+
+.sp-actions-dropdown > a:hover,
+.sp-actions-dropdown > button:hover,
+.sp-dropdown-menu > a:hover,
+.sp-dropdown-menu > button:hover {
+    background: var(--sp-bg-chip);
+}
+
+.sp-actions-dropdown > a .sp-icon,
+.sp-actions-dropdown > button .sp-icon,
+.sp-dropdown-menu > a .sp-icon,
+.sp-dropdown-menu > button .sp-icon {
+    color: var(--sp-text-tertiary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sp-actions-dropdown { transition: none; }
 }
 
 }

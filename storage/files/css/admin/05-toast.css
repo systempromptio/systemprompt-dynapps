@@ -1,0 +1,97 @@
+@layer components {
+
+/* G70. A Midnight pill at the foot of the window, a tick in a circle, one sentence, gone in 2.6
+   seconds. It says that something the reader just did has happened — and nothing else: a toast
+   that carries information the reader needs again is a toast that took it away.
+ 
+   It is the counterpart of the inline notice (05-notice.css), not a replacement: the notice is
+   about the page and stays, the toast is about the action and leaves. `role="status"` is on the
+   region, so a screen reader hears the sentence once without the page moving focus.
+ 
+   Three at most, stacked upwards from the bottom edge, which is as many as can be read before the
+   first one goes. */
+
+.sp-toast-region {
+    position: fixed;
+    inset-block-end: var(--sp-space-5);
+    inset-inline: 0;
+    z-index: var(--sp-z-toast);
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: var(--sp-space-2);
+    padding-inline: var(--sp-space-4);
+    pointer-events: none;
+}
+
+.sp-toast-region:empty { display: none; }
+
+/* The same toasts, in the flow of a page instead of over it: the live kit draws them to be looked
+   at rather than to be noticed and forgotten. */
+.sp-toast-region--inline {
+    position: static;
+    inset: auto;
+    z-index: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-inline: 0;
+}
+
+.sp-toast {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-space-2);
+    max-width: 100%;
+    padding: var(--sp-space-2) var(--sp-space-4) var(--sp-space-2) var(--sp-space-3);
+    border-radius: var(--sp-radius-md);
+    background: var(--sp-text-primary);
+    color: var(--sp-text-on-accent);
+    font-size: var(--sp-text-base);
+    box-shadow: var(--sp-shadow-toast);
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateY(var(--sp-space-5));
+    transition:
+        opacity var(--sp-duration-moderate) var(--sp-ease-out),
+        transform var(--sp-duration-moderate) var(--sp-ease-out);
+}
+
+.sp-toast.is-open {
+    opacity: 1;
+    transform: none;
+}
+
+/* The tick is pale green on Midnight — 15.2:1 — not the success colour, which disappears into the
+   dark pill. */
+.sp-toast__icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    border-radius: var(--sp-radius-full);
+    background: color-mix(in oklch, var(--sp-primitive-white) 12%, transparent);
+    color: var(--sp-primitive-green-pale);
+}
+
+.sp-toast__text {
+    min-width: 0;
+}
+
+.sp-toast--err .sp-toast__icon {
+    color: var(--sp-danger);
+}
+
+/* The one spinner that is not on a white ground: a ring of the pill's own white at a third, with
+   one bright quarter turning. */
+.sp-toast__spinner {
+    flex: 0 0 auto;
+    inline-size: var(--sp-space-3);
+    block-size: var(--sp-space-3);
+    border-radius: var(--sp-radius-full);
+    border: 2px solid color-mix(in oklch, var(--sp-primitive-white) 35%, transparent);
+    border-block-start-color: var(--sp-primitive-white);
+    animation: sp-spin var(--sp-duration-loop-spin) linear infinite;
+}
+
+}

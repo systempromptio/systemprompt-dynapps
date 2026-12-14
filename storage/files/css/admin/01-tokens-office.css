@@ -30,6 +30,12 @@
     --sp-office-docs: oklch(0.55 0.17 262);
     --sp-office-docs-tint: color-mix(in oklab, var(--sp-office-docs) 12%, var(--sp-doc-paper));
     --sp-office-docs-ink: color-mix(in oklch, var(--sp-office-docs) 55%, oklch(0.28 0.08 262));
+
+    /* Document prose reads at length rather than being scanned, which is why it sits a shade
+       above the UI's own --sp-text-base: 15.2px for the paginated page, 16px for the HTML one,
+       which carries no page chrome of its own to set it apart. */
+    --sp-text-doc-body: 0.95rem;
+    --sp-text-doc-html: 1rem;
 }
 
 /* The admin shell has no dark theme yet; when one sets [data-theme="dark"]

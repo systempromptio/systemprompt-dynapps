@@ -10,16 +10,16 @@
 }
 
 .sp-group-cell:hover .sp-group-cell__name {
-    text-decoration: underline;
+    text-decoration: var(--sp-link-decoration);
 }
 
 .sp-group-cell__name {
-    font-weight: 600;
+    font-weight: var(--sp-font-semibold);
 }
 
 .sp-group-member-count {
     display: block;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 
 .is-unassigned {
@@ -42,28 +42,9 @@
     white-space: nowrap;
 }
 
-.sp-share-bar {
-    display: inline-block;
-    inline-size: 5rem;
-    block-size: 0.5rem;
-    border-radius: var(--sp-radius-full);
-    background: var(--sp-bg-tertiary);
-    overflow: hidden;
-    vertical-align: middle;
-}
-
-.sp-share-bar__fill {
-    --sp-share-pct: 0%;
-    display: block;
-    block-size: 100%;
-    inline-size: var(--sp-share-pct);
-    border-radius: var(--sp-radius-full);
-    background: var(--sp-accent-fill);
-}
-
-.sp-source-badge {
-    margin-inline-end: var(--sp-space-1);
-}
+/* The share bar and the source badge are shared partials (components/share-bar,
+   components/source-badge) and each was written twice, once on this page and once on the other
+   page that renders it. Both live in the kit now: 05-meter.css and 05-badge.css (G72, decision 15). */
 
 .sp-member-actions {
     display: flex;
@@ -97,7 +78,7 @@
     max-inline-size: 80ch;
     color: var(--sp-text-secondary);
     font-size: var(--sp-text-sm);
-    line-height: 1.6;
+    line-height: var(--sp-leading-relaxed);
 }
 
 .sp-group-panel {
@@ -110,7 +91,7 @@
     max-inline-size: 90ch;
     color: var(--sp-text-tertiary);
     font-size: var(--sp-text-xs);
-    line-height: 1.6;
+    line-height: var(--sp-leading-relaxed);
 }
 
 .sp-rank-list {
@@ -159,15 +140,15 @@
 
 .sp-rank-list__count {
     text-align: end;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
     color: var(--sp-text-primary);
 }
 
 .sp-access-layer {
     color: var(--sp-text-primary);
     font-size: var(--sp-text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
 }
 
 }

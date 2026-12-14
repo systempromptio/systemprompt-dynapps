@@ -4,7 +4,7 @@
    body type so it reads as detail, not as a second data table. */
 .sp-ac-rules {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: var(--sp-table-collapse);
     font-size: var(--sp-text-xs);
 }
 
@@ -17,7 +17,7 @@
 
 .sp-ac-rules th {
     color: var(--sp-text-tertiary);
-    font-weight: 500;
+    font-weight: var(--sp-font-medium);
 }
 
 .sp-ac-rules tr + tr td { border-top: 1px solid var(--sp-border-subtle); }
@@ -34,8 +34,8 @@
 
 .sp-ac-band__label {
     font-size: var(--sp-text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
 }
 
@@ -68,9 +68,9 @@
 
 .sp-ac-group__label {
     font-size: var(--sp-text-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-weight: var(--sp-font-semibold);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-secondary);
 }
 

@@ -1,4 +1,5 @@
--- The model calls of one farm task added up per model ($1 = gateway session).
+-- The model calls of one farm task added up per model ($1 = gateway session,
+-- $2 = the run_as e-mail of the task: only that account's calls count).
 SELECT model,
        count(*)::bigint AS "calls!",
        count(*) FILTER (WHERE status = 'failed')::bigint AS "failed!",
@@ -9,5 +10,6 @@ SELECT model,
        COALESCE(sum(cost_microdollars), 0)::bigint AS "cost_microdollars!"
 FROM ai_requests
 WHERE session_id = $1
+  AND user_id IN (SELECT id FROM users WHERE lower(email) = lower($2))
 GROUP BY model
 ORDER BY 8 DESC, model

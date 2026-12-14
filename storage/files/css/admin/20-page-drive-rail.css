@@ -21,8 +21,8 @@
   color: var(--sp-text-secondary);
   font-size: var(--sp-text-xs);
   font-weight: var(--sp-font-semibold);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: var(--sp-tracking-normal);
+  text-transform: none;
 }
 
 .sp-p-doc__facts {

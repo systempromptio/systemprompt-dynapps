@@ -1,20 +1,45 @@
 //! Pure halves of the Farm console's `client` module.
 
-use systemprompt_web_admin_agent_farm::client::{FarmApi, is_agent_slug, is_task_id, status_error};
+use systemprompt_web_admin_agent_farm::client::{
+    FarmApiError, ViewerRequest, is_agent_slug, is_task_id, status_error,
+};
 
-#[test]
-fn debug_never_prints_the_token() {
-    let api = FarmApi::new("http://farm.invalid/farm/api/v1/", "s3cr3t-value");
+use super::common::{TestResult, fixed_api, viewer};
+
+#[tokio::test]
+async fn debug_never_prints_the_token() -> TestResult {
+    let user = viewer("alice@example.com", false)?;
+    let request = ViewerRequest {
+        user: &user,
+        services: None,
+    };
+    let api = fixed_api("http://farm.invalid/farm/api/v1/", "s3cr3t-value")
+        .as_viewer(request)
+        .await;
     let shown = format!("{api:?}");
     assert!(!shown.contains("s3cr3t-value"), "{shown}");
     assert!(shown.contains("http://farm.invalid/farm/api/v1"), "{shown}");
+    Ok(())
 }
 
 #[test]
-fn blank_url_or_token_is_unconfigured() {
-    assert!(!FarmApi::new("", "t").is_configured());
-    assert!(!FarmApi::new("http://x", "  ").is_configured());
-    assert!(FarmApi::new("http://x", "t").is_configured());
+fn a_blank_url_is_unconfigured() {
+    assert!(!fixed_api("", "t").is_configured());
+    assert!(fixed_api("http://x", "t").is_configured());
+}
+
+#[tokio::test]
+async fn a_blank_token_reads_nothing() -> TestResult {
+    let user = viewer("alice@example.com", false)?;
+    let request = ViewerRequest {
+        user: &user,
+        services: None,
+    };
+    let api = fixed_api("http://farm.invalid/farm/api/v1", "  ")
+        .as_viewer(request)
+        .await;
+    assert!(matches!(api.whoami().await, Err(FarmApiError::Refused(_))));
+    Ok(())
 }
 
 #[test]

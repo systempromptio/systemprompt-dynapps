@@ -54,9 +54,13 @@
   src: url('/files/fonts/RobotoMono/roboto-mono-v31-latin-700.woff2') format('woff2');
 }
 
+/* These four are declared OUTSIDE any cascade layer, and an unlayered declaration beats a layered
+   one: whatever 01-tokens-semantic.css says inside @layer tokens, these win. They are kept in step
+   with it on purpose — the mono is the desktop app's JetBrains Mono, loaded with Readex Pro from
+   the font service in layout.hbs, falling back to the system's own monospace. */
 :root {
   --sp-font-brand: 'Readex Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
   --sp-font-body: 'Readex Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
   --sp-font-heading: 'Readex Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-  --sp-font-mono: 'Roboto Mono', 'SF Mono', 'Fira Code', 'Fira Mono', monospace;
+  --sp-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }

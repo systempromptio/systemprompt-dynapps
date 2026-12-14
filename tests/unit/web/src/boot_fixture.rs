@@ -117,7 +117,3 @@ pub(crate) fn services_view(config: &Path) -> ServicesView {
 pub(crate) fn secret_store() -> Arc<dyn SecretStore> {
     Fixture::new().secrets()
 }
-
-pub(crate) fn secret_store_with(extra: &[(&str, &str)]) -> Arc<dyn SecretStore> {
-    Fixture::with_secrets(extra).secrets()
-}

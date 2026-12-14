@@ -6,6 +6,7 @@ import { initTableExpand } from './table-expand.js';
 import { initTableCards } from './table-cards.js';
 import { initHeaderActions } from './header-actions.js';
 import { initHeaderSearch } from './header-search.js';
+import { initHeaderScroll } from './header-scroll.js';
 import { initLogout, initUserDisplay, getUserContext } from './auth.js';
 import { initFilterRibbon } from './filter-ribbon.js';
 import { initScope } from './scope.js';
@@ -39,6 +40,7 @@ for (const init of [
   initTableCards,
   initHeaderActions,
   initHeaderSearch,
+  initHeaderScroll,
   initFilterRibbon,
   initScope,
   initExport,

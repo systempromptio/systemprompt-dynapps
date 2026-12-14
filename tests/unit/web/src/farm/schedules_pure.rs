@@ -37,3 +37,20 @@ fn a_schedule_that_never_fired_says_so() {
     assert_eq!(row.last_state, "never fired");
     assert_eq!(row.last_fired, "—");
 }
+
+#[test]
+fn a_schedule_with_neither_cron_nor_event_is_fired_by_hand() {
+    let row = schedule_row(&ScheduleOut::default(), "t");
+    assert_eq!(row.kind, "manual");
+    let cron = schedule_row(
+        &ScheduleOut {
+            recurrence: Some(Recurrence {
+                cron: "0 6 * * *".to_owned(),
+                ..Recurrence::default()
+            }),
+            ..ScheduleOut::default()
+        },
+        "t",
+    );
+    assert_eq!(cron.kind, "cron");
+}

@@ -6,7 +6,9 @@
 // contract 0.2.99. The shell asks the viewer once per connector before a
 // first call on it, and again for every call to a tool that is not a read,
 // while a watch asks for the connector but never approves a write. A server
-// is shown to the viewer by the name the broker gives it (`nameOf`).
+// is shown to the viewer by the name the broker gives it (`nameOf`). A web
+// link the page asks to open (`link.open`) is shown whole to the viewer,
+// who opens it with their own click; nothing is opened for the page.
 import { summaryOf } from './labels.js';
 import { createViewer } from './viewer.js';
 
@@ -18,6 +20,7 @@ const BROKER_CODES = {
 };
 const MAX_MANAGE = 5;
 const DEFAULT_GC_MS = 300000;
+const MAX_LINK = 4096;
 
 const fail = (code, message, extra = {}) => ({ code, message, ...extra });
 
@@ -31,6 +34,20 @@ const brokerError = (reply, server) => {
 };
 
 const scopeOf = (server) => `mcp:${server}`;
+
+// An absolute http(s) link with no user name or password in it, as the
+// viewer will be shown it; anything else is not opened.
+const webLink = (value) => {
+  if (typeof value !== 'string' || value.length > MAX_LINK) return null;
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  return url.username || url.password ? null : url.href;
+};
 
 export const createBridge = ({ urls, transport, prompts, onPublished, onFailure }) => {
   let snapshot = { capabilities: null, revision: null, writer: false, states: {}, viewer: null, servers: [] };
@@ -143,6 +160,13 @@ export const createBridge = ({ urls, transport, prompts, onPublished, onFailure 
     return reply.body;
   };
 
+  const openLink = async ({ url }) => {
+    const target = webLink(url);
+    if (!target) throw fail('bad_request', 'only an http or https link without credentials can be opened');
+    if (prompts.busy()) throw fail('unavailable', 'the viewer is answering another prompt');
+    return { opened: await prompts.link(target) };
+  };
+
   const publish = async ({ html }) => {
     if (!publishes()) throw fail('not_granted', 'this page does not declare publishing itself');
     const reply = await post('/artifact/publish', { html, base_revision: snapshot.revision });
@@ -187,6 +211,7 @@ export const createBridge = ({ urls, transport, prompts, onPublished, onFailure 
     'user.search': viewer.search,
     'artifact.publish': publish,
     'artifact.edit': async () => { throw fail(snapshot.writer ? 'not_granted' : 'not_writer', 'a live page cannot be edited from itself; publish it instead'); },
+    'link.open': openLink,
   };
 
   return {

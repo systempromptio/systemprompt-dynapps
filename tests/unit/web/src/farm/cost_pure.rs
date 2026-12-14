@@ -3,6 +3,7 @@
 use chrono::NaiveDate;
 use systemprompt_web_admin_agent_farm::cost::{aggregate, resolve_range, sessions};
 use systemprompt_web_admin_agent_farm::models::{TaskOut, TaskUsage};
+use systemprompt_web_admin_agent_farm::sp::TaskLink;
 use systemprompt_web_admin_agent_farm::types::SessionTotalRow;
 
 fn task(agent: Option<&str>, owner: Option<&str>, session: Option<&str>) -> (String, TaskOut) {
@@ -12,6 +13,7 @@ fn task(agent: Option<&str>, owner: Option<&str>, session: Option<&str>) -> (Str
             id: "x".to_owned(),
             agent: agent.map(ToOwned::to_owned),
             owner: owner.map(ToOwned::to_owned),
+            run_as: Some(RUN_AS.to_owned()),
             usage: Some(TaskUsage {
                 // farm-api's own cost is never used.
                 cost_eur: Some(99.0),
@@ -23,9 +25,12 @@ fn task(agent: Option<&str>, owner: Option<&str>, session: Option<&str>) -> (Str
     )
 }
 
+const RUN_AS: &str = "svc@example.invalid";
+
 fn total(session: &str, micros: i64) -> SessionTotalRow {
     SessionTotalRow {
         gateway_session: session.to_owned(),
+        run_as: RUN_AS.to_owned(),
         calls: 2,
         input_tokens: 10,
         output_tokens: 5,
@@ -125,5 +130,11 @@ fn sessions_are_asked_once_and_bad_ids_never() {
         task(None, None, Some("not-a-session")),
         task(None, None, None),
     ]);
-    assert_eq!(ids, vec!["sess_a1".to_owned()]);
+    assert_eq!(
+        ids,
+        vec![TaskLink {
+            gateway_session: "sess_a1".to_owned(),
+            run_as: RUN_AS.to_owned(),
+        }]
+    );
 }

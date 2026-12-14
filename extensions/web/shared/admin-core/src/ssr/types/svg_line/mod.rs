@@ -21,14 +21,16 @@ pub use view::{
     ChartKind, SvgLegendItemView, SvgLineChartView, SvgPointView, SvgRefLineView, SvgSeriesView,
 };
 
+// Why: the ramp is 01-tokens-data.css (violet, carmine, tangerine, then the
+// status hues), so a theme that rotates the chart colours rotates them here.
 pub(crate) const CHART_COLOR_TOKENS: [&str; 7] = [
-    "--sp-chart-purple",
-    "--sp-chart-blue",
-    "--sp-chart-green",
-    "--sp-chart-amber",
-    "--sp-chart-red",
-    "--sp-chart-cyan",
-    "--sp-chart-indigo",
+    "--sp-chart-series-1",
+    "--sp-chart-series-2",
+    "--sp-chart-series-3",
+    "--sp-chart-series-4",
+    "--sp-chart-series-5",
+    "--sp-chart-series-6",
+    "--sp-chart-series-7",
 ];
 
 const POINT_DOTS_MAX_BUCKETS: usize = 12;

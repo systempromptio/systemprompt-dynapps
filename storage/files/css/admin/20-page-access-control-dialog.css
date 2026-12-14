@@ -43,7 +43,7 @@
     border: none;
     color: var(--sp-text-secondary);
     font-size: var(--sp-text-lg);
-    line-height: 1;
+    line-height: var(--sp-leading-none);
     cursor: pointer;
 }
 

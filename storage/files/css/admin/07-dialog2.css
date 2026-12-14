@@ -1,35 +1,49 @@
-
-
 @layer components {
+
+/* G77. The dialog: a 20px corner, 420px wide, no border, a real shadow, and a light Midnight veil
+   behind it — light on purpose, because the page behind a dialog staying legible is what tells you
+   the dialog is about that page.
+ 
+   20px is the largest corner in the console and the only thing that wears it. A dialog is the one
+   surface that floats free of the panel, so it is also the one allowed to look softer than
+   everything under it. */
 
 .sp-dialog {
     padding: 0;
-    border: 1px solid var(--sp-border-default);
-    border-radius: var(--sp-corners-lg);
+    border: 0;
+    border-radius: var(--sp-radius-2xl);
     background: var(--sp-bg-surface-overlay);
     color: var(--sp-text-primary);
-    box-shadow: var(--sp-shadow-float);
-    max-width: min(480px, 92vw);
+    box-shadow: var(--sp-shadow-xl);
+    max-width: min(26.25rem, 92vw);
     width: 100%;
+    /* Not centred: a dialog 12% down the window leaves the page's title visible above it, and a
+       reader who opened it from a row can still see which page they are on. */
+    margin: 12vh auto auto;
 }
 
 .sp-dialog::backdrop {
     background: var(--sp-overlay-medium);
-    backdrop-filter: blur(4px);
 }
 
 .sp-dialog-form {
     display: flex;
     flex-direction: column;
     gap: var(--sp-space-3);
-    padding: var(--sp-space-6);
+    padding: var(--sp-space-5);
 }
 
 .sp-dialog-form h3 {
     margin: 0;
     font-size: var(--sp-text-lg);
-    font-weight: 600;
+    font-weight: var(--sp-font-medium);
     color: var(--sp-text-primary);
+}
+
+.sp-dialog-form p {
+    margin: 0;
+    color: var(--sp-text-secondary);
+    font-size: var(--sp-text-sm);
 }
 
 .sp-dialog-form label {
@@ -37,28 +51,33 @@
     flex-direction: column;
     gap: var(--sp-space-1);
     font-size: var(--sp-text-sm);
-    font-weight: 600;
+    font-weight: var(--sp-font-normal);
     color: var(--sp-text-secondary);
 }
 
 .sp-dialog-form input,
 .sp-dialog-form textarea {
     font: inherit;
-    font-weight: 400;
+    font-size: var(--sp-text-base);
     padding: var(--sp-space-2) var(--sp-space-3);
-    background: var(--sp-bg-surface);
-    border: 1px solid var(--sp-border-default);
-    border-radius: var(--sp-corners-sm);
+    background: var(--sp-bg-input);
+    border: 1px solid var(--sp-border-strong);
+    border-radius: var(--sp-radius-md);
     color: var(--sp-text-primary);
+    transition:
+        border-color var(--sp-duration-fast) var(--sp-ease-out),
+        box-shadow var(--sp-duration-focus) var(--sp-ease-out);
 }
 
-.sp-dialog-form input:focus,
-.sp-dialog-form textarea:focus {
+.sp-dialog-form input:focus-visible,
+.sp-dialog-form textarea:focus-visible {
     outline: none;
     border-color: var(--sp-accent);
-    box-shadow: 0 0 0 2px var(--sp-accent-dim);
+    box-shadow: var(--sp-shadow-focus-ring);
 }
 
+/* The actions, right-aligned: cancel then confirm, so the confirm is where the thumb and the eye
+   both end up. Enter accepts and Esc cancels, which the native `<dialog>` gives for free. */
 .sp-dialog-form menu {
     display: flex;
     justify-content: flex-end;
@@ -67,15 +86,8 @@
     padding: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .sp-actions-dropdown {
-        transition: none;
-    }
-}
-}
+/* The close button in a dialog's corner is the mockup's `.x`, which is `.sp-btn--xs .sp-btn--ghost`
+   from 05-button.css: a bare glyph that takes a chip-grey square under the pointer. Both the export
+   and the help dialog already render it that way, so there is no fourth close-button class here. */
 
-@layer responsive {
-
-@media (hover: none) {
-}
 }

@@ -19,6 +19,8 @@ systemprompt-web-extension = { workspace = true }
 # `content_rollup` (admin) is the repository the analytics job writes through;
 # the job itself lives in `jobs`.
 systemprompt-web-admin-analytics = { workspace = true }
+# The Farm console's reads of systemprompt's own tables (`PgSpUsage`).
+systemprompt-web-admin-agent-farm = { workspace = true }
 systemprompt-web-jobs = { workspace = true }
 systemprompt-web-site = { workspace = true }
 systemprompt-mcp-agent = { workspace = true }

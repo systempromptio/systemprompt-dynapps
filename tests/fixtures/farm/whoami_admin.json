@@ -1,0 +1,19 @@
+{
+  "subject": "admin.one@example.com",
+  "tenant": "dynapps-internal",
+  "scopes": [
+    "farm:credentials:read",
+    "farm:tasks:read",
+    "farm:tenant:admin"
+  ],
+  "is_admin": true,
+  "expires_at": "2027-10-26T00:00:00Z",
+  "free_prompt": false,
+  "credentials_all": true,
+  "reads": "tenant",
+  "quotas": {
+    "schedules": { "used": 7, "max": 20 },
+    "concurrent_tasks": { "used": 2, "max": 4 },
+    "tasks_per_hour": { "used": 30, "max": 100 }
+  }
+}

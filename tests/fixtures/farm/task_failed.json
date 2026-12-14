@@ -1,5 +1,6 @@
 {
   "task_id": "01a167f2-0f8f-7e40-b9cb-9f1db758922a",
+  "run_as": "runner@example.invalid",
   "tenant": "dynapps-internal",
   "scope": null,
   "agent_id": null,

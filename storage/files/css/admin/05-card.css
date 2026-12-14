@@ -1,15 +1,20 @@
 @layer components {
 
-/* One surface, one elevation. No inset glow and no hover lift: a card that
-   moves under the pointer is a card the reader has to re-find, and in a console
-   where a page carries a dozen of them the movement reads as noise. Cards are
-   never nested — an inner region is a .sp-section, not another card. */
+/* One surface, one edge. A card is white with a 14px corner and a hairline border — no shadow, no
+   inset glow, no hover lift: a card that moves under the pointer is a card the reader has to
+   re-find, and in a console where a page carries a dozen of them the movement reads as noise.
+   Cards are never nested — an inner region is a .sp-section, not another card. */
 
+/* 16px down, 18px across: the mockup's `.cpad`. The extra two points on the sides are what keeps a
+   line of text off the corner's curve — at a 14px radius a square 16px inset puts the first glyph
+   inside the arc, which is why the old card's left edge read as ragged beside a table's 14px
+   cells. The tile (05-kpi.css) and the drawer use the same pair, so a card, a tile and a panel
+   line up when they sit in one column. */
 .sp-card {
     background: var(--sp-bg-surface);
-    border-radius: var(--sp-corners-md);
-    padding: var(--sp-space-4);
-    box-shadow: var(--sp-shadow-card);
+    border: 1px solid var(--sp-border-default);
+    border-radius: var(--sp-radius-lg);
+    padding: var(--sp-space-4) calc(var(--sp-space-4) + var(--sp-space-05));
 }
 
 .sp-card__body {
@@ -21,11 +26,11 @@
 .sp-card__body > :last-child { margin-bottom: 0; }
 
 .sp-card__body--flush {
-    margin: 0 calc(-1 * var(--sp-space-4)) calc(-1 * var(--sp-space-4));
+    margin: 0 calc(-1 * (var(--sp-space-4) + var(--sp-space-05))) calc(-1 * var(--sp-space-4));
 }
 
 .sp-card--danger {
-    box-shadow: 0 0 0 1px color-mix(in oklch, var(--sp-danger) 35%, transparent);
+    border-color: color-mix(in oklch, var(--sp-danger) 40%, transparent);
 }
 
 .sp-card--flush {

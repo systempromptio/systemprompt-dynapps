@@ -23,8 +23,8 @@
 
 .sp-askill-scope__label {
     font-size: var(--sp-text-2xs);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
     white-space: nowrap;
 }
@@ -145,7 +145,7 @@
 }
 .sp-askill-judged {
     display: inline;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 .sp-askill-table thead th {
     position: sticky;

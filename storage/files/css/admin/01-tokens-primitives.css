@@ -1,59 +1,129 @@
 @layer tokens {
 
-/* The brand and warm ramps are the only literal colours in the product. Every
-   accent, surface, border and status value elsewhere is a color-mix() on one of
-   them, so a white-label theme moves the whole system by reassigning this file. */
+/* Elena Soler's palette for the console (the Governance mockup, §11.1 of the DynWork v1 spec), and
+   the only literal colours in the product. Every accent, surface, border and status value elsewhere
+   is a var() or a color-mix() on one of these, so a white-label theme moves the whole system by
+   reassigning this file.
+ 
+   Written in hex because that is how the mockup and @dynwork/ui tokens.json state them, with the
+   measured oklch beside each one so the mixes above stay predictable and a theme can rotate a hue
+   without re-deriving the palette. Where the mockup and the desktop app disagree the mockup wins
+   (lines, the three greys, the chip, warning and error); those seven differences and their reasons
+   are listed in check-tokens.mjs.
+ 
+   Contrast is measured against #FFFFFF (the card) and #EDEDED (the window ground), the only two
+   grounds the console has. A value marked "not text" never carries meaning on its own: it fills,
+   outlines or dots a thing that is also named in words. */
 
 :root {
-  --sp-primitive-brand-50:  oklch(0.985 0 0);
-  --sp-primitive-brand-100: oklch(0.970 0 0);
-  --sp-primitive-brand-200: oklch(0.922 0 0);
-  --sp-primitive-brand-300: oklch(0.870 0 0);
-  --sp-primitive-brand-400: oklch(0.715 0 0);
-  --sp-primitive-brand-500: oklch(0.439 0 0);
-  --sp-primitive-brand-600: oklch(0.371 0 0);
-  --sp-primitive-brand-700: oklch(0.187 0.110 269.0);
-  --sp-primitive-brand-800: oklch(0.165 0.095 269.5);
-  --sp-primitive-brand-900: oklch(0.145 0.081 270.4);
-  --sp-primitive-brand-950: oklch(0.110 0.060 270.4);
+  /* Midnight. 18.9:1 on white, 16.2:1 on mist. */
+  --sp-primitive-midnight:       #050543;
+  /* The navigation's resting ink: Midnight lifted so an inactive item recedes behind the active
+     one without turning grey. 11.1:1 on white. */
+  --sp-primitive-midnight-soft:  #3A3956;
 
-  --sp-primitive-warm-50:  var(--sp-primitive-brand-50);
-  --sp-primitive-warm-100: var(--sp-primitive-brand-100);
-  --sp-primitive-warm-200: var(--sp-primitive-brand-200);
-  --sp-primitive-warm-300: var(--sp-primitive-brand-300);
-  --sp-primitive-warm-400: var(--sp-primitive-brand-300);
-  --sp-primitive-warm-500: var(--sp-primitive-brand-400);
-  --sp-primitive-warm-600: var(--sp-primitive-brand-500);
-  --sp-primitive-warm-700: var(--sp-primitive-brand-600);
-  --sp-primitive-warm-800: var(--sp-primitive-brand-700);
-  --sp-primitive-warm-900: var(--sp-primitive-brand-700);
-  --sp-primitive-warm-950: var(--sp-primitive-brand-900);
+  --sp-primitive-white:          #FFFFFF;
+  --sp-primitive-row:            #FAFAFC;   /* oklch(0.9857 0.0026 286.4)  table row hover */
+  --sp-primitive-chip:           #F4F4F6;   /* oklch(0.9677 0.0027 286.4)  chip, search, segmented */
+  --sp-primitive-rule:           #F3F2F6;   /* oklch(0.9630 0.0054 297.7)  table cell border */
+  --sp-primitive-mist:           #EDEDED;   /* oklch(0.9461 0 0)           window and sidebar ground */
+  --sp-primitive-line:           #ECEBF0;   /* oklch(0.9423 0.0068 295.4)  card border, separator */
+  --sp-primitive-kbd-ring:       #E4E3EA;   /* oklch(0.9186 0.0095 292.8)  the ⌘K key's ring */
+  --sp-primitive-line-strong:    #DAD9E0;   /* oklch(0.8881 0.0095 292.8)  field and secondary button */
+  --sp-primitive-grey-faint:     #A3A2B5;   /* oklch(0.7192 0.0273 288.1)  2.5:1 — placeholder, not text */
+  --sp-primitive-grey-soft:      #8E8DA3;   /* oklch(0.6517 0.0325 287.5)  3.2:1 — Elena's label grey: icons, chevrons, rules */
+  /* Phase 11 (B01, decision 22's pattern): the measured companion of grey-soft for WORDS. The same hue,
+     darkened until it clears 4.5:1 on every ground a label lands on — 5.4 on white, 4.6 on mist, 4.9 on
+     the chip grey. WCAG 1.4.3 has no exception for a label or a metadatum. */
+  --sp-primitive-grey-label:     #696880;   /* oklch(0.5270 0.0374 286.9)  5.4:1 on white, 4.6 on mist */
+  --sp-primitive-grey-mid:       #5E5D74;   /* oklch(0.4880 0.0366 287.0)  6.4:1 on white, 5.5 on mist */
+  --sp-primitive-black:          #000000;
 
-  --sp-primitive-accent-navy: oklch(0.265 0.183 264.4);
-  --sp-primitive-accent-purple: oklch(0.490 0.263 298.9);
-  --sp-primitive-white: oklch(1 0 0);
-  --sp-primitive-black: oklch(0 0 0);
+  /* 5.6:1 on white and under white, so it carries a link, a label and a filled button. */
+  --sp-primitive-violet:         #951CF3;
+  /* The hover, and the first stop of the mark's gradient. 7.3:1 on white. */
+  --sp-primitive-violet-deep:    #7B00DC;
+  --sp-primitive-violet-050:     #FBF8FF;   /* oklch(0.9834 0.0097 305.4)  the AI box's paper */
+  --sp-primitive-violet-100:     #E9DDF8;   /* oklch(0.9152 0.0384 305.7)  a chart bar at rest */
+  --sp-primitive-violet-200:     #C9B6F0;   /* oklch(0.8119 0.0829 299.6)  the AI box's border */
+  --sp-primitive-violet-300:     #C88AF9;   /* oklch(0.7377 0.1661 308.6)  a chart bar hovered */
+  --sp-primitive-violet-ink:     #E9E6FF;   /* oklch(0.9348 0.0337 291.2)  15.5:1 on Midnight */
 
-  --sp-primitive-green-500:  oklch(0.727 0.194 149);
-  --sp-primitive-green-400:  oklch(0.78 0.16 165);
-  --sp-primitive-green-300:  oklch(0.80 0.18 155);
-  --sp-primitive-amber-500:  oklch(0.823 0.157 82);
-  --sp-primitive-amber-400:  oklch(0.76 0.16 75);
-  --sp-primitive-red-500:    oklch(0.637 0.208 25);
-  --sp-primitive-red-400:    oklch(0.70 0.17 20);
-  --sp-primitive-blue-500:   oklch(0.623 0.214 259);
-  --sp-primitive-blue-400:   oklch(0.70 0.14 250);
+  /* #1E8F62 is 4.1:1 on white: it is a tick, a dot and a bar, never a sentence. #16704C is the
+     companion (6.1:1 on white, 5.2 on mist, 4.7 on the 10% tint) and is @dynwork/ui's own
+     success-text, so the two systems write the same green. */
+  --sp-primitive-green:          #1E8F62;
+  --sp-primitive-green-deep:     #16704C;
+  --sp-primitive-green-bright:   #2FB57F;   /* oklch(0.6892 0.1388 161.3)  the connected dot */
+  --sp-primitive-green-pale:     #B9F3D6;   /* oklch(0.9167 0.0709 162.9)  15.2:1 on Midnight */
 
-  --sp-primitive-accent-blue:         oklch(0.70 0.14 250);
-  --sp-primitive-accent-blue-light:   oklch(0.78 0.10 255);
-  --sp-primitive-accent-purple:       oklch(0.552 0.277 302.4);
-  --sp-primitive-accent-purple-light: oklch(0.80 0.12 300);
-  --sp-primitive-accent-green:        oklch(0.80 0.18 155);
-  --sp-primitive-accent-green-light:  oklch(0.88 0.14 155);
-  --sp-primitive-accent-pink:         oklch(0.70 0.17 350);
-  --sp-primitive-accent-pink-light:   oklch(0.80 0.12 350);
-  --sp-primitive-accent-cyan:         oklch(0.79 0.13 200);
-  --sp-primitive-accent-cyan-light:   oklch(0.87 0.10 200);
+  /* Warning is two values on purpose: #B57400 outlines and icons it (3.8:1, not text), the tint is
+     mixed from the lighter amber the mockup tints with, and #7A4E00 writes it (7.2:1 on white,
+     6.5:1 on that tint). */
+  --sp-primitive-ochre:          #B57400;
+  --sp-primitive-amber:          #E69F00;   /* oklch(0.7527 0.1576 76.8)  tint source, not text */
+  --sp-primitive-ochre-deep:     #7A4E00;
+  --sp-primitive-sand:           #FFF1E4;   /* oklch(0.9657 0.0230 65.5)  a folder's tile */
+  --sp-primitive-sand-ink:       #E07200;   /* oklch(0.6673 0.1670 54.1)  that folder's glyph */
+
+  /* #E5343A is 4.3:1 on white and 4.3:1 under white: it fills, dots and outlines, and #C80321 both
+     writes the error and fills the destructive button (6.0:1 on white, 5.1 on mist, 4.5 on the 10%
+     tint, 6.0 under white). It is the closest value to Elena's red that clears AA on all four
+     grounds — @dynwork/ui's #D93A40 does not (3.9:1 on its own tint). */
+  --sp-primitive-red:            #E5343A;
+  --sp-primitive-red-deep:       #C80321;
+
+  /* The one colour we do not get to choose: the federated-identity button carries the provider's
+     own brand blue. */
+  --sp-primitive-sso-blue:       #009FDF;
+  /* The mockup has no informational blue. This is the console's value of today, kept so --sp-info
+     and the charts have a hue outside the brand; Elena sees it in the phase 11 review. */
+  --sp-primitive-blue:           #2580FF;
+
+  /* The logo's gradient, 45°, and the two warm brand colours it passes through. They stay in the
+     mark and the avatar and never reach a control (spec §2.2). */
+  --sp-primitive-grad-1:         #7B00DC;
+  --sp-primitive-grad-2:         #F13C42;
+  --sp-primitive-grad-3:         #FF911F;
+  --sp-primitive-carmine:        #FF575D;
+  --sp-primitive-tangerine:      #FF7E23;
+
+  /* One palette, two sets of names. Everything above is Elena's; the names below are the ones
+     01-tokens-semantic.css, -surface and -data were written against, mapped onto it. Nothing else
+     in the product reads a primitive directly, so this block is the whole translation. */
+  --sp-primitive-brand-50:  var(--sp-primitive-row);
+  --sp-primitive-brand-100: var(--sp-primitive-chip);
+  --sp-primitive-brand-150: var(--sp-primitive-rule);
+  --sp-primitive-brand-200: var(--sp-primitive-line);
+  --sp-primitive-brand-300: var(--sp-primitive-line-strong);
+  --sp-primitive-brand-400: var(--sp-primitive-grey-faint);
+  --sp-primitive-brand-450: var(--sp-primitive-grey-soft);
+  --sp-primitive-brand-500: var(--sp-primitive-grey-mid);
+  --sp-primitive-brand-600: var(--sp-primitive-midnight-soft);
+  --sp-primitive-brand-700: var(--sp-primitive-midnight);
+  /* Below Midnight there is no darker brand colour to name, so the three deepest steps are
+     Midnight itself: a surface that wants to be darker than Midnight does not exist in this
+     design, and a theme that wants one reassigns these three. */
+  --sp-primitive-brand-800: var(--sp-primitive-midnight);
+  --sp-primitive-brand-900: var(--sp-primitive-midnight);
+  --sp-primitive-brand-950: var(--sp-primitive-midnight);
+
+  --sp-primitive-warm-50:  var(--sp-primitive-white);
+  --sp-primitive-warm-100: var(--sp-primitive-row);
+  --sp-primitive-warm-200: var(--sp-primitive-chip);
+  --sp-primitive-warm-300: var(--sp-primitive-line);
+  --sp-primitive-warm-400: var(--sp-primitive-line-strong);
+  --sp-primitive-warm-500: var(--sp-primitive-grey-faint);
+  --sp-primitive-warm-600: var(--sp-primitive-grey-soft);
+  --sp-primitive-warm-700: var(--sp-primitive-grey-mid);
+  --sp-primitive-warm-800: var(--sp-primitive-midnight-soft);
+  --sp-primitive-warm-900: var(--sp-primitive-midnight);
+  --sp-primitive-warm-950: var(--sp-primitive-midnight);
+
+  --sp-primitive-green-500: var(--sp-primitive-green);
+  --sp-primitive-amber-500: var(--sp-primitive-ochre);
+  --sp-primitive-red-500:   var(--sp-primitive-red);
+  --sp-primitive-blue-500:  var(--sp-primitive-blue);
 }
 
 }

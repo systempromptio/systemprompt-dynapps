@@ -48,7 +48,7 @@
 .sp-p-request-schemas__desc {
     flex-basis: 100%;
     font-size: var(--sp-text-xs);
-    font-weight: 400;
+    font-weight: var(--sp-font-normal);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -76,9 +76,9 @@
 .sp-p-request-schemas__side {
     margin: 0 0 var(--sp-space-1);
     font-size: var(--sp-text-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-weight: var(--sp-font-semibold);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
 }
 

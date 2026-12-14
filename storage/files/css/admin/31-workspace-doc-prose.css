@@ -39,7 +39,7 @@
 .sp-doc-prose table {
   inline-size: 100%;
   table-layout: fixed;
-  border-collapse: collapse;
+  border-collapse: var(--sp-table-collapse);
   font-size: var(--sp-text-sm);
   line-height: var(--sp-leading-normal);
 }
@@ -88,6 +88,6 @@
   border-radius: var(--sp-radius-sm);
 }
 
-.ProseMirror-selectednode.sp-doc__figure { outline: 2px solid var(--sp-accent); outline-offset: 1px; }
+.ProseMirror-selectednode.sp-doc__figure { outline: 2px solid var(--sp-accent); outline-offset: var(--sp-focus-ring-offset-tight); }
 
 }

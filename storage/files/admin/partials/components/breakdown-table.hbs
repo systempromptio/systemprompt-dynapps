@@ -41,8 +41,7 @@
             </a>
         </td>
         <td class="sp-col-share">
-            <span class="sp-share-bar" style="--v:{{this.share_pct}}%"
-                  aria-hidden="true"></span>
+            {{> components/share-bar share_pct=this.share_pct decorative=true}}
             <span class="sp-share-bar__value">{{this.share_display}}</span>
         </td>
         <td class="sp-table__cell--num">{{this.requests}}</td>

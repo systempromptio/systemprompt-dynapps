@@ -39,7 +39,6 @@
   color: var(--sp-accent-text);
   font-size: var(--sp-text-xs);
   font-weight: var(--sp-font-semibold);
-  letter-spacing: 0.03em;
 }
 
 .sp-p-doc__badge[data-format="xlsx"],
@@ -57,8 +56,9 @@
 .sp-p-doc__name {
   flex: 1;
   min-inline-size: 0;
+  --sp-doc-name-rest: transparent;
   padding: var(--sp-space-1) var(--sp-space-2);
-  border: 1px solid transparent;
+  border: 1px solid var(--sp-doc-name-rest);
   border-radius: var(--sp-radius-sm);
   background: transparent;
   color: var(--sp-text-primary);

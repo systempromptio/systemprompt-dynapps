@@ -159,7 +159,7 @@
 
 .sp-p-governance__stage-count {
     color: var(--sp-text-primary);
-    font-weight: 600;
+    font-weight: var(--sp-font-semibold);
 }
 
 .sp-p-governance__ranks {

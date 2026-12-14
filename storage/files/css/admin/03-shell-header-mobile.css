@@ -4,8 +4,9 @@
    sticks to the top of the document instead of scrolling away. It bleeds to
    the screen edge through the gutter and carries an opaque background, since
    table cards scrolling underneath a transparent bar read as overlapping text.
-   The top padding clears the notch when the page runs edge to edge. */
-@media (max-width: 48rem) {
+   The top padding clears the notch when the page runs edge to edge. The window's own fold
+   (decision 18): 860px, not the components' 48rem. */
+@media (max-width: 53.75rem) {
     .sp-topbar {
         position: sticky;
         top: 0;
@@ -13,7 +14,7 @@
         flex-wrap: wrap;
         row-gap: var(--sp-space-2);
         margin-inline: calc(-1 * var(--sp-gutter));
-        padding-inline: var(--sp-gutter);
+        padding-inline: var(--sp-space-35);
         padding-top: calc(var(--sp-space-2) + env(safe-area-inset-top));
         padding-bottom: var(--sp-space-2);
         background: var(--sp-bg-main-gradient);

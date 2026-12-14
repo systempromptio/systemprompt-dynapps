@@ -25,7 +25,7 @@
 
 .sp-ac-explain > summary {
     cursor: pointer;
-    font-weight: 600;
+    font-weight: var(--sp-font-semibold);
     color: var(--sp-text-primary);
 }
 
@@ -72,7 +72,7 @@
 .sp-ac-ladder li + li { border-top: 1px dashed var(--sp-border-subtle); }
 
 .sp-ac-ladder__band {
-    font-weight: 600;
+    font-weight: var(--sp-font-semibold);
     color: var(--sp-text-primary);
 }
 
@@ -99,8 +99,8 @@
 
 .sp-ac-entity__kind {
     font-size: var(--sp-text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
 }
 
@@ -108,7 +108,7 @@
    quiet subtitle so a rule written against it can still be matched by eye. */
 .sp-ac-entity__label {
     color: var(--sp-text-primary);
-    font-weight: 500;
+    font-weight: var(--sp-font-medium);
 }
 
 .sp-ac-entity__sub {
@@ -121,7 +121,10 @@
     color: var(--sp-text-tertiary);
 }
 
-.sp-ac-entity__details[open] .sp-ac-entity__label { text-decoration: underline dotted; }
+.sp-ac-entity__details[open] .sp-ac-entity__label {
+    --sp-ac-entity-open-decoration: underline dotted;
+    text-decoration: var(--sp-ac-entity-open-decoration);
+}
 
 .sp-ac-entity__expanded {
     margin-top: var(--sp-space-3);

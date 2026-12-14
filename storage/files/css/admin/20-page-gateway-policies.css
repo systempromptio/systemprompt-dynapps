@@ -41,7 +41,7 @@
 /* Why: a disabled fieldset is the read-only view; the fields keep their
    values and lose their affordance, which is the honest rendering of "you
    may look". */
-.sp-gwp__fieldset:disabled { opacity: 0.8; }
+.sp-gwp__fieldset:disabled { --sp-gwp-disabled-dim: 0.8; opacity: var(--sp-gwp-disabled-dim); }
 
 .sp-gwp__windows { display: grid; gap: var(--sp-space-2); }
 
@@ -58,8 +58,8 @@
 .sp-gwp__window--head {
     font-size: var(--sp-text-xs);
     color: var(--sp-text-tertiary);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
 }
 
 .sp-gwp__period { display: grid; gap: var(--sp-space-1); }
@@ -86,7 +86,7 @@
 
 .sp-gwp__summary {
     cursor: pointer;
-    font-weight: 600;
+    font-weight: var(--sp-font-semibold);
 }
 
 .sp-gwp--new[open] .sp-gwp__summary { margin-bottom: var(--sp-space-3); }

@@ -31,6 +31,8 @@ GET    /admin/access/projects                                anonymous=307 non-a
 GET    /admin/access/projects/{project_id}                   anonymous=307 non-admin=303 developer=303 admin=308 platform-admin=308 project-manager=303 knowledge-worker=303
 GET    /admin/access/user                                    anonymous=307 non-admin=303 developer=303 admin=308 platform-admin=308 project-manager=303 knowledge-worker=303
 GET    /admin/access/users                                   anonymous=307 non-admin=303 developer=303 admin=308 platform-admin=308 project-manager=303 knowledge-worker=303
+GET    /admin/agent-farm                                     anonymous=307 non-admin=303 developer=303 admin=308 platform-admin=308 project-manager=303 knowledge-worker=303
+GET    /admin/agent-farm/{*rest}                             anonymous=307 non-admin=303 developer=303 admin=308 platform-admin=308 project-manager=303 knowledge-worker=303
 GET    /admin/analysis/conversations                         anonymous=307 non-admin=303 developer=303 admin=200 platform-admin=200 project-manager=303 knowledge-worker=303
 GET    /admin/analysis/conversations/{context_id}            anonymous=307 non-admin=303 developer=303 admin=404 platform-admin=404 project-manager=303 knowledge-worker=303
 GET    /admin/analysis/impact                                anonymous=307 non-admin=303 developer=303 admin=308 platform-admin=308 project-manager=303 knowledge-worker=303
@@ -95,6 +97,15 @@ GET    /admin/export/transcripts/preview                     anonymous=307 non-a
 GET    /admin/export/transcripts/{context_id}                anonymous=307 non-admin=404 developer=404 admin=404 platform-admin=404 project-manager=404 knowledge-worker=404
 GET    /admin/export/{dataset}                               anonymous=307 non-admin=303 developer=303 admin=404 platform-admin=404 project-manager=303 knowledge-worker=303
 GET    /admin/export/{dataset}/preview                       anonymous=307 non-admin=303 developer=303 admin=404 platform-admin=404 project-manager=303 knowledge-worker=303
+GET    /admin/farm                                           anonymous=307 non-admin=200 developer=200 admin=200 platform-admin=200 project-manager=200 knowledge-worker=200
+GET    /admin/farm/agents                                    anonymous=307 non-admin=200 developer=200 admin=200 platform-admin=200 project-manager=200 knowledge-worker=200
+GET    /admin/farm/agents/{slug}                             anonymous=307 non-admin=200 developer=200 admin=200 platform-admin=200 project-manager=200 knowledge-worker=200
+GET    /admin/farm/cost                                      anonymous=307 non-admin=200 developer=200 admin=200 platform-admin=200 project-manager=200 knowledge-worker=200
+GET    /admin/farm/credentials                               anonymous=307 non-admin=200 developer=200 admin=200 platform-admin=200 project-manager=200 knowledge-worker=200
+GET    /admin/farm/schedules                                 anonymous=307 non-admin=200 developer=200 admin=200 platform-admin=200 project-manager=200 knowledge-worker=200
+GET    /admin/farm/tasks                                     anonymous=307 non-admin=200 developer=200 admin=200 platform-admin=200 project-manager=200 knowledge-worker=200
+GET    /admin/farm/tasks/{task_id}                           anonymous=307 non-admin=200 developer=200 admin=200 platform-admin=200 project-manager=200 knowledge-worker=200
+GET    /admin/farm/tenants                                   anonymous=307 non-admin=200 developer=200 admin=200 platform-admin=200 project-manager=200 knowledge-worker=200
 GET    /admin/gateway                                        anonymous=307 non-admin=303 developer=303 admin=200 platform-admin=200 project-manager=303 knowledge-worker=303
 GET    /admin/gateway/policies                               anonymous=307 non-admin=303 developer=303 admin=200 platform-admin=200 project-manager=303 knowledge-worker=303
 GET    /admin/gateway/routes/{route_id}                      anonymous=307 non-admin=303 developer=303 admin=404 platform-admin=404 project-manager=303 knowledge-worker=303

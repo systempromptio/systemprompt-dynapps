@@ -4,22 +4,21 @@
     display: none;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     padding: 0;
-    border: 1px solid var(--sp-border-default);
-    border-radius: var(--sp-radius-md);
-    background: var(--sp-bg-surface);
+    border: none;
+    border-radius: var(--sp-radius-sm);
+    background: none;
     color: var(--sp-text-secondary);
     cursor: pointer;
     flex-shrink: 0;
-    transition: color var(--sp-duration-fast), background var(--sp-duration-fast), border-color var(--sp-duration-fast);
+    transition: color var(--sp-duration-fast), background var(--sp-duration-fast);
 }
 
 .sp-topbar__actions-toggle:hover {
     color: var(--sp-text-primary);
-    background: var(--sp-bg-surface-raised);
-    border-color: var(--sp-border-strong);
+    background: var(--sp-bg-chip);
 }
 
 .sp-topbar__actions-menu {
@@ -38,22 +37,21 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     padding: 0;
     flex-shrink: 0;
-    border-radius: var(--sp-radius-md);
-    background: var(--sp-bg-surface);
-    border: 1px solid var(--sp-border-default);
+    border-radius: var(--sp-radius-sm);
+    background: none;
+    border: none;
     color: var(--sp-text-secondary);
     cursor: pointer;
-    transition: color var(--sp-duration-fast), background var(--sp-duration-fast), border-color var(--sp-duration-fast);
+    transition: color var(--sp-duration-fast), background var(--sp-duration-fast);
 }
 
 .sp-topbar__help:hover {
     color: var(--sp-text-primary);
-    background: var(--sp-bg-surface-raised);
-    border-color: var(--sp-border-strong);
+    background: var(--sp-bg-chip);
 }
 
 .sp-topbar__help:focus-visible {
@@ -77,6 +75,14 @@
 
 .sp-shell a:hover {
     color: var(--sp-text-primary);
+}
+
+/* Phase 11 (B10): a bare link inside running text is told apart by more than its colour
+   (WCAG 1.4.1): violet and underlined at rest. A link with a class is a component and styles
+   itself; a link in a table, a nav or a card title is not inside a sentence. */
+.sp-shell p a:not([class]) {
+    color: var(--sp-accent-text);
+    text-decoration: var(--sp-link-decoration);
 }
 
 .sp-shell .sp-table__el a,

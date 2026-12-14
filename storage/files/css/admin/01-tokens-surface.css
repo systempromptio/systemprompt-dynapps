@@ -1,33 +1,61 @@
 @layer tokens {
 
+/* Surfaces that are not a flat colour: a gradient, a glass, a scrollbar, a veil. The console's
+   redesign has almost none of these — a surface is white, the ground is mist, and a card is a ring.
+   What is left here is either the one gradient the brand owns or a token a component still names,
+   kept pointing at the flat value so nothing renders see-through. */
+
 :root {
     --sp-bg-surface-gradient: var(--sp-bg-surface);
     --sp-bg-surface-raised-gradient: var(--sp-bg-surface);
-    --sp-bg-card-header: var(--sp-primitive-brand-50);
-    --sp-bg-accent-wash: linear-gradient(135deg, color-mix(in oklch, var(--sp-accent) 6%, var(--sp-primitive-brand-50)) 0%, var(--sp-primitive-brand-50) 100%);
+    /* A card's header is the card: no tinted strip, just the border under it. */
+    --sp-bg-card-header: var(--sp-bg-surface);
+    --sp-bg-accent-wash: var(--sp-accent-surface);
     --sp-bg-main-gradient: var(--sp-bg-main);
     --sp-bg-main-accent-tl: none;
     --sp-bg-main-accent-br: none;
-    --sp-bg-glass: color-mix(in oklch, var(--sp-primitive-white) 78%, transparent);
-    --sp-bg-glass-border: var(--sp-border-subtle);
+    --sp-bg-glass: color-mix(in oklch, var(--sp-primitive-white) 88%, transparent);
+    --sp-bg-glass-border: var(--sp-border-default);
     --sp-bg-hero-gradient: var(--sp-bg-surface);
+
+    /* Phase 11 (B07): paper. A printed page is white with black ink whatever the screen theme,
+       and its table rule is the light grey a laser printer still draws. */
+    --sp-print-paper: var(--sp-primitive-white);
+    --sp-print-ink: var(--sp-primitive-black);
+    --sp-print-rule: #CCCCCC;
+
+    /* A select's chevron. A native `<select>` has no pseudo-element, so the only way to draw its
+       own arrow is a background image — and an SVG data URI cannot read a custom property, so the
+       grey is written inside it. That makes it a literal, and a literal belongs in a token file:
+       here, beside the other surfaces that are not a flat colour. It is --sp-text-tertiary
+       (#8E8DA3); a theme that moves the greys moves this line with them. Added in phase 05 with
+       the pill-shaped select (G67's neighbour). */
+    --sp-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 16 16' fill='none' stroke='%238E8DA3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+
+    /* A checkbox's tick and a radio's dot, drawn on the accent fill. Same reason as the chevron: a
+       data URI cannot read a custom property, so the white is written inside it. */
+    --sp-check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5'/%3E%3C/svg%3E");
+    --sp-check-indeterminate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23FFFFFF' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+    --sp-control-size: 1.0625rem; /* 17px: a checkbox or radio, a touch bigger than the 13.5px body */
+    --sp-control-height-sm: 2.125rem; /* 34px: a toolbar's search, select and button, one row */
 
     --sp-scrollbar-width: 6px;
     --sp-scrollbar-track: transparent;
-    --sp-scrollbar-thumb: var(--sp-warm-300);
-    --sp-scrollbar-thumb-hover: var(--sp-warm-400);
-    --sp-sidebar-control-bg: var(--sp-primitive-brand-200);
-    --sp-sidebar-control-bg-hover: var(--sp-primitive-brand-300);
-    --sp-sidebar-scrollbar-thumb: var(--sp-primitive-brand-300);
-    --sp-sidebar-edge-line: var(--sp-shadow-a04);
-    --sp-sidebar-brand-glow: var(--sp-shadow-a04);
+    --sp-scrollbar-thumb: var(--sp-primitive-line-strong);
+    --sp-scrollbar-thumb-hover: var(--sp-primitive-grey-faint);
+    --sp-sidebar-control-bg: var(--sp-hover-bg);
+    --sp-sidebar-control-bg-hover: color-mix(in oklch, var(--sp-primitive-midnight) 10%, transparent);
+    --sp-sidebar-scrollbar-thumb: var(--sp-primitive-line-strong);
+    --sp-sidebar-edge-line: transparent;
+    --sp-sidebar-brand-glow: none;
+    /* The phone drawer's veil is the heaviest of the three: it covers the whole page, not a card
+       on it. */
     --sp-drawer-overlay: color-mix(in oklch, var(--sp-shadow-color) 32%, transparent);
     --sp-login-glow: var(--sp-accent);
     --sp-toggle-knob: var(--sp-primitive-white);
-    --sp-shimmer-from: var(--sp-warm-100);
-    --sp-shimmer-via:  var(--sp-warm-50);
-    --sp-shimmer-to:   var(--sp-warm-100);
-
+    --sp-shimmer-from: var(--sp-primitive-chip);
+    --sp-shimmer-via:  var(--sp-primitive-row);
+    --sp-shimmer-to:   var(--sp-primitive-chip);
 }
 
 }

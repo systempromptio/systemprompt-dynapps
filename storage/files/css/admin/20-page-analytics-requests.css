@@ -49,18 +49,26 @@
     cursor: pointer;
 }
 
-.sp-pagination__current {
-    font-size: var(--sp-text-sm);
-    color: var(--sp-text-tertiary);
-    font-variant-numeric: tabular-nums;
-}
-
-.sp-pagination__current:first-child {
-    margin-right: auto;
-}
-
 @media (max-width: 80rem) {
     .sp-p-requests-table .sp-col-group { display: none; }
+}
+
+/* Phase 11 (B11): below the shell's fold the one-row budget no longer fits — five controls in 360px
+   left the search 34px wide and a select over it (axe target-size). On a phone the search takes
+   its own line and the four facets share two. */
+@media (max-width: 53.75rem) {
+    .sp-p-requests__filters {
+        flex-wrap: wrap;
+    }
+
+    .sp-p-requests__filters .sp-toolbar__search {
+        flex-basis: 100%;
+    }
+
+    .sp-p-requests__filters .sp-search-input {
+        flex: 1 1 40%;
+        max-width: none;
+    }
 }
 
 }

@@ -1,192 +1,86 @@
 @layer components {
 
+/* G56–G60. Every button in the console is a pill, and there is exactly one filled violet one per
+page: the action the page is for. Everything else is white with a hairline ring, or a bare link.
+   The base is the white one, not the violet one. The mockup's unmodified `.btn` IS the CTA, but the
+   console renders ~290 `.sp-btn--outline` and 85 bare `.sp-btn` submits, so a violet base would
+   paint a page of toolbars purple; the base paints the secondary and `--primary` opts into the
+   accent. That also keeps the earlier fix: a `.sp-btn` with no variant is still visibly a button.
+   Heights are in rem, not the mockup's px: the label is rem-sized, so a person who raises their
+   browser's text size grows the pill with the words instead of clipping them. 2.25rem is 36px at
+   the default, which is what the mockup draws. */
+
 .sp-btn {
     display: inline-flex;
     align-items: center;
-    gap: var(--sp-space-2);
-    padding: var(--sp-space-2) var(--sp-space-4);
-    border: 1px solid transparent;
-    border-radius: var(--sp-corners-sm);
-    font-size: var(--sp-text-sm);
-    font-weight: 600;
+    justify-content: center;
+    gap: var(--sp-space-15);
+    min-height: 2.25rem;
+    padding: 0 var(--sp-space-4);
+    border: 0;
+    border-radius: var(--sp-radius-full);
     font-family: inherit;
-    cursor: pointer;
-    transition: background-color var(--sp-duration-fast) var(--sp-ease-in-out),
-                border-color var(--sp-duration-fast) var(--sp-ease-in-out),
-                color var(--sp-duration-fast) var(--sp-ease-in-out),
-                box-shadow var(--sp-duration-fast) var(--sp-ease-in-out),
-                transform var(--sp-duration-fast) var(--sp-ease-in-out);
-    text-decoration: none;
+    font-size: var(--sp-text-base);
+    font-weight: var(--sp-font-medium);
+    line-height: var(--sp-leading-snug);
     white-space: nowrap;
-    line-height: 20px;
-    background: var(--sp-bg-surface-raised);
+    text-decoration: none;
+    cursor: pointer;
+    background: var(--sp-bg-surface);
     color: var(--sp-text-primary);
-    border-color: var(--sp-border-default);
+    /* An inset ring, not a border: the pill's edge then costs no layout, so a ringed and a filled
+       button of the same height line up in a toolbar to the pixel. */
+    box-shadow: inset 0 0 0 1px var(--sp-border-strong);
+    transition:
+        background-color var(--sp-duration-normal) var(--sp-ease-out),
+        box-shadow var(--sp-duration-normal) var(--sp-ease-out),
+        color var(--sp-duration-normal) var(--sp-ease-out),
+        transform var(--sp-duration-instant) var(--sp-ease-press);
 }
 
-/* Why: a `.sp-btn` with no variant used to inherit a transparent, borderless
-   box, so the Search/Apply submits on every toolbar read as loose text. The
-   base now paints a raised neutral so an unmodified button is still a button;
-   every variant below overrides all three properties. */
-.sp-btn:hover {
-    border-color: var(--sp-border-strong);
-}
+.sp-btn:hover { background: var(--sp-bg-chip); }
 
-.sp-btn:active { transform: scale(0.97); }
+/* The press is the whole feedback: no shadow change, no colour change, just the control giving way
+   under the pointer. */
+.sp-btn:active { transform: scale(0.98); }
 
+/* G60. One focus treatment for the console: a 2px violet outline held 2px off the control, so it
+   reads the same on white, on mist and on a filled pill. */
 .sp-btn:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--sp-bg-canvas), 0 0 0 4px var(--sp-accent);
+    outline: var(--sp-focus-ring-width) solid var(--sp-focus-ring);
+    outline-offset: var(--sp-focus-ring-offset);
 }
 
+/* G56. The page's one action. */
 .sp-btn--primary {
     background: var(--sp-accent-fill);
     color: var(--sp-text-on-accent);
-    border-color: var(--sp-accent);
-    box-shadow: var(--sp-shadow-accent-sm);
+    box-shadow: none;
 }
 
 .sp-btn--primary:hover {
     background: var(--sp-accent-hover);
-    border-color: var(--sp-accent-hover);
-    box-shadow: var(--sp-shadow-accent-md);
-}
-
-.sp-btn--primary:active {
-    box-shadow: var(--sp-shadow-xs);
-}
-
-.sp-btn--secondary {
-    background: transparent;
-    color: var(--sp-text-secondary);
-    border-color: var(--sp-border-default);
-    box-shadow: var(--sp-shadow-xs);
-}
-
-.sp-btn--secondary:hover {
-    background: color-mix(in oklch, var(--sp-warm-900) 4%, transparent);
-    border-color: var(--sp-border-strong);
-    color: var(--sp-text-primary);
-}
-
-.sp-btn--danger {
-    background: transparent;
-    color: var(--sp-danger-strong);
-    border-color: color-mix(in oklch, var(--sp-danger) 30%, transparent);
-    box-shadow: var(--sp-shadow-xs);
-}
-
-.sp-btn--danger:hover {
-    background: var(--sp-danger-dim);
-    border-color: color-mix(in oklch, var(--sp-danger) 50%, transparent);
-}
-
-.sp-btn--view {
-    background: transparent;
-    color: var(--sp-accent-text);
-    border-color: color-mix(in oklch, var(--sp-accent) 30%, transparent);
-    box-shadow: var(--sp-shadow-xs);
-}
-
-.sp-btn--view:hover {
-    background: var(--sp-accent-dim);
-    border-color: var(--sp-accent);
-}
-
-.sp-btn--sm {
-    padding: var(--sp-space-1) var(--sp-space-3);
-    font-size: var(--sp-text-xs);
-}
-
-.sp-btn--icon {
-    padding: var(--sp-space-2);
-    min-width: 36px;
-    justify-content: center;
-}
-
-.sp-btn--sm.sp-btn--icon {
-    padding: var(--sp-space-1);
-    min-width: 28px;
-    font-size: var(--sp-text-sm);
-}
-
-.sp-btn--outline {
-    background: transparent;
-    color: var(--sp-text-secondary);
-    border-color: var(--sp-border-default);
-}
-.sp-btn--outline:hover {
-    background: color-mix(in oklch, var(--sp-warm-900) 4%, transparent);
-    border-color: var(--sp-border-strong);
-    color: var(--sp-text-primary);
-}
-
-/* Why: a segmented range/source group is a row of outline buttons with one
-   selected; the shell's scope bar and the Groups toolbar both draw it, so the
-   selected state belongs to the component rather than to either page. */
-.sp-btn--outline.is-active {
-    border-color: var(--sp-accent);
-    background: var(--sp-bg-tertiary);
-    color: var(--sp-text-primary);
-}
-
-.sp-btn--outline-primary {
-    background: transparent;
-    color: var(--sp-accent-text);
-    border-color: color-mix(in oklch, var(--sp-accent) 40%, transparent);
-}
-.sp-btn--outline-primary:hover {
-    background: var(--sp-accent-dim);
-    border-color: var(--sp-accent);
-}
-
-.sp-btn--outline-danger {
-    background: transparent;
-    color: var(--sp-danger-strong);
-    border-color: color-mix(in oklch, var(--sp-danger) 40%, transparent);
-}
-.sp-btn--outline-danger:hover {
-    background: var(--sp-danger-dim);
-    border-color: var(--sp-danger);
-}
-
-.sp-btn--ghost {
-    background: transparent;
-    color: var(--sp-text-secondary);
-    border-color: transparent;
-}
-.sp-btn--ghost:hover {
-    background: color-mix(in oklch, var(--sp-warm-900) 4%, transparent);
-    color: var(--sp-text-primary);
-}
-
-.sp-btn--tertiary {
-    background: transparent;
-    color: var(--sp-accent-text);
-    border-color: transparent;
     box-shadow: none;
 }
-.sp-btn--tertiary:hover {
+
+/* G57. The same shape as the base, named so a template can say it out loud. */
+.sp-btn--secondary,
+.sp-btn--outline {
+    background: var(--sp-bg-surface);
+    color: var(--sp-text-primary);
+    box-shadow: inset 0 0 0 1px var(--sp-border-strong);
+}
+
+.sp-btn--secondary:hover,
+.sp-btn--outline:hover { background: var(--sp-bg-chip); }
+
+/* A segmented range/source group is a row of ringed buttons with one chosen. The chosen one is the
+   segmented control's thumb seen on its own: violet ink on the accent tint, with the ring in the
+   accent so it holds its edge against its unselected neighbours. */
+.sp-btn--outline.is-active {
     background: var(--sp-accent-dim);
-    color: var(--sp-accent-hover);
-}
-
-.sp-btn--xs {
-    padding: 0.0625rem var(--sp-space-2);
-    font-size: var(--sp-text-xs);
-}
-.sp-btn--files {
-    flex-shrink: 0;
-    align-self: flex-start;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .sp-btn {
-        transition: none;
-    }
-    .sp-btn:active {
-        transform: none;
-    }
+    color: var(--sp-accent-ink);
+    box-shadow: inset 0 0 0 1px var(--sp-accent-border);
 }
 
 }

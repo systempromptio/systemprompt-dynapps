@@ -21,6 +21,10 @@ pub fn configuration_routes() -> Router<Arc<PgPool>> {
         )
 }
 
+pub fn design_system_routes() -> Router<Arc<PgPool>> {
+    handlers::ssr::design_system_routes()
+}
+
 pub fn sync_routes() -> Router<Arc<PgPool>> {
     Router::new()
         .route("/sync", get(handlers::ssr::sync_page))

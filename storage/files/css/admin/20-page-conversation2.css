@@ -51,7 +51,7 @@
 
 .sp-conversation__more-toggle::-webkit-details-marker { display: none; }
 
-.sp-conversation__more-toggle:hover { text-decoration: underline; }
+.sp-conversation__more-toggle:hover { text-decoration: var(--sp-link-decoration); }
 
 .sp-conversation__more[open] .sp-conversation__more-label,
 .sp-conversation__more:not([open]) .sp-conversation__less-label {
@@ -92,7 +92,7 @@
     display: inline-block;
     color: var(--sp-warning-strong);
     font-size: var(--sp-text-sm);
-    line-height: 1;
+    line-height: var(--sp-leading-none);
     transition: transform var(--sp-duration-fast);
 }
 
@@ -121,8 +121,8 @@
     margin-bottom: var(--sp-space-1);
     font-size: var(--sp-text-2xs);
     font-weight: var(--sp-font-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
 }
 
@@ -141,7 +141,7 @@
     gap: var(--sp-space-2);
     font-size: var(--sp-text-2xs);
     color: var(--sp-text-tertiary);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 
 .sp-conversation__meta-model {

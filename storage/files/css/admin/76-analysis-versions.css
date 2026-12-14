@@ -122,7 +122,7 @@
 }
 .sp-pub-table .sp-badge {
     padding-block: 0;
-    line-height: 1;
+    line-height: var(--sp-leading-none);
 }
 .sp-pub-table .sp-u-mono,
 .sp-pub-table .sp-pub-note,

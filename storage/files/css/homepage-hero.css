@@ -1,182 +1,78 @@
-body.has-image-hero main {
+/* G86. The front page's frame: its own header, the buttons, and the hero with Dynwork beside the
+   pitch. Elena Soler's «portada»; every value is a --sp-home-* token (core/variables.css). */
+
+/* A glyph drawn from an SVG file in the current text colour: one rule, any icon. */
+
+/* The console's own name, as the admin sidebar draws it: Dynapps over Governance. */
+
+/* Dynwork's wordmark (Elena Soler's), drawn in the text colour from one SVG file. */
+
+body.home {
+  margin: 0;
+  background: var(--sp-home-white);
+  color: var(--sp-home-ink);
+  font-family: var(--sp-home-font);
+  font-size: var(--sp-home-text-body);
+  line-height: var(--sp-home-leading);
+  -webkit-font-smoothing: antialiased;
+}
+html:has(body.home) {
+  scroll-behavior: smooth;
+}
+body.home a {
+  color: inherit;
+  text-decoration: none;
+}
+body.home main {
   padding-top: 0;
 }
-
-.hero {
-  padding-top: var(--sp-header-height);
-  background: var(--sp-color-surface);
+.home-wrap {
+  width: min(1240px, 100% - 64px);
+  margin: 0 auto;
 }
-
-.hero-frame {
+.home-ic {
+  flex: none;
+}
+.home-glyph {
+  display: inline-block;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  background-color: currentColor;
+  -webkit-mask: var(--home-glyph) center / contain no-repeat;
+  mask: var(--home-glyph) center / contain no-repeat;
+}
+.home-glyph--lg { width: 22px; height: 22px; }
+.home-glyph--feat { width: 20px; height: 20px; }
+.home-glyph[data-glyph="mac"] { --home-glyph: url("/files/images/home/mac.svg"); }
+.home-glyph[data-glyph="win"] { --home-glyph: url("/files/images/home/win.svg"); }
+.home-glyph[data-glyph="linux"] { --home-glyph: url("/files/images/home/linux.svg"); }
+.home-glyph[data-glyph="skills"] { --home-glyph: url("/files/images/home/skills.svg"); }
+.home-glyph[data-glyph="connectors"] { --home-glyph: url("/files/images/home/connectors.svg"); }
+.home-glyph[data-glyph="shield"] { --home-glyph: url("/files/images/home/shield.svg"); }
+.home-glyph[data-glyph="usage"] { --home-glyph: url("/files/images/home/usage.svg"); }
+.home-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--sp-home-header-bg);
+  -webkit-backdrop-filter: var(--sp-home-blur);
+  backdrop-filter: var(--sp-home-blur);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+.home-header.is-scrolled {
+  border-bottom-color: var(--sp-home-line);
+}
+.home-header__row {
   display: flex;
-  min-height: calc(100svh - var(--sp-header-height));
+  align-items: center;
+  gap: 22px;
+  height: var(--sp-home-header-h);
 }
-
-.hero-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: stretch;
-  width: 100%;
-}
-
-.hero-pane {
+.home-brand {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: 100%;
-  padding-block: var(--sp-space-24);
-  padding-inline: max(var(--sp-space-6), calc((100vw - 1600px) / 2 + var(--sp-space-6))) var(--sp-space-16);
-  color: var(--sp-color-text);
+  align-items: center;
+  color: var(--sp-home-ink);
 }
-
-.hero-media {
-  position: relative;
-  margin: 0;
-  min-height: 24rem;
-}
-
-.hero-media img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 58% 44%;
-}
-
-.hero-media-crescent {
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 174px;
-  height: calc(100% + 2px);
-  fill: var(--sp-color-surface);
-  pointer-events: none;
-}
-
-.hero-eyebrow {
-  align-self: flex-start;
-  padding: var(--sp-space-1) var(--sp-space-3);
-  border-radius: var(--sp-radius-round);
-  background: var(--sp-color-accent-tint);
-  color: var(--sp-color-accent);
-  font-size: 0.875rem;
-  font-weight: 500;
-  margin-bottom: var(--sp-space-6);
-}
-
-.hero-title {
-  font-family: var(--sp-font-brand);
-  font-size: clamp(2.25rem, 4vw, 3rem);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  margin-bottom: var(--sp-space-6);
-  color: var(--sp-color-text-primary);
-}
-
-.hero-title .highlight {
-  display: block;
-  color: var(--sp-color-text-primary);
-}
-
-.hero-title-dot {
-  color: var(--sp-color-text-primary);
-}
-
-.hero-subtitle {
-  max-width: 36rem;
-  font-size: clamp(1.125rem, 1.4vw, 1.25rem);
-  color: var(--sp-color-text-muted);
-  margin: 0 0 var(--sp-space-12);
-  line-height: 1.6;
-}
-
-.hero-pane .hero-ctas {
-  justify-content: flex-start;
-  margin-top: 0;
-}
-
-.hero-downloads {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-space-sm);
-  margin-top: var(--sp-space-xl);
-}
-
-.hero-pane .hero-cta:focus-visible {
-  outline: 2px solid var(--sp-color-primary);
-  outline-offset: 2px;
-}
-
-@media (max-width: 1024px) {
-  .hero-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-pane {
-    padding: var(--sp-space-16) var(--sp-space-4);
-  }
-
-  .hero-media {
-    order: -1;
-    min-height: 0;
-    aspect-ratio: 3 / 2;
-  }
-
-  .hero-media-crescent {
-    display: none;
-  }
-}
-.has-motion [data-reveal] {
-  opacity: 0;
-  transform: translateY(0.5rem);
-  transition:
-    opacity 500ms ease calc(var(--reveal-index, 0) * 100ms),
-    transform 800ms cubic-bezier(0.215, 0.61, 0.355, 1) calc(var(--reveal-index, 0) * 100ms);
-  will-change: opacity, transform;
-}
-
-.has-motion [data-reveal].is-revealed {
-  opacity: 1;
-  transform: none;
-  will-change: auto;
-}
-.hero-title-line {
-  display: block;
-  padding-bottom: 0.14em;
-  margin-bottom: -0.14em;
-}
-
-.has-motion .hero-title-line[data-reveal] {
-  opacity: 1;
-  transform: none;
-  overflow: hidden;
-  will-change: auto;
-}
-
-.has-motion .hero-title-inner {
-  display: block;
-  transform: translateY(110%);
-  transition: transform 1000ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-index, 0) * 100ms);
-  will-change: transform;
-}
-
-.has-motion .hero-title-line.is-revealed .hero-title-inner {
-  transform: none;
-  will-change: auto;
-}
-@media (prefers-reduced-motion: reduce) {
-  .has-motion [data-reveal],
-  .has-motion [data-reveal].is-revealed,
-  .has-motion .hero-title-inner,
-  .has-motion .hero-title-line.is-revealed .hero-title-inner {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .has-motion .hero-title-line[data-reveal] {
-    overflow: visible;
-  }
-}
+.home-brand { gap: 10px; }

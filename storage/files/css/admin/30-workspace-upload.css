@@ -30,7 +30,7 @@
 }
 
 .sp-upload-row__status {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--sp-font-variant-numeric);
 }
 
 .sp-upload-row--done .sp-upload-row__status {

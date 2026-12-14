@@ -55,8 +55,8 @@
     margin: var(--sp-space-2) 0 var(--sp-space-1);
     font-size: var(--sp-text-2xs);
     font-weight: var(--sp-font-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
     white-space: nowrap;
     overflow: hidden;
@@ -82,7 +82,7 @@
 }
 
 .sp-conversation__nav-num {
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
     color: var(--sp-text-tertiary);
     text-align: right;
 }
@@ -115,15 +115,15 @@
 
 .sp-conversation__thread-name {
     font-weight: var(--sp-font-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-secondary);
 }
 
 .sp-conversation__thread-label {
     flex-basis: 100%;
     color: var(--sp-text-secondary);
-    font-style: italic;
+    font-style: var(--sp-emphasis-style);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -139,8 +139,8 @@
     cursor: pointer;
     padding: var(--sp-space-2) var(--sp-space-3);
     font-size: var(--sp-text-xs);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
 }
 
@@ -165,7 +165,7 @@
 
 .sp-conversation__turn:target {
     outline: 2px solid var(--sp-accent);
-    outline-offset: 2px;
+    outline-offset: var(--sp-focus-ring-offset);
 }
 
 .sp-conversation__turn-head {
@@ -175,7 +175,7 @@
     gap: var(--sp-space-2) var(--sp-space-3);
     font-size: var(--sp-text-xs);
     color: var(--sp-text-tertiary);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 
 .sp-conversation__turn-num {

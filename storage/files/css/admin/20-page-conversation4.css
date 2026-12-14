@@ -15,7 +15,7 @@
     border: 1px solid var(--sp-border-subtle);
     border-radius: var(--sp-corners-md);
     font-size: var(--sp-text-sm);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: var(--sp-font-variant-numeric);
 }
 
 .sp-conversation-facts__item {
@@ -27,8 +27,8 @@
 
 .sp-conversation-facts__item dt {
     font-size: var(--sp-text-xs);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
 }
 

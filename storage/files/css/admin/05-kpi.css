@@ -1,14 +1,14 @@
 @layer components {
 
-/* Tone is a 2px bar on the inline start, not a tinted background: a grid of
-   washed tiles turns the fold into a colour chart and the numbers stop being
-   the thing you read first.
-
-   The tile is a fixed band and its supporting line is one clamped line. A KPI
-   row is read by scanning the numbers across it, and that only works if the
-   numbers sit on one baseline; a tile whose note wrapped to four lines pushed
-   its whole row to 150px and broke the scan. A note that does not fit is a note
-   that belongs in the tile's title attribute, not in the band. */
+/* G62. The number tile: a white card with a 16px corner and a hairline border, a grey label, the
+   number at 26px/500 tracked in, and a note under it. No tinted background and no shadow — a grid
+   of washed tiles turns the fold into a colour chart and the numbers stop being the thing you read
+   first. Tone is a 2px bar on the inline start, which is the quietest way to say "this one".
+ 
+   The tile is a fixed band and its note is one clamped line. A KPI row is read by scanning the
+   numbers across it, and that only works if the numbers sit on one baseline; a tile whose note
+   wrapped to four lines pushed its whole row to 150px and broke the scan. A note that does not fit
+   belongs in the tile's title attribute, not in the band. */
 
 .sp-kpi-grid {
     display: grid;
@@ -17,20 +17,21 @@
     margin-bottom: var(--sp-density-section);
 }
 
-/* A compact strip sits inside a card or beside a table, where the full
-   section gap would read as two unrelated groups of tiles. */
+/* A compact strip sits inside a card or beside a table, where the full section gap would read as
+   two unrelated groups of tiles. */
 .sp-kpi-grid--compact {
     gap: var(--sp-space-2);
 }
 
 .sp-kpi {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--sp-space-1);
-    padding: var(--sp-density-tile);
+    gap: var(--sp-space-05);
+    padding: var(--sp-space-4) calc(var(--sp-space-4) + var(--sp-space-05));
     background: var(--sp-bg-surface);
-    border-radius: var(--sp-corners-sm);
-    box-shadow: var(--sp-shadow-card);
+    border: 1px solid var(--sp-border-default);
+    border-radius: var(--sp-radius-xl);
     min-width: 0;
     min-height: var(--sp-density-tile-h);
     overflow: hidden;
@@ -39,14 +40,14 @@
 .sp-kpi__body {
     display: flex;
     flex-direction: column;
-    gap: var(--sp-space-1);
+    gap: var(--sp-space-05);
     min-width: 0;
     flex: 1 1 auto;
 }
 
-/* The trend is a reserved row under the value, never an overlay: a
-   sparkline drawn over the value made the number unreadable, and one beside
-   it squeezed eight-tile rows until every label truncated. */
+/* The trend is a reserved row under the value, never an overlay: a sparkline drawn over the value
+   made the number unreadable, and one beside it squeezed eight-tile rows until every label
+   truncated. 28px is the mockup's height for a tile's spark (decision 19). */
 .sp-kpi__trend {
     display: flex;
     align-items: flex-end;
@@ -57,15 +58,17 @@
 
 .sp-kpi__trend .sp-spark {
     width: 100%;
-    height: 1.6rem;
+    height: 1.75rem;
 }
 
+/* The label's glyph is violet, which is the one place the accent appears on a tile that is not a
+   link. */
 .sp-kpi__label .sp-icon {
     width: 0.875rem;
     height: 0.875rem;
-    margin-inline-end: var(--sp-space-1);
+    margin-inline-end: var(--sp-space-15);
     vertical-align: -0.125em;
-    color: var(--sp-text-tertiary);
+    color: var(--sp-accent);
 }
 
 .sp-kpi__label,
@@ -76,11 +79,11 @@
     max-width: 100%;
 }
 
+/* G81. 12px grey at weight 400 — no capitals and no tracking. The uppercase label belonged to the
+   old console; here the number is the loud thing and the label names it. */
 .sp-kpi__label {
-    font-size: var(--sp-text-2xs);
-    font-weight: var(--sp-font-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    font-size: var(--sp-text-xs);
+    font-weight: var(--sp-font-normal);
     color: var(--sp-text-tertiary);
 }
 
@@ -89,7 +92,7 @@
     align-items: baseline;
     gap: var(--sp-space-1);
     font-size: var(--sp-text-kpi);
-    font-weight: var(--sp-font-semibold);
+    font-weight: var(--sp-font-medium);
     line-height: var(--sp-leading-tight);
     letter-spacing: var(--sp-tracking-tight);
     color: var(--sp-text-primary);
@@ -98,79 +101,32 @@
 
 .sp-kpi__unit {
     font-size: var(--sp-text-xs);
-    font-weight: var(--sp-font-medium);
+    font-weight: var(--sp-font-normal);
     color: var(--sp-text-tertiary);
 }
 
 .sp-kpi__sub {
-    font-size: var(--sp-text-2xs);
+    font-size: var(--sp-text-xs);
     color: var(--sp-text-tertiary);
     margin-top: auto;
 }
 
-.sp-kpi--ok      { box-shadow: var(--sp-shadow-card), inset 2px 0 0 var(--sp-success); }
-.sp-kpi--warn,
-.sp-kpi--warning { box-shadow: var(--sp-shadow-card), inset 2px 0 0 var(--sp-warning); }
-.sp-kpi--err,
-.sp-kpi--danger  { box-shadow: var(--sp-shadow-card), inset 2px 0 0 var(--sp-danger); }
-.sp-kpi--accent  { box-shadow: var(--sp-shadow-card), inset 2px 0 0 var(--sp-accent); }
-.sp-kpi--info    { box-shadow: var(--sp-shadow-card), inset 2px 0 0 var(--sp-info); }
-
-.sp-kpi--link {
-    text-decoration: none;
-    color: inherit;
-    transition: box-shadow var(--sp-duration-fast) var(--sp-ease-out);
+/* Which way the number moved, as an arrow and a figure. Good and bad are the tile's judgement, not
+   the direction's: fewer denials is good and fewer requests is not, so the page says which it is
+   and the arrow only says which way. It came from 08-chart-svg.css, where it was the one part of
+   the tile described away from the rest of it. */
+.sp-kpi__delta {
+    display: inline-block;
+    font-size: var(--sp-text-xs);
+    color: var(--sp-text-secondary);
+    font-variant-numeric: tabular-nums;
 }
 
-.sp-kpi--link:hover {
-    box-shadow: var(--sp-shadow-card-hover);
-}
+.sp-kpi__delta[data-tone="good"] { color: var(--sp-success-text); }
 
-.sp-kpi--link:focus-visible {
-    outline: none;
-    box-shadow: var(--sp-shadow-card), 0 0 0 2px var(--sp-bg-surface), 0 0 0 4px var(--sp-accent);
-}
+.sp-kpi__delta[data-tone="bad"] { color: var(--sp-danger-text); }
 
-.sp-kpi--link.is-active {
-    box-shadow: var(--sp-shadow-focus-inset);
-}
+.sp-kpi__delta[data-direction="up"]::before { content: "\2191\00a0"; }
 
-}
-
-@layer responsive {
-
-/* On a phone the auto-fit track collapses to one tile per row, which turns a
-   ten-tile strip into ten screens of scrolling. Two to a row keeps the scan,
-   and the label and note may take two lines because a clamped single line at
-   this width cut every label to three letters. */
-@media (max-width: 48rem) {
-    .sp-kpi-grid,
-    .sp-p-overview__kpis {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .sp-kpi {
-        min-height: 0;
-    }
-
-    .sp-kpi__label,
-    .sp-kpi__sub {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
-        white-space: normal;
-        overflow-wrap: anywhere;
-    }
-}
-
-/* Below the narrowest phones two tiles leave the value no room for its
-   digits, so the strip falls back to one column. */
-@media (max-width: 22rem) {
-    .sp-kpi-grid,
-    .sp-p-overview__kpis {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
+.sp-kpi__delta[data-direction="down"]::before { content: "\2193\00a0"; }
 }

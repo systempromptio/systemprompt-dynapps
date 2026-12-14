@@ -5,10 +5,15 @@
    on .sp-table__scroll, which is the element that actually scrolls, so they
    cannot float in the middle of the page when the table does not overflow. */
 
+/* G71. The table's card is the card: a hairline border and a 14px corner, the same two values
+   05-card.css and 04-section.css draw, so a table and a card standing in one column share an edge.
+   It was a 12px corner over --sp-shadow-card, which is the 1px ring — a border and a ring together
+   paint two hairlines a point apart, and on mist the pair read as a double rule under every
+   table. */
 .sp-table {
     background: var(--sp-bg-surface);
-    border-radius: var(--sp-corners-md);
-    box-shadow: var(--sp-shadow-card);
+    border: 1px solid var(--sp-border-default);
+    border-radius: var(--sp-radius-lg);
     margin-bottom: var(--sp-density-section);
     max-width: 100%;
     overflow: hidden;
@@ -50,10 +55,16 @@
     background: var(--sp-bg-card-header);
     padding: var(--sp-density-cell-y) var(--sp-density-cell-x);
     text-align: left;
+    /* G71 and G81. 11.5px grey at weight 500, sentence case, no tracking. The capitals and the
+       0.06em went with the old console: tracked-out uppercase at 11.5px is wider than the words it
+       sets, which is what pushed eight listings past the viewport, and a reader scanning for
+       "Identity" finds it faster set as a word than as I D E N T I T Y. Weight 500 is what still
+       separates the header row from the data under it now that the colour and size no longer
+       shout. */
     font-size: var(--sp-text-2xs);
-    font-weight: var(--sp-font-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    font-weight: var(--sp-font-medium);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
     border-bottom: 1px solid var(--sp-border-default);
     /* Headers wrap rather than refusing to. A nowrap header sets a floor under
@@ -125,12 +136,19 @@
     font-weight: var(--sp-font-medium);
 }
 
-.sp-table__el tbody tr:nth-child(even) td {
-    background: color-mix(in oklch, var(--sp-shadow-color) 2%, transparent);
+/* G71. One hover and no zebra. The stripe was a 2% Midnight wash on every other row, and under a
+   4% hover the two were two points apart: on a 24-row listing the reader could not tell which row
+   the pointer was on, which is the one thing a hover exists to say. The cell rule already separates
+   the rows; the hover is now the only thing that moves, and it moves a whole row at once.
+ 
+   The transition is on the row rather than the cell so the twelve cells of a row light together —
+   per-cell transitions ran twelve independent 120ms curves and the row filled from the left. */
+.sp-table__el tbody tr {
+    transition: background var(--sp-duration-micro) var(--sp-ease-out);
 }
 
 .sp-table__el tbody tr:hover td {
-    background: color-mix(in oklch, var(--sp-shadow-color) 4%, transparent);
+    background: var(--sp-bg-row-hover);
 }
 
 .sp-table__el tr.is-selected td {

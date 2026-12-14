@@ -10,7 +10,9 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use systemprompt_web_admin_agent_farm::client::FarmApi;
 use systemprompt_web_admin_agent_farm::routes::routes_with;
-use systemprompt_web_admin_agent_farm::sp::{SharedSp, SpCall, SpError, SpModelTotal, SpUsage};
+use systemprompt_web_admin_agent_farm::sp::{
+    SharedSp, SpCall, SpError, SpModelTotal, SpUsage, TaskLink,
+};
 use systemprompt_web_admin_agent_farm::types::SessionTotalRow;
 use tower::ServiceExt;
 
@@ -18,16 +20,16 @@ struct NoSp;
 
 #[async_trait::async_trait]
 impl SpUsage for NoSp {
-    async fn calls(&self, _: &str) -> Result<Vec<SpCall>, SpError> {
+    async fn calls(&self, _: &TaskLink) -> Result<Vec<SpCall>, SpError> {
         Ok(Vec::new())
     }
-    async fn totals_by_model(&self, _: &str) -> Result<Vec<SpModelTotal>, SpError> {
+    async fn totals_by_model(&self, _: &TaskLink) -> Result<Vec<SpModelTotal>, SpError> {
         Ok(Vec::new())
     }
-    async fn contexts(&self, _: &str) -> Result<Vec<String>, SpError> {
+    async fn contexts(&self, _: &str, _: &str) -> Result<Vec<String>, SpError> {
         Ok(Vec::new())
     }
-    async fn session_totals(&self, _: &[String]) -> Result<Vec<SessionTotalRow>, SpError> {
+    async fn session_totals(&self, _: &[TaskLink]) -> Result<Vec<SessionTotalRow>, SpError> {
         Ok(Vec::new())
     }
 }

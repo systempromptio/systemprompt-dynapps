@@ -53,11 +53,13 @@
 }
 
 .sp-adopt__fill--installed {
-    opacity: 0.35;
+    --sp-adopt-dim: 0.35;
+    opacity: var(--sp-adopt-dim);
 }
 
 .sp-adopt__fill--active {
-    opacity: 1;
+    --sp-adopt-full: 1;
+    opacity: var(--sp-adopt-full);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,16 +1,98 @@
 # Homepage Configuration
 #
-# Front page for the Dynapps AI control plane. The page is this hero plus the
-# client download buttons (services/web/templates/homepage.html), so the hero
-# carries the whole pitch: the control plane every AI client, model, skill
-# and tool goes through, not one assistant.
+# The front page is Elena Soler's «portada» (G86–G88): the place a Dynapps person goes to install
+# Dynwork. Every line of copy, the version and the three download links live under `landing`, so
+# the page changes with a config edit and a site render, never with a template change.
 
-hero:
-  title: "One control plane"
-  title_highlight: "for all of Dynapps' AI"
-  subtitle: "Every AI client, model, skill and tool at Dynapps runs through one place. Claude Code, Cowork, Claude Desktop, OpenCode and any Anthropic- or OpenAI-compatible app sign in with the corporate account and inherit the same entitlements, skills and governed tools, including live Odoo and DynBrain as the user's own account. The gateway routes every request to the approved model, then attributes, costs and audits it per user and project. The Agent Farm runs the same skills unattended and scores the results. Nothing about Dynapps' AI happens off the record."
-  eyebrow: "Dynapps · AI Control Plane"
-  cta: "Set up in 10 minutes"
-  cta_url: "/documentation/setup"
-  cta_secondary: "Documentation"
-  cta_secondary_url: "/documentation/"
+landing:
+  nav:
+    - label: "Get started"
+      url: "#how"
+    - label: "What's included"
+      url: "#included"
+    - label: "Documentation"
+      url: "/documentation/"
+  sign_in:
+    label: "Sign in"
+    url: "/admin/login"
+
+  hero:
+    badge: "New"
+    badge_text: "Get the latest version of Dynwork"
+    badge_url: "https://github.com/dynapps-es/dynwork-desktop/releases/latest"
+    title: "All of Dynapps' AI, in"
+    title_highlight: "one place"
+    subtitle: "Install Dynwork, sign in with your work account and have your skills, agents, connectors and DynBrain ready from the first minute."
+    download_label: "Download for"
+    secondary:
+      label: "Get started"
+      url: "#how"
+    also_label: "Also for"
+    meta:
+      - "Ready in 10 minutes"
+      - "With your Dynapps account"
+      - "Nothing to configure"
+
+  steps:
+    eyebrow: "Get started"
+    title: "Three steps and you're working"
+    subtitle: "No terminal, and nothing to ask IT for."
+    items:
+      - number: "01"
+        title: "Download Dynwork"
+        description: "For Mac, Windows or Linux. It installs like any other app."
+      - number: "02"
+        title: "Sign in"
+        description: "With your Dynapps account, in the browser. No new passwords."
+      - number: "03"
+        title: "Start working"
+        description: "Your skills, agents and connectors are already there, ready."
+
+  features:
+    eyebrow: "What's included"
+    title: "The same everywhere"
+    subtitle: "Whether you use Dynwork, Claude Code or Cowork, you work with the same tools and the same rules."
+    items:
+      - icon: skills
+        title: "Your skills and agents"
+        description: "The same in Dynwork, Claude Code and Cowork, always at their latest version."
+      - icon: connectors
+        title: "Your tools, connected"
+        description: "DynBrain and your connectors, with your real data, your user and your permissions."
+      - icon: shield
+        title: "Secure and on the record"
+        description: "Every request goes through the Dynapps gateway: nothing leaves what was agreed."
+      - icon: usage
+        title: "Usage and cost in sight"
+        description: "See what you use and what it costs, per person and per project."
+
+  # G88. The links point at the latest GitHub release of dynapps-es/dynwork-desktop, whose asset names carry no
+  # version: a new Dynwork changes nothing here. Intel Macs, ARM Linux, .deb and .rpm are on the release page
+  # the badge opens.
+  downloads:
+    title: "Download"
+    subtitle: "Always the latest version · free for the whole Dynapps team."
+    action: "Download"
+    platforms:
+      - os: mac
+        name: "macOS"
+        detail: "Apple Silicon · .dmg"
+        url: "https://github.com/dynapps-es/dynwork-desktop/releases/latest/download/dynwork-desktop-mac-arm64.dmg"
+      - os: win
+        name: "Windows"
+        detail: "Windows 10 and 11 · .exe"
+        url: "https://github.com/dynapps-es/dynwork-desktop/releases/latest/download/dynwork-desktop-win-x64.exe"
+      - os: linux
+        name: "Linux"
+        detail: "x86_64 · .AppImage"
+        url: "https://github.com/dynapps-es/dynwork-desktop/releases/latest/download/dynwork-desktop-linux-x86_64.AppImage"
+
+  footer:
+    text: "Dynapps Governance · Dynapps España"
+    links:
+      - label: "Documentation"
+        url: "/documentation/"
+      - label: "Support: soporte@dynapps.es"
+        url: "mailto:soporte@dynapps.es"
+      - label: "www.dynapps.es"
+        url: "https://www.dynapps.es"

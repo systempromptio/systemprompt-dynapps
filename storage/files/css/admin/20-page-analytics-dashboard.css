@@ -28,6 +28,17 @@
     overflow: auto;
 }
 
+/* On a phone the panel sizes to its content with a floor, since there is one panel per row and no
+   baseline to share. The rule used to sit in 08-chart-mobile.css, which made a kit stylesheet the
+   second place this page's panel was defined. */
+@media (max-width: 48rem) {
+    .sp-analytics-grid__panel {
+        block-size: auto;
+        min-block-size: 18rem;
+        overflow: visible;
+    }
+}
+
 .sp-analytics-filters {
     display: flex;
     flex-wrap: wrap;

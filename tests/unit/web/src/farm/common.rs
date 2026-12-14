@@ -15,9 +15,13 @@ use axum::routing::get;
 use axum::{Extension, Router};
 use chrono::{DateTime, Utc};
 use systemprompt::identifiers::{Email, UserId};
-use systemprompt_web_admin_agent_farm::client::FarmApi;
+use systemprompt_web_admin_agent_farm::client::{
+    FarmApi, ViewerRequest, ViewerTokenError, ViewerTokens,
+};
 use systemprompt_web_admin_agent_farm::routes::routes_with;
-use systemprompt_web_admin_agent_farm::sp::{SharedSp, SpCall, SpError, SpModelTotal, SpUsage};
+use systemprompt_web_admin_agent_farm::sp::{
+    SharedSp, SpCall, SpError, SpModelTotal, SpUsage, TaskLink,
+};
 use systemprompt_web_admin_agent_farm::types::SessionTotalRow;
 use systemprompt_web_admin_core::repositories::scope::Participation;
 use systemprompt_web_admin_core::templates::AdminTemplateEngine;
@@ -28,6 +32,25 @@ use tower::ServiceExt;
 pub(crate) type TestResult = Result<(), Box<dyn Error>>;
 
 pub(crate) const TOKEN: &str = "test-token-not-a-secret";
+// The account every recorded task ran as (`run_as` in the fixtures), and so
+// the owner of every row the fake systemprompt holds.
+pub(crate) const RUN_AS: &str = "runner@example.invalid";
+
+// A token source that hands everyone the same token: the tests' stand-in for
+// the signed identity, so a page can be read without an identity server.
+struct SameToken(String);
+
+#[async_trait::async_trait]
+impl ViewerTokens for SameToken {
+    async fn token_for(&self, _viewer: ViewerRequest<'_>) -> Result<String, ViewerTokenError> {
+        Ok(self.0.clone())
+    }
+}
+
+// A client against `base` that reads with `token` whoever looks.
+pub(crate) fn fixed_api(base: &str, token: &str) -> FarmApi {
+    FarmApi::for_viewers(base, Arc::new(SameToken(token.to_owned())))
+}
 pub(crate) const TASK_OK: &str = "01a17751-467a-7792-b87c-8b67e9d8fa36";
 pub(crate) const TASK_FAILED: &str = "01a167f2-0f8f-7e40-b9cb-9f1db758922a";
 
@@ -43,6 +66,16 @@ pub(crate) enum Mode {
     Endless,
     // farm-api before 16a: it knows no `tenant=*` and answers 422 to it.
     NoWildcard,
+    // whoami says the caller leads a department (`reads: department`).
+    Lead,
+    // whoami says the caller reads only their own and shared rows.
+    Own,
+    // whoami says the caller is a tenant admin, with its tenant's quotas at the
+    // top level.
+    Admin,
+    // farm-api before the list filters: several credential scopes at once are
+    // a 422 and there is no light task listing (404).
+    OldFarm,
 }
 
 #[derive(Clone)]
@@ -101,7 +134,13 @@ fn record(state: &FakeState, uri: &Uri, headers: &HeaderMap) -> Option<Response>
 }
 
 async fn whoami(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
-    record(&s, &uri, &headers).unwrap_or_else(|| json(StatusCode::OK, "whoami_platform.json"))
+    let body = match s.mode {
+        Mode::Lead => "whoami_lead.json",
+        Mode::Own => "whoami_own.json",
+        Mode::Admin => "whoami_admin.json",
+        _ => "whoami_platform.json",
+    };
+    record(&s, &uri, &headers).unwrap_or_else(|| json(StatusCode::OK, body))
 }
 
 fn task_gate(s: &FakeState, uri: &Uri, headers: &HeaderMap) -> Option<Response> {
@@ -130,11 +169,38 @@ fn tenant_of(uri: &Uri) -> Option<String> {
         .map(ToOwned::to_owned)
 }
 
+fn ok_json(value: &serde_json::Value) -> Response {
+    (
+        StatusCode::OK,
+        [("content-type", "application/json")],
+        value.to_string(),
+    )
+        .into_response()
+}
+
+// `raw` with the escapes the console's query strings carry undone.
+pub(crate) fn decode(raw: &str) -> String {
+    raw.replace("%2C", ",")
+        .replace("%3A", ":")
+        .replace("%40", "@")
+        .replace("%2F", "/")
+        .replace("%20", " ")
+        .replace('+', " ")
+}
+
+// The value of query parameter `key`, percent-decoded.
+pub(crate) fn param(uri: &Uri, key: &str) -> Option<String> {
+    uri.query()?.split('&').find_map(|p| {
+        let (k, v) = p.split_once('=')?;
+        (k == key).then(|| decode(v))
+    })
+}
+
 // Phase 16a's contract for list reads: `tenant=*` is every tenant the
 // credential can see (all of them for the console's platform scope), a slug
 // is that tenant. The items of the `parts` fixtures are filtered that way;
 // `next_cursor` is the first part's, kept while it still has items.
-fn list_for_tenant(uri: &Uri, parts: &[&str]) -> Response {
+fn list_value(uri: &Uri, parts: &[&str]) -> serde_json::Value {
     let wanted = tenant_of(uri);
     let mut items = Vec::new();
     let mut next = serde_json::Value::Null;
@@ -156,12 +222,14 @@ fn list_for_tenant(uri: &Uri, parts: &[&str]) -> Response {
         }
         items.extend(matching);
     }
-    (
-        StatusCode::OK,
-        [("content-type", "application/json")],
-        serde_json::json!({ "items": items, "next_cursor": next }).to_string(),
-    )
-        .into_response()
+    serde_json::json!({ "items": items, "next_cursor": next })
+}
+
+// `body` with `total`, as farm-api answers a list asked with `limit`.
+fn with_total(mut body: serde_json::Value) -> serde_json::Value {
+    let total = body["items"].as_array().map_or(0, Vec::len);
+    body["total"] = serde_json::Value::from(total);
+    body
 }
 
 // A detail read must name one tenant: farm-api does not take `*` there.
@@ -175,8 +243,14 @@ fn detail_gate(s: &FakeState, uri: &Uri, headers: &HeaderMap) -> Option<Response
 async fn tasks(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
     task_gate(&s, &uri, &headers).unwrap_or_else(|| {
         let dated = uri.query().is_some_and(|q| q.contains("since="));
-        if !dated {
-            return list_for_tenant(&uri, &["tasks_page.json", "tasks_lab_b.json"]);
+        let narrowed = param(&uri, "state").is_some()
+            || param(&uri, "waiting_input").is_some()
+            || param(&uri, "agent_id").is_some();
+        if !dated || narrowed {
+            return ok_json(&narrow_tasks(
+                &uri,
+                list_value(&uri, &["tasks_page.json", "tasks_lab_b.json"]),
+            ));
         }
         // The cost page asks for a date range: serve the cost fixtures.
         if s.mode == Mode::Endless {
@@ -202,6 +276,31 @@ async fn tasks(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Resp
     })
 }
 
+// The items of `body` farm-api's `state` (several with commas) and
+// `waiting_input=true` keep.
+fn narrow_tasks(uri: &Uri, mut body: serde_json::Value) -> serde_json::Value {
+    let states = param(uri, "state");
+    let agent = param(uri, "agent_id");
+    let waiting = param(uri, "waiting_input").is_some_and(|w| w == "true");
+    let kept: Vec<serde_json::Value> = body["items"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|t| {
+            states
+                .as_deref()
+                .is_none_or(|s| s.split(',').any(|one| t["state"].as_str() == Some(one)))
+                && (!waiting || t["waiting_input"].as_bool() == Some(true))
+                && agent
+                    .as_deref()
+                    .is_none_or(|a| t["agent_id"].as_str() == Some(a))
+        })
+        .collect();
+    body["items"] = serde_json::Value::from(kept);
+    body
+}
+
 // `body` with its `next_cursor` replaced.
 fn chained(body: &str, cursor: &str) -> Response {
     let mut value: serde_json::Value = serde_json::from_str(body).unwrap_or_default();
@@ -215,8 +314,44 @@ fn chained(body: &str, cursor: &str) -> Response {
 }
 
 async fn agents(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
-    task_gate(&s, &uri, &headers)
-        .unwrap_or_else(|| list_for_tenant(&uri, &["agents.json", "agents_lab_b.json"]))
+    task_gate(&s, &uri, &headers).unwrap_or_else(|| {
+        let mut body = list_value(&uri, &["agents.json", "agents_lab_b.json"]);
+        let scope = param(&uri, "scope");
+        let shared = param(&uri, "shared");
+        let kept: Vec<serde_json::Value> = body["items"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|a| {
+                scope
+                    .as_deref()
+                    .is_none_or(|s| a["scope"].as_str() == Some(s))
+            })
+            .filter(|a| {
+                shared
+                    .as_deref()
+                    .is_none_or(|s| (s == "true") == a["sharing"].is_object())
+            })
+            .collect();
+        body["items"] = serde_json::Value::from(kept);
+        if s.mode != Mode::OldFarm && param(&uri, "limit").is_some() {
+            body = with_total(body);
+        }
+        ok_json(&body)
+    })
+}
+
+async fn agent_history(
+    State(s): State<FakeState>,
+    Path(slug): Path<String>,
+    uri: Uri,
+    headers: HeaderMap,
+) -> Response {
+    detail_gate(&s, &uri, &headers).unwrap_or_else(|| match slug.as_str() {
+        "release-notes" => json(StatusCode::OK, "agent_history.json"),
+        _ => json(StatusCode::FORBIDDEN, "not_agent_editor.json"),
+    })
 }
 
 async fn agent(
@@ -237,18 +372,95 @@ async fn agent(
 }
 
 async fn schedules(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
-    task_gate(&s, &uri, &headers)
-        .unwrap_or_else(|| list_for_tenant(&uri, &["schedules.json", "schedules_lab_b.json"]))
+    task_gate(&s, &uri, &headers).unwrap_or_else(|| {
+        let mut body = list_value(&uri, &["schedules.json", "schedules_lab_b.json"]);
+        if let Some(state) = param(&uri, "state") {
+            let kept: Vec<serde_json::Value> = body["items"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|i| i["state"].as_str() == Some(state.as_str()))
+                .collect();
+            body["items"] = serde_json::Value::from(kept);
+        }
+        if s.mode != Mode::OldFarm && param(&uri, "limit").is_some() {
+            body = with_total(body);
+        }
+        ok_json(&body)
+    })
 }
 
 async fn credentials(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
     task_gate(&s, &uri, &headers).unwrap_or_else(|| {
-        if query_has(&uri, "scope=shared") {
-            list_for_tenant(&uri, &["credentials_shared.json"])
-        } else {
-            list_for_tenant(&uri, &["credentials.json", "credentials_lab_b.json"])
+        let asked = param(&uri, "scope").unwrap_or_else(|| "personal".to_owned());
+        let scopes: Vec<&str> = asked.split(',').collect();
+        if s.mode == Mode::OldFarm && scopes.len() > 1 {
+            return json(StatusCode::UNPROCESSABLE_ENTITY, "payload_invalid.json");
         }
+        let mut parts = Vec::new();
+        for scope in scopes {
+            match scope {
+                "shared" => parts.push("credentials_shared.json"),
+                "agent" => parts.push("credentials_agent.json"),
+                _ => parts.extend(["credentials.json", "credentials_lab_b.json"]),
+            }
+        }
+        let mut body = list_value(&uri, &parts);
+        if let Some(before) = param(&uri, "expires_before") {
+            let kept: Vec<serde_json::Value> = body["items"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|c| {
+                    c["expires_at"]
+                        .as_str()
+                        .is_some_and(|at| at < before.as_str())
+                })
+                .collect();
+            body["items"] = serde_json::Value::from(kept);
+        }
+        if s.mode != Mode::OldFarm && param(&uri, "limit").is_some() {
+            return ok_json(&with_total(body));
+        }
+        ok_json(&body)
     })
+}
+
+// farm-api's light task listing for the Cost page: the dated task fixtures,
+// page for page, in its shape.
+async fn gateway_sessions(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
+    if s.mode == Mode::OldFarm {
+        return (StatusCode::NOT_FOUND, "{\"detail\":\"Not Found\"}").into_response();
+    }
+    let full = tasks(State(s), uri, headers).await;
+    if full.status() != StatusCode::OK {
+        return full;
+    }
+    let bytes = axum::body::to_bytes(full.into_body(), 1024 * 1024)
+        .await
+        .unwrap_or_default();
+    let body: serde_json::Value = serde_json::from_slice(&bytes).unwrap_or_default();
+    let items: Vec<serde_json::Value> = body["items"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .map(|t| {
+            serde_json::json!({
+                "task_id": t["task_id"],
+                "tenant": t["tenant"],
+                "created_at": t["created_at"],
+                "agent_id": t["agent_id"],
+                "launched_by": t["launched_by"].as_str().or_else(|| t["owner"].as_str()),
+                "run_as": t["run_as"],
+                "state": t["state"],
+                "gateway_session_id": t["usage"]["gateway_session_id"],
+            })
+        })
+        .collect();
+    ok_json(&serde_json::json!({ "items": items, "next_cursor": body["next_cursor"] }))
 }
 
 async fn task(
@@ -301,8 +513,10 @@ pub(crate) async fn fake_farm(mode: Mode) -> Result<FakeFarm, Box<dyn Error>> {
         .route("/farm/api/v1/tasks", get(tasks))
         .route("/farm/api/v1/agents", get(agents))
         .route("/farm/api/v1/agents/{slug}", get(agent))
+        .route("/farm/api/v1/agents/{slug}/history", get(agent_history))
         .route("/farm/api/v1/schedules", get(schedules))
         .route("/farm/api/v1/credentials", get(credentials))
+        .route("/farm/api/v1/tasks/gateway-sessions", get(gateway_sessions))
         .route("/farm/api/v1/tasks/{id}", get(task))
         .route("/farm/api/v1/tasks/{id}/result", get(result))
         .route("/farm/api/v1/tasks/{id}/logs", get(logs))
@@ -325,10 +539,15 @@ pub(crate) async fn dead_url() -> Result<String, Box<dyn Error>> {
 }
 
 fn user(is_console: bool) -> Result<UserContext, Box<dyn Error>> {
+    viewer("admin@example.com", is_console)
+}
+
+// A signed-in viewer with `email`, an admin of the console or not.
+pub(crate) fn viewer(email: &str, is_console: bool) -> Result<UserContext, Box<dyn Error>> {
     Ok(UserContext {
         user_id: UserId::generate(),
-        username: "admin".to_owned(),
-        email: Email::try_new("admin@example.com")?,
+        username: email.split('@').next().unwrap_or_default().to_owned(),
+        email: Email::try_new(email)?,
         roles: if is_console {
             vec!["admin".to_owned()]
         } else {
@@ -417,10 +636,21 @@ pub(crate) async fn get_page_sp(
     uri: &str,
     is_console: bool,
 ) -> Result<Page, Box<dyn Error>> {
+    let viewer = user(is_console)?;
+    get_page_as(api, sp, uri, viewer).await
+}
+
+// GET `uri` (relative to `/admin`) through the farm routes as `viewer`.
+pub(crate) async fn get_page_as(
+    api: FarmApi,
+    sp: Arc<FakeSp>,
+    uri: &str,
+    viewer: UserContext,
+) -> Result<Page, Box<dyn Error>> {
     let sp: SharedSp = sp;
     let app: Router = routes_with(api, sp)
         .layer(Extension(engine()?))
-        .layer(Extension(user(is_console)?))
+        .layer(Extension(viewer))
         .layer(Extension(marketplace()));
     let response = app
         .oneshot(Request::builder().uri(uri).body(Body::empty())?)
@@ -485,6 +715,16 @@ impl FakeSp {
             return Err(SpError("connection refused".to_owned()));
         }
         Ok(())
+    }
+
+    // The rows `run_as` made: all of them for the recorded account, none for
+    // anyone else, as systemprompt keeps each call under its account.
+    fn rows_of(&self, run_as: &str) -> Vec<(&'static str, SpCall)> {
+        if run_as.eq_ignore_ascii_case(RUN_AS) {
+            self.rows()
+        } else {
+            Vec::new()
+        }
     }
 
     fn rows(&self) -> Vec<(&'static str, SpCall)> {
@@ -580,22 +820,24 @@ fn sum(calls: &[&SpCall], f: impl Fn(&SpCall) -> Option<i32>) -> i64 {
 
 #[async_trait::async_trait]
 impl SpUsage for FakeSp {
-    async fn calls(&self, gateway_session_id: &str) -> Result<Vec<SpCall>, SpError> {
-        self.note(format!("calls {gateway_session_id}"))?;
+    async fn calls(&self, link: &TaskLink) -> Result<Vec<SpCall>, SpError> {
+        let gateway_session_id = link.gateway_session.as_str();
+        self.note(format!("calls {gateway_session_id} {}", link.run_as))?;
         Ok(self
-            .rows()
+            .rows_of(&link.run_as)
             .into_iter()
             .filter(|(s, _)| *s == gateway_session_id)
             .map(|(_, c)| c)
             .collect())
     }
 
-    async fn totals_by_model(
-        &self,
-        gateway_session_id: &str,
-    ) -> Result<Vec<SpModelTotal>, SpError> {
-        self.note(format!("totals_by_model {gateway_session_id}"))?;
-        let rows = self.rows();
+    async fn totals_by_model(&self, link: &TaskLink) -> Result<Vec<SpModelTotal>, SpError> {
+        let gateway_session_id = link.gateway_session.as_str();
+        self.note(format!(
+            "totals_by_model {gateway_session_id} {}",
+            link.run_as
+        ))?;
+        let rows = self.rows_of(&link.run_as);
         let calls: Vec<&SpCall> = rows
             .iter()
             .filter(|(s, _)| *s == gateway_session_id)
@@ -623,23 +865,26 @@ impl SpUsage for FakeSp {
         Ok(out)
     }
 
-    async fn contexts(&self, client_session_id: &str) -> Result<Vec<String>, SpError> {
-        self.note(format!("contexts {client_session_id}"))?;
-        if self.mode == SpMode::Normal && client_session_id == CLIENT_TASK_OK {
+    async fn contexts(
+        &self,
+        client_session_id: &str,
+        run_as: &str,
+    ) -> Result<Vec<String>, SpError> {
+        self.note(format!("contexts {client_session_id} {run_as}"))?;
+        if self.mode == SpMode::Normal && client_session_id == CLIENT_TASK_OK && run_as == RUN_AS {
             return Ok(vec![CONTEXT_TASK_OK.to_owned()]);
         }
         Ok(Vec::new())
     }
 
-    async fn session_totals(
-        &self,
-        gateway_session_ids: &[String],
-    ) -> Result<Vec<SessionTotalRow>, SpError> {
-        self.note(format!("session_totals {}", gateway_session_ids.join(",")))?;
-        let rows = self.rows();
-        Ok(gateway_session_ids
+    async fn session_totals(&self, links: &[TaskLink]) -> Result<Vec<SessionTotalRow>, SpError> {
+        let ids: Vec<&str> = links.iter().map(|l| l.gateway_session.as_str()).collect();
+        self.note(format!("session_totals {}", ids.join(",")))?;
+        Ok(links
             .iter()
-            .filter_map(|id| {
+            .filter_map(|link| {
+                let rows = self.rows_of(&link.run_as);
+                let id = &link.gateway_session;
                 let of: Vec<&SpCall> = rows
                     .iter()
                     .filter(|(s, _)| *s == id.as_str())
@@ -647,6 +892,7 @@ impl SpUsage for FakeSp {
                     .collect();
                 (!of.is_empty()).then(|| SessionTotalRow {
                     gateway_session: id.clone(),
+                    run_as: link.run_as.clone(),
                     calls: of.len() as i64,
                     input_tokens: sum(&of, |c| c.input_tokens),
                     output_tokens: sum(&of, |c| c.output_tokens),

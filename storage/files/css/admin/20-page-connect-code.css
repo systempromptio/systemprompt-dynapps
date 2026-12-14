@@ -22,6 +22,8 @@
 }
 
 .sp-p-connect__status code {
+    /* A one-off tracking for a short alphanumeric code, not the label tracking G81 removed. */
+    --sp-connect-code-tracking: 0.04em;
     padding: 0 var(--sp-space-2);
     border: 1px solid var(--sp-border-subtle);
     border-radius: var(--sp-radius-sm);
@@ -29,7 +31,7 @@
     color: var(--sp-text-primary);
     font-family: var(--sp-font-mono);
     font-size: var(--sp-text-base);
-    letter-spacing: 0.04em;
+    letter-spacing: var(--sp-connect-code-tracking);
     user-select: all;
 }
 
@@ -38,8 +40,8 @@
 .sp-p-connect__status[hidden],
 .sp-p-connect__pending[hidden] { display: none; }
 
-.sp-p-connect__status-label { font-weight: 600; color: var(--sp-success-strong); }
-.sp-p-connect__status-expiry strong { font-variant-numeric: tabular-nums; }
+.sp-p-connect__status-label { font-weight: var(--sp-font-semibold); color: var(--sp-success-strong); }
+.sp-p-connect__status-expiry strong { font-variant-numeric: var(--sp-font-variant-numeric); }
 
 .sp-p-connect__error {
     margin: var(--sp-space-3) 0 0;
@@ -70,8 +72,7 @@
 }
 
 .sp-p-connect__wizard[data-connect-state="expired"] .sp-p-connect__pending {
-    border-style: solid;
-    border-color: var(--sp-warning);
+    border: 1px solid var(--sp-warning);
     color: var(--sp-text-primary);
 }
 

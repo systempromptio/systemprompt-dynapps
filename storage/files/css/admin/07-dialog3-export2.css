@@ -133,10 +133,12 @@
     margin: 0 0 var(--sp-space-2);
     padding-bottom: var(--sp-space-1);
     border-bottom: 1px solid var(--sp-border-subtle);
+    /* G81. A group of columns is named, not announced: 11.5px grey at weight 500 over the hairline
+       that separates it from the group above. */
     font-size: var(--sp-text-2xs);
-    font-weight: var(--sp-font-semibold);
-    text-transform: uppercase;
-    letter-spacing: var(--sp-tracking-wide);
+    font-weight: var(--sp-font-medium);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     color: var(--sp-text-tertiary);
 }
 

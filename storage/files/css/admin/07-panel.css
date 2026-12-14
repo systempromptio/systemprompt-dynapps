@@ -1,5 +1,16 @@
 @layer components {
 
+/* G69. The drawer: 8px off the top, right and bottom edges, 460px wide, a 14px corner, a long
+   shadow, and it comes in from the right in 0.32s on the one curve this design uses for anything
+   that enters or leaves. The veil is the lightest of the three Midnights, because a drawer is a
+   detail of the row behind it and that row should stay readable.
+ 
+   Inset rather than full-height: a panel flush to the window's edges reads as a second page, and a
+   card floating 8px clear of them reads as a layer over this one — which is what it is. The 8px is
+   the main panel's own margin, so the drawer sits exactly on the panel's gutter.
+ 
+   It closes with the X, the veil or Esc, all three. */
+
 .sp-panel-overlay {
     position: fixed;
     inset: 0;
@@ -7,11 +18,10 @@
     z-index: calc(var(--sp-z-panel) - 1);
     opacity: 0;
     visibility: hidden;
-    transition: opacity var(--sp-duration-slow) var(--sp-ease-in-out),
-                visibility var(--sp-duration-slow) var(--sp-ease-in-out),
-                background var(--sp-duration-slow) var(--sp-ease-in-out),
-                backdrop-filter var(--sp-duration-slow) var(--sp-ease-in-out);
-    backdrop-filter: blur(0px);
+    transition:
+        opacity var(--sp-duration-moderate) var(--sp-ease-out),
+        visibility var(--sp-duration-moderate) var(--sp-ease-out),
+        background var(--sp-duration-moderate) var(--sp-ease-out);
 }
 
 .sp-panel-overlay.is-open,
@@ -19,87 +29,98 @@
     opacity: 1;
     visibility: visible;
     background: var(--sp-overlay-light);
-    backdrop-filter: blur(4px);
 }
 
 .sp-side-panel {
     position: fixed;
-    top: 0;
-    right: 0;
-    width: 640px;
-    max-width: 94vw;
-    height: 100vh;
-    background: var(--sp-bg-surface-gradient);
-    border-left: 1px solid var(--sp-border-subtle);
-    box-shadow: var(--sp-shadow-float);
+    inset: var(--sp-panel-gap) var(--sp-panel-gap) var(--sp-panel-gap) auto;
+    width: min(28.75rem, 100% - 2 * var(--sp-panel-gap));
+    background: var(--sp-bg-surface);
+    border: 0;
+    border-radius: var(--sp-radius-lg);
+    box-shadow: var(--sp-shadow-drawer-panel);
     z-index: var(--sp-z-panel);
-    transform: translateX(100%);
-    transition: transform var(--sp-duration-slow) var(--sp-ease-out);
+    transform: translateX(110%);
+    transition: transform var(--sp-duration-slower) var(--sp-ease-out);
     display: flex;
     flex-direction: column;
-    border-radius: var(--sp-radius-md) 0 0 var(--sp-corners-md);
+    overflow: hidden;
 }
 
-.sp-side-panel.is-open { transform: translateX(0); }
+.sp-side-panel.is-open { transform: none; }
+
+/* The shell's main element carries `contain: layout style`, which makes it the containing block for
+   fixed descendants. A closed drawer parked off-canvas with `translateX` still extends the shell's
+   scroll width by its full width, and the page reports a sideways scroll it does not have;
+   `visibility: hidden` does not remove that, only taking it out of layout does. This lived on
+   20-page-users.css, the one page that renders a drawer, which made that page the second place
+   `.sp-side-panel` was defined — it is the component's rule, so it lives with the component. */
+.sp-side-panel:not(.is-open) { display: none; }
 
 .sp-panel-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    padding: var(--sp-space-6) var(--sp-space-8);
+    align-items: flex-start;
+    gap: var(--sp-space-3);
+    padding: var(--sp-space-5) var(--sp-space-5) var(--sp-space-4);
     border-bottom: 1px solid var(--sp-border-default);
-    background: var(--sp-bg-card-header);
     flex-shrink: 0;
 }
 
 .sp-panel-header h2 {
-    font-size: var(--sp-text-lg);
-    font-weight: 600;
     margin: 0;
+    font-size: var(--sp-text-md);
+    font-weight: var(--sp-font-medium);
     color: var(--sp-text-primary);
-    letter-spacing: -0.01em;
 }
 
+/* The mockup's `.x`: a bare glyph that takes a chip-grey square under the pointer. */
 .sp-panel-close {
-    background: color-mix(in oklch, var(--sp-warm-900) 6%, transparent);
-    border: none;
-    color: var(--sp-text-secondary);
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sp-radius-xs);
+    background: transparent;
+    color: var(--sp-text-tertiary);
     font-size: var(--sp-text-lg);
-    cursor: pointer;
-    padding: var(--sp-space-1) var(--sp-space-2);
-    border-radius: var(--sp-radius-sm);
     line-height: 1;
-    transition: color var(--sp-duration-fast),
-                background var(--sp-duration-fast);
+    cursor: pointer;
+    transition:
+        color var(--sp-duration-micro) var(--sp-ease-out),
+        background var(--sp-duration-micro) var(--sp-ease-out);
 }
 
 .sp-panel-close:hover {
     color: var(--sp-text-primary);
-    background: color-mix(in oklch, var(--sp-warm-900) 8%, transparent);
+    background: var(--sp-bg-chip);
 }
 
 .sp-panel-body {
     flex: 1;
     overflow-y: auto;
-    padding: var(--sp-space-8);
+    padding: var(--sp-space-4) var(--sp-space-5);
 }
 
 .sp-panel-footer {
-    padding: var(--sp-space-4) var(--sp-space-8);
-    border-top: 1px solid var(--sp-border-subtle);
+    padding: var(--sp-space-4) var(--sp-space-5);
+    border-top: 1px solid var(--sp-border-default);
     display: flex;
-    gap: var(--sp-space-3);
+    gap: var(--sp-space-2);
     justify-content: flex-end;
     flex-shrink: 0;
 }
 
+/* The first four fields stagger in so the eye follows the form top-down; the rest arrive together
+   because a longer cascade reads as lag. */
 @keyframes panelContentIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
 }
 
-/* The first four fields stagger in so the eye follows the form top-down;
-   the rest arrive together because a longer cascade reads as lag. */
 .sp-side-panel.is-open .sp-panel-body .sp-form-group {
     animation: panelContentIn var(--sp-duration-normal) var(--sp-ease-out) both;
 }
@@ -111,15 +132,10 @@
 .sp-side-panel.is-open .sp-panel-body .sp-form-group:nth-child(n+5) { animation-delay: 200ms; }
 
 @media (prefers-reduced-motion: reduce) {
-    .sp-panel-overlay {
-        transition: none;
-    }
-    .sp-side-panel {
-        transition: none;
-    }
-    .sp-side-panel.is-open .sp-panel-body .sp-form-group {
-        animation: none;
-    }
+    .sp-panel-overlay,
+    .sp-side-panel { transition: none; }
+
+    .sp-side-panel.is-open .sp-panel-body .sp-form-group { animation: none; }
 }
 
 }

@@ -41,6 +41,23 @@ pub fn extract_mcp_accessor_user(
     )
 }
 
+// Why: core strips `x-systemprompt-caller` from every inbound request at its
+// API edge (a bearer must not name its own purpose), core's own accessor call
+// included. The purpose is set by the credential's issuer and travels in its
+// signed `purpose` claim, so the accessor reads it from the token it validates.
+pub fn extract_mcp_accessor_purpose(
+    authority: &dyn TokenAuthority,
+    headers: &HeaderMap,
+) -> Result<Option<String>, AdminError> {
+    let token = extract_token_from_headers(headers)?;
+    let claims = validate_jwt_token(
+        authority,
+        &token,
+        &[JwtAudience::Api, JwtAudience::Mcp, JwtAudience::Bridge],
+    )?;
+    Ok(claims.custom.purpose)
+}
+
 fn extract_user_with_audiences(
     authority: &dyn TokenAuthority,
     headers: &HeaderMap,

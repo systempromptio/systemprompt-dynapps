@@ -46,10 +46,11 @@
 }
 
 .sp-entity-access__band {
+    --sp-entity-access-band-case: capitalize;
     margin-top: var(--sp-space-2);
     font-size: var(--sp-text-sm);
     font-weight: var(--sp-font-semibold);
-    text-transform: capitalize;
+    text-transform: var(--sp-entity-access-band-case);
     color: var(--sp-text-secondary);
 }
 

@@ -1,5 +1,7 @@
 @layer components {
 
+/* The line under a field that says what the field means. Grey, 12px, and never a sentence the
+   field's label should have been. */
 .sp-field-hint {
     margin: var(--sp-space-1) 0 0;
     font-size: var(--sp-text-xs);
@@ -7,6 +9,7 @@
     line-height: var(--sp-leading-normal);
 }
 
+/* Copy, parked in the corner of the thing it copies. */
 .sp-btn--copy {
     position: absolute;
     top: var(--sp-space-2);

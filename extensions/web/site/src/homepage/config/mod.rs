@@ -3,8 +3,13 @@
 //! Unknown keys are rejected at load time, so a typo in the YAML surfaces as a
 //! startup error rather than a silently missing section.
 
+mod landing;
 mod sections;
 
+pub use landing::{
+    LandingConfig, LandingDownloads, LandingFeature, LandingFeatures, LandingFooter, LandingHero,
+    LandingLink, LandingPlatform, LandingStep, LandingSteps,
+};
 pub use sections::{
     ComparisonConfig, ComparisonItem, ComparisonSide, DifferentiatorConfig, DifferentiatorItem,
     ExtensionTrait, ExtensionsConfig, FaqConfig, FaqItem, FinalCtaConfig, PricingConfig,
@@ -41,6 +46,8 @@ pub struct HomepageConfig {
     pub faq: Option<FaqConfig>,
     #[serde(default)]
     pub final_cta: Option<FinalCtaConfig>,
+    #[serde(default)]
+    pub landing: Option<LandingConfig>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

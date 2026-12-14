@@ -262,11 +262,22 @@ of `/rendered`. Code: `storage/files/js/workspace/live/`,
   page is hidden and catches up on return, takes at most 64 watches, and
   hears every newer result of the identity, `invalidate` included. A request
   the shell does not answer within its reply budget (130 s, kept alive while
-  the viewer decides) rejects `upstream_error`.
+  the viewer decides) rejects `upstream_error`. The frame can neither
+  navigate nor open a window, so a click by the person on a web link
+  (`http:` or `https:`) is sent to the shell as `link.open` (`{url, shift,
+  rect}`: `shift` when Shift was held, `rect` the line of the link that was
+  clicked, in the frame's coordinates, when it has a box) and the frame stays
+  where it is. The web shell does not read `rect`; a native client stands its
+  link menu there. A link to a
+  place in the same page, a click the page handled itself
+  (`defaultPrevented`), a synthetic click, a `download` link and any other
+  scheme are left to the page.
 - **The shell** (`shell.js`, `bridge.js`, `router.js`, `prompts.js`, `viewer.js`) frames
   the page and reads only messages whose source is that frame: the
-  runtime's requests and MCP Apps JSON-RPC (`ui/initialize`, `tools/call` on
-  the one declared server listing the tool, size notifications). It calls the
+  runtime's requests and MCP Apps JSON-RPC (`ui/initialize`, which announces
+  `hostCapabilities.openLinks`; `tools/call` on the one declared server
+  listing the tool; `ui/open-link`, answered `{}` once the link is open and
+  `-32000` otherwise; size notifications). It calls the
   broker with the viewer's web session, which never reaches the frame. Before
   a first call on a connector (a `callTool` or a `watchTool`) it asks the
   viewer to allow it, records the answer with `POST permissions`, and keeps a
@@ -284,7 +295,14 @@ of `/rendered`. Code: `storage/files/js/workspace/live/`,
   connector. `user` hands the page only what the manifest's `user` scopes
   allow: the id with `user: {}`, the name with `profile`, the email with
   `email`. A publish sends the version the view loaded and reloads the frame
-  to the new one, or to the live one on a `conflict`.
+  to the new one, or to the live one on a `conflict`. A link the page asks
+  to open (`link.open` or `ui/open-link`) is shown whole in the shell's own
+  prompt, with Cancel, Copy link and Open link. Only an absolute `http:` or
+  `https:` link with no user name or password, at most 4096 characters, is
+  shown (`bad_request` otherwise), and only when no other prompt is open
+  (`unavailable`, never queued). Open link is the shell's own link: the
+  viewer's click opens it in a new tab with `noopener noreferrer`. The page
+  never opens a link itself.
 - **Broker codes to runtime codes.** The broker's keys pass through, except
   `reauth`, `cross_site` and `internal`, which are `upstream_error` (a
   `reauth` also puts "Sign in again" on the status line), and `not_found`,
@@ -323,6 +341,9 @@ broker:
 - **The client draws it** in a sandboxed `srcdoc` frame with that policy in a
   `<meta http-equiv="Content-Security-Policy">`, as it does with
   `/rendered`, and answers the runtime's requests itself through the broker.
+  `link.open` is the client's to answer as it opens links (`{opened}`); a
+  client that does not know it answers `capability_removed`, and the link
+  stays closed, as before.
   The runtime is given no origins here (`"origins": []`): it reads answers
   only from its parent window, which is the client, never this site.
 - **Names.** The manifest's `servers` gives the name to show for each server.

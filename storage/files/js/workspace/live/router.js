@@ -3,8 +3,9 @@
 // another frame, the shell itself or an extension is dropped before it is
 // looked at. Two dialects arrive: the page runtime's own requests (the
 // `governance-live/1` protocol behind `window.governance.use`) and MCP Apps
-// JSON-RPC (`ui/initialize`, `tools/call`, size notifications), so a page
-// written as an MCP App runs the same way. Replies go to that frame alone.
+// JSON-RPC (`ui/initialize`, `tools/call`, `ui/open-link`, size
+// notifications), so a page written as an MCP App runs the same way. Replies
+// go to that frame alone.
 export const PROTOCOL = 'governance-live/1';
 const HEARTBEAT_MS = 30000;
 const BUDGET_MS = 130000;
@@ -44,10 +45,25 @@ export const createRouter = ({ frame, bridge, onSize, onActivity }) => {
     }
   };
 
+  // MCP Apps answers an empty result once the link is open, and -32000
+  // when the viewer kept it closed or the link is not one to open.
+  const openLink = async (reply, params) => {
+    try {
+      const { opened } = await bridge.handle('link.open', { url: params.url });
+      reply(opened ? { result: {} } : { error: { code: RPC_FAILED, message: 'Link opening denied by user' } });
+    } catch (error) {
+      reply({ error: { code: RPC_FAILED, message: normalized(error).message } });
+    }
+  };
+
   const rpc = async (data) => {
     const reply = (body) => send({ jsonrpc: '2.0', id: data.id, ...body });
     if (data.method === 'ui/initialize') {
-      reply({ result: { protocolVersion: APPS_VERSION, hostInfo: { name: 'Governance', version: CONTRACT }, hostCapabilities: {}, hostContext: {} } });
+      reply({ result: { protocolVersion: APPS_VERSION, hostInfo: { name: 'Governance', version: CONTRACT }, hostCapabilities: { openLinks: {} }, hostContext: {} } });
+      return;
+    }
+    if (data.method === 'ui/open-link') {
+      openLink(reply, data.params || {});
       return;
     }
     if (data.method !== 'tools/call') {

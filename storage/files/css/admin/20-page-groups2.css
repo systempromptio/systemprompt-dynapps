@@ -15,14 +15,14 @@
     max-inline-size: 70ch;
     color: var(--sp-text-tertiary);
     font-size: var(--sp-text-xs);
-    line-height: 1.6;
+    line-height: var(--sp-leading-relaxed);
 }
 
 .sp-group-panel__label {
     margin-inline-start: var(--sp-space-2);
     color: var(--sp-text-tertiary);
     font-size: var(--sp-text-xs);
-    font-weight: 400;
+    font-weight: var(--sp-font-normal);
     text-transform: none;
     letter-spacing: 0;
 }

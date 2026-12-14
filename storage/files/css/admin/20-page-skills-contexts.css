@@ -16,9 +16,9 @@
     background: transparent;
     color: var(--sp-text-tertiary);
     font-size: var(--sp-text-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    font-weight: var(--sp-font-semibold);
+    text-transform: none;
+    letter-spacing: var(--sp-tracking-normal);
     padding: var(--sp-space-2) var(--sp-space-4);
     border-bottom: 1px solid var(--sp-border-subtle);
 }
