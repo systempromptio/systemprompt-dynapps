@@ -42,6 +42,14 @@
 
 .sp-login-error[hidden] { display: none; }
 
+/* The email and password form (password-login.yaml): one field per row, left-aligned inside the
+   centred card. */
+.sp-login-form {
+    display: grid;
+    gap: var(--sp-space-4);
+    text-align: left;
+}
+
 .sp-login-retry {
     display: block;
     margin-top: var(--sp-space-3);
