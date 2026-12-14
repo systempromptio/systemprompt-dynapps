@@ -2,6 +2,8 @@
 //! models and its pages, against a fake farm-api and a fake systemprompt
 //! usage source, rendering the real admin templates.
 
+mod agents_pages;
+mod agents_pure;
 mod client_pure;
 mod common;
 mod config_pure;

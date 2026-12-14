@@ -169,14 +169,6 @@ fn tenant_of(uri: &Uri) -> Option<String> {
         .map(ToOwned::to_owned)
 }
 
-// Phase 16a's contract for list reads: `tenant=*` is every tenant the
-// credential can see (all of them for the console's platform scope), a slug
-// is that tenant. The items of the `parts` fixtures are filtered that way;
-// `next_cursor` is the first part's, kept while it still has items.
-fn list_for_tenant(uri: &Uri, parts: &[&str]) -> Response {
-    ok_json(&list_value(uri, parts))
-}
-
 fn ok_json(value: &serde_json::Value) -> Response {
     (
         StatusCode::OK,
@@ -204,6 +196,10 @@ pub(crate) fn param(uri: &Uri, key: &str) -> Option<String> {
     })
 }
 
+// Phase 16a's contract for list reads: `tenant=*` is every tenant the
+// credential can see (all of them for the console's platform scope), a slug
+// is that tenant. The items of the `parts` fixtures are filtered that way;
+// `next_cursor` is the first part's, kept while it still has items.
 fn list_value(uri: &Uri, parts: &[&str]) -> serde_json::Value {
     let wanted = tenant_of(uri);
     let mut items = Vec::new();
@@ -247,7 +243,9 @@ fn detail_gate(s: &FakeState, uri: &Uri, headers: &HeaderMap) -> Option<Response
 async fn tasks(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
     task_gate(&s, &uri, &headers).unwrap_or_else(|| {
         let dated = uri.query().is_some_and(|q| q.contains("since="));
-        let narrowed = param(&uri, "state").is_some() || param(&uri, "waiting_input").is_some();
+        let narrowed = param(&uri, "state").is_some()
+            || param(&uri, "waiting_input").is_some()
+            || param(&uri, "agent_id").is_some();
         if !dated || narrowed {
             return ok_json(&narrow_tasks(
                 &uri,
@@ -282,6 +280,7 @@ async fn tasks(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Resp
 // `waiting_input=true` keep.
 fn narrow_tasks(uri: &Uri, mut body: serde_json::Value) -> serde_json::Value {
     let states = param(uri, "state");
+    let agent = param(uri, "agent_id");
     let waiting = param(uri, "waiting_input").is_some_and(|w| w == "true");
     let kept: Vec<serde_json::Value> = body["items"]
         .as_array()
@@ -293,6 +292,9 @@ fn narrow_tasks(uri: &Uri, mut body: serde_json::Value) -> serde_json::Value {
                 .as_deref()
                 .is_none_or(|s| s.split(',').any(|one| t["state"].as_str() == Some(one)))
                 && (!waiting || t["waiting_input"].as_bool() == Some(true))
+                && agent
+                    .as_deref()
+                    .is_none_or(|a| t["agent_id"].as_str() == Some(a))
         })
         .collect();
     body["items"] = serde_json::Value::from(kept);
@@ -312,8 +314,44 @@ fn chained(body: &str, cursor: &str) -> Response {
 }
 
 async fn agents(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
-    task_gate(&s, &uri, &headers)
-        .unwrap_or_else(|| list_for_tenant(&uri, &["agents.json", "agents_lab_b.json"]))
+    task_gate(&s, &uri, &headers).unwrap_or_else(|| {
+        let mut body = list_value(&uri, &["agents.json", "agents_lab_b.json"]);
+        let scope = param(&uri, "scope");
+        let shared = param(&uri, "shared");
+        let kept: Vec<serde_json::Value> = body["items"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|a| {
+                scope
+                    .as_deref()
+                    .is_none_or(|s| a["scope"].as_str() == Some(s))
+            })
+            .filter(|a| {
+                shared
+                    .as_deref()
+                    .is_none_or(|s| (s == "true") == a["sharing"].is_object())
+            })
+            .collect();
+        body["items"] = serde_json::Value::from(kept);
+        if s.mode != Mode::OldFarm && param(&uri, "limit").is_some() {
+            body = with_total(body);
+        }
+        ok_json(&body)
+    })
+}
+
+async fn agent_history(
+    State(s): State<FakeState>,
+    Path(slug): Path<String>,
+    uri: Uri,
+    headers: HeaderMap,
+) -> Response {
+    detail_gate(&s, &uri, &headers).unwrap_or_else(|| match slug.as_str() {
+        "release-notes" => json(StatusCode::OK, "agent_history.json"),
+        _ => json(StatusCode::FORBIDDEN, "not_agent_editor.json"),
+    })
 }
 
 async fn agent(
@@ -475,6 +513,7 @@ pub(crate) async fn fake_farm(mode: Mode) -> Result<FakeFarm, Box<dyn Error>> {
         .route("/farm/api/v1/tasks", get(tasks))
         .route("/farm/api/v1/agents", get(agents))
         .route("/farm/api/v1/agents/{slug}", get(agent))
+        .route("/farm/api/v1/agents/{slug}/history", get(agent_history))
         .route("/farm/api/v1/schedules", get(schedules))
         .route("/farm/api/v1/credentials", get(credentials))
         .route("/farm/api/v1/tasks/gateway-sessions", get(gateway_sessions))
