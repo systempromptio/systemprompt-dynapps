@@ -1,7 +1,7 @@
 {
   "source": "dynapps-365 src/dynapps_365/tools/_annotations.py (TOOL_ANNOTATIONS) and src/dynapps_365/apps/*.py (@mcp.tool annotations)",
   "params_source": "the signature of each d365_* function in src/dynapps_365/tools/*.py and apps/*.py: a parameter without a default is required",
-  "tool_count": 147,
+  "tool_count": 148,
   "app_count": 3,
   "tools": [
     {
@@ -118,6 +118,22 @@
         {"name": "to", "type": "array", "required": true},
         {"name": "cc", "type": "array", "required": false},
         {"name": "is_html", "type": "boolean", "required": false}
+      ]
+    },
+    {
+      "name": "d365_create_reply_draft",
+      "title": "Create reply draft",
+      "kind": "write",
+      "domain": "mail",
+      "source": "systemprompt-dynapps (DynWork issue #60), not in the Belgian server",
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "params": [
+        {"name": "message_id", "type": "string", "required": true},
+        {"name": "body", "type": "string", "required": false},
+        {"name": "reply_all", "type": "boolean", "required": false}
       ]
     },
     {

@@ -25,6 +25,7 @@ pub mod mail;
 pub mod mail_attach;
 pub mod mail_folders;
 pub mod mail_read;
+pub mod mail_reply_draft;
 pub mod mail_send;
 mod mail_tools;
 pub mod mail_upload;
@@ -149,6 +150,11 @@ const BASE_SPECS: &[ToolSpec] = &[
     ToolSpec::new("d365_reply_mail", "Reply to email", ToolKind::Destructive),
     ToolSpec::new("d365_forward_mail", "Forward email", ToolKind::Destructive),
     ToolSpec::new("d365_create_draft", "Create email draft", ToolKind::Write),
+    ToolSpec::new(
+        "d365_create_reply_draft",
+        "Create reply draft",
+        ToolKind::Write,
+    ),
     ToolSpec::new("d365_send_draft", "Send email draft", ToolKind::Destructive),
     ToolSpec::new(
         "d365_update_mail",

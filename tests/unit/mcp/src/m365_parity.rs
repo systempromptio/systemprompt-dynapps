@@ -1,10 +1,10 @@
 //! Parity of the `microsoft-365` surface with the Belgian server, against
-//! the pinned fixture (`fixtures/m365_tools.json`): exactly its 147 tools —
-//! none missing, none extra — with their titles, hints and parameters (name,
-//! JSON type, required). The three `apps/` entry points are pinned too and
-//! must not be served. Every parameter that differs on purpose is listed in
-//! `DEVIATIONS` with its reason, every hint in `HINT_DEVIATIONS`, and a stale
-//! entry fails like a new drift.
+//! the pinned fixture (`fixtures/m365_tools.json`): exactly its 148 tools (147
+//! Belgian plus `d365_create_reply_draft`) — none missing, none extra — with
+//! their titles, hints and parameters (name, JSON type, required). The three
+//! `apps/` entry points are pinned too and must not be served. Every parameter
+//! that differs on purpose is listed in `DEVIATIONS` with its reason, every
+//! hint in `HINT_DEVIATIONS`, and a stale entry fails like a new drift.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -188,7 +188,7 @@ fn parity_drift(tool: &str, schema: &Map<String, Value>, pinned: &[Param]) -> Ve
 }
 
 #[test]
-fn m365_parity_registers_exactly_the_147_belgian_tools() {
+fn m365_parity_registers_exactly_the_148_pinned_tools() {
     let fixture = fixture();
     let tools = list_tools();
     let registered: BTreeSet<&str> = tools.iter().map(|tool| tool.name.as_ref()).collect();
@@ -197,7 +197,7 @@ fn m365_parity_registers_exactly_the_147_belgian_tools() {
     assert!(missing.is_empty(), "missing Belgian tools: {missing:?}");
     assert!(extra.is_empty(), "tools Belgium does not have: {extra:?}");
     assert_eq!(registered.len(), tools.len(), "no tool is listed twice");
-    assert_eq!((tools.len(), TOOLS.len()), (147, 147));
+    assert_eq!((tools.len(), TOOLS.len()), (148, 148));
 }
 
 #[test]

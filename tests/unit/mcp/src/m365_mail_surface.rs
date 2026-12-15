@@ -25,7 +25,7 @@ fn pinned_mail_tools() -> Vec<Value> {
 #[test]
 fn m365_mail_every_pinned_mail_tool_is_registered_with_its_annotations() {
     let pinned = pinned_mail_tools();
-    assert_eq!(pinned.len(), 24);
+    assert_eq!(pinned.len(), 25);
     let tools = list_tools();
     for expected in &pinned {
         let name = expected["name"].as_str().unwrap();

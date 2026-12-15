@@ -4,6 +4,7 @@
 
 use serde_json::{Value, json};
 use systemprompt_mcp_microsoft_365::graph::GraphError;
+use systemprompt_mcp_microsoft_365::tools::mail_reply_draft::create_reply_draft;
 use systemprompt_mcp_microsoft_365::tools::mail_send::{
     create_draft, delete_mail, forward_mail, move_mail, reply_mail, send_draft, send_mail,
     update_mail,
@@ -72,6 +73,55 @@ async fn m365_mail_send_mail_defaults_to_text_normal_and_no_copies() {
     assert_eq!(message["toRecipients"].as_array().unwrap().len(), 2);
     assert!(message.get("ccRecipients").is_none());
     assert!(message.get("bccRecipients").is_none());
+}
+
+#[tokio::test]
+async fn m365_mail_create_reply_draft_keeps_the_thread_and_never_sends() {
+    let sim = Sim::start(|_, _| {
+        Reply::json(
+            201,
+            &json!({
+                "id": "draft1",
+                "webLink": "https://outlook.office365.com/owa/?ItemID=draft1",
+                "conversationId": "conv1",
+                "subject": "RE: Oferta",
+                "toRecipients": [{"emailAddress": {"address": "cliente@contoso.com"}}],
+                "ccRecipients": [],
+                "isDraft": true
+            }),
+        )
+    })
+    .await;
+    let graph = client(&sim.graph_url(), FakeTokens::new(&["t1"]), fast_limits());
+    let reply = create_reply_draft(
+        &graph,
+        parse(json!({"message_id": "m1", "body": "<p>Gracias</p>"})),
+    )
+    .await
+    .unwrap();
+    create_reply_draft(
+        &graph,
+        parse(json!({"message_id": "m1", "reply_all": true})),
+    )
+    .await
+    .unwrap();
+
+    let calls = sim.calls();
+    assert_eq!(calls.len(), 2, "a draft only: no send");
+    assert_eq!(calls[0].method, "POST");
+    assert_eq!(calls[0].path, "/v1.0/me/messages/m1/createReply");
+    assert_eq!(calls[0].json(), json!({"comment": "<p>Gracias</p>"}));
+    assert_eq!(calls[1].path, "/v1.0/me/messages/m1/createReplyAll");
+    assert_eq!(calls[1].json(), json!({}));
+    let data = &wire(&reply)["data"];
+    assert_eq!(data["draft_id"], "draft1");
+    assert_eq!(
+        data["web_link"],
+        "https://outlook.office365.com/owa/?ItemID=draft1"
+    );
+    assert_eq!(data["conversation_id"], "conv1");
+    assert_eq!(data["subject"], "RE: Oferta");
+    assert_eq!(data["sent"], false);
 }
 
 #[tokio::test]
