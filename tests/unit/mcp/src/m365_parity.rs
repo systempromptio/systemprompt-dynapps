@@ -41,6 +41,9 @@ struct Fixture {
 const INLINE_OR_REF: &str = "decisions.md 8: base64 stays for small files (<= 64 KB) and \
     becomes optional, since the file layer takes the same file by reference in `file`";
 
+const EVENT_TIME_ZONE: &str = "DynWork issue #57: a bare event time is read in the user's \
+    zone, and `time_zone` (optional) names it explicitly instead of Belgium's fixed UTC";
+
 // Parameters that differ from the Belgian signature on purpose: the tool,
 // the drift as `parity_drift` words it, and why.
 const DEVIATIONS: &[(&str, &str, &str)] = &[
@@ -73,6 +76,16 @@ const DEVIATIONS: &[(&str, &str, &str)] = &[
         "d365_upload_file",
         "d365_upload_file: `file` extra",
         INLINE_OR_REF,
+    ),
+    (
+        "d365_create_event",
+        "d365_create_event: `time_zone` extra",
+        EVENT_TIME_ZONE,
+    ),
+    (
+        "d365_update_event",
+        "d365_update_event: `time_zone` extra",
+        EVENT_TIME_ZONE,
     ),
 ];
 
