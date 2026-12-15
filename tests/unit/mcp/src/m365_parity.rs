@@ -1,6 +1,6 @@
 //! Parity of the `microsoft-365` surface with the Belgian server, against
 //! the pinned fixture (`fixtures/m365_tools.json`): exactly its 148 tools (147
-//! Belgian plus d365_create_reply_draft) — none missing, none extra — with
+//! Belgian plus `d365_create_reply_draft`) — none missing, none extra — with
 //! their titles, hints and parameters (name, JSON type, required). The three
 //! `apps/` entry points are pinned too and must not be served. Every parameter
 //! that differs on purpose is listed in `DEVIATIONS` with its reason, every
