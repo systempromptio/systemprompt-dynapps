@@ -55,7 +55,6 @@ extensions/web/admin/identity/src/repositories/people_usage/breakdown.rs#4cbe5a7
 extensions/web/admin/identity/src/repositories/projects/activity.rs#1ec43e7294
 extensions/web/admin/identity/src/repositories/projects/usage.rs#4838149f83
 extensions/web/admin/identity/src/repositories/users/queries/detail.rs#147a8d29d2
-extensions/web/admin/identity/src/repositories/users/roster/page.sql#c4cb2de7ca
 extensions/web/jobs/src/conversation_judge/discovery.rs#a0499efeb0
 extensions/web/jobs/src/retention/daily_report.rs#635270f466
 extensions/web/jobs/src/retention/health.rs#2e46ca66e4
