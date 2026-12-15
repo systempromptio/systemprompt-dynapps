@@ -4,9 +4,10 @@
 
 use serde_json::{Value, json};
 use systemprompt_mcp_microsoft_365::graph::GraphError;
+use systemprompt_mcp_microsoft_365::tools::mail_reply_draft::create_reply_draft;
 use systemprompt_mcp_microsoft_365::tools::mail_send::{
-    create_draft, create_reply_draft, delete_mail, forward_mail, move_mail, reply_mail, send_draft,
-    send_mail, update_mail,
+    create_draft, delete_mail, forward_mail, move_mail, reply_mail, send_draft, send_mail,
+    update_mail,
 };
 
 use crate::m365_support::{FakeTokens, Reply, Seen, Sim, client, fast_limits};

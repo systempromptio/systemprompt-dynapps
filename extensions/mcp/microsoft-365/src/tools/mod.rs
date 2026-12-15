@@ -25,6 +25,7 @@ pub mod mail;
 pub mod mail_attach;
 pub mod mail_folders;
 pub mod mail_read;
+pub mod mail_reply_draft;
 pub mod mail_send;
 mod mail_tools;
 pub mod mail_upload;
