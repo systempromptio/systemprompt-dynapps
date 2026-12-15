@@ -14,7 +14,7 @@ use rmcp::service::{MaybeSendFuture, RequestContext, RoleServer};
 use rmcp::{ErrorData as McpError, ServerHandler};
 use systemprompt::ai::AiRequestRepository;
 use systemprompt::database::DbPool;
-use systemprompt::identifiers::McpServerId;
+use systemprompt::identifiers::{McpServerId, UserId};
 use systemprompt::mcp::repository::ToolUsageRepository;
 use systemprompt::mcp::{
     ArtifactIngest, McpToolExecutor, WEBSITE_URL, build_tool_list_result, client_profile_from_peer,
@@ -25,9 +25,11 @@ use systemprompt_mcp_shared::auth::{
 };
 use systemprompt_mcp_shared::files::McpFiles;
 use systemprompt_mcp_shared::record_mcp_access;
+use systemprompt_web_admin_identity::repositories::users::user_settings::find_user_settings;
 
 use crate::graph::{
     Broker, GraphClient, GraphClientParts, GraphEndpoint, GraphError, GraphLimits, UploadSessions,
+    time_zone,
 };
 use crate::tools::{self, ToolCall};
 
@@ -43,6 +45,7 @@ pub struct GraphHost {
     pub secrets: Arc<dyn SecretLookup>,
     pub limits: GraphLimits,
     pub upload_sessions: UploadSessions,
+    pub default_time_zone: Option<String>,
 }
 
 /// The backends a tool reaches beyond core: Microsoft Graph and the shared
@@ -59,12 +62,22 @@ impl GraphHost {
         bearer: String,
         purpose: Option<String>,
     ) -> Result<GraphClient, GraphError> {
+        self.client_in_zone(bearer, purpose, None)
+    }
+
+    pub fn client_in_zone(
+        &self,
+        bearer: String,
+        purpose: Option<String>,
+        profile_zone: Option<&str>,
+    ) -> Result<GraphClient, GraphError> {
         Ok(GraphClient::new(GraphClientParts {
             endpoint: GraphEndpoint::from_lookup(self.secrets.as_ref())?,
             http: self.http.clone(),
             tokens: Arc::new(self.broker.for_caller(bearer, purpose)),
             limits: self.limits,
             upload_sessions: self.upload_sessions.clone(),
+            time_zone: time_zone::default_zone(profile_zone, self.default_time_zone.as_deref()),
         }))
     }
 }
@@ -174,7 +187,10 @@ impl ServerHandler for Microsoft365Server {
         .await;
 
         let purpose = request_context.caller_purpose().map(str::to_owned);
-        let graph = self.graph.client_for(bearer, purpose)?;
+        let zone = profile_zone(&self.db_pool, request_context.user_id()).await;
+        let graph = self
+            .graph
+            .client_in_zone(bearer, purpose, zone.as_deref())?;
         let client = client_profile_from_peer(&ctx);
         let hop = verified_hop_token(&ctx);
         tools::dispatch(&ToolCall {
@@ -189,4 +205,15 @@ impl ServerHandler for Microsoft365Server {
         .await
         .map(Into::into)
     }
+}
+
+// Why: Graph stores a bare calendar time in the zone it is sent with, so a
+// model's "10:00" needs the person's own zone; an unreadable profile falls back
+// to the instance default rather than failing the call.
+async fn profile_zone(db_pool: &DbPool, user: &UserId) -> Option<String> {
+    find_user_settings(db_pool.pool().as_ref(), user)
+        .await
+        .ok()
+        .flatten()
+        .map(|settings| settings.timezone)
 }

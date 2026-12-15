@@ -1,5 +1,6 @@
 //! The single-event calendar tools against a simulated Graph: the method,
-//! path and JSON body each sends (UTC times, the all-day midnight form,
+//! path and JSON body each sends (the zone a bare time is read in, an offset
+//! sent as UTC, the all-day midnight form,
 //! required attendees, a Teams meeting, a PATCH carrying only what was
 //! given, whole-list `categories`), the invitation answers, and the Belgian
 //! reply of each.
@@ -10,7 +11,7 @@ use systemprompt_mcp_microsoft_365::tools::calendar_event::{
     tentatively_accept_event, update_event,
 };
 
-use crate::m365_pim_support::{args, empty, graph, is_invalid};
+use crate::m365_pim_support::{args, empty, graph, graph_in_zone, is_invalid};
 use crate::m365_support::{Reply, Sim};
 
 async fn echo() -> Sim {
@@ -36,6 +37,25 @@ async fn m365_calendar_get_event_reads_the_detail_fields() {
     assert_eq!(
         serde_json::to_value(&reply).unwrap(),
         json!({"data": {"id": "ev1", "subject": "Sync"}, "message": "success"})
+    );
+}
+
+#[tokio::test]
+async fn m365_calendar_get_event_asks_for_the_callers_zone() {
+    let sim = echo().await;
+    get_event(
+        &graph_in_zone(&sim, "Europe/Madrid"),
+        args(json!({"event_id": "AAMkAD="})),
+    )
+    .await
+    .unwrap();
+
+    let call = &sim.calls()[0];
+    assert_eq!(call.path, "/v1.0/me/events/AAMkAD=");
+    assert_eq!(call.q("$select"), Some(EVENT_DETAIL_FIELDS));
+    assert_eq!(
+        call.header("prefer"),
+        Some("outlook.timezone=\"Europe/Madrid\"")
     );
 }
 
@@ -133,6 +153,116 @@ async fn m365_calendar_update_event_patches_only_given_fields_and_replaces_lists
             "attendees": [{"emailAddress": {"address": "ana@contoso.com"}, "type": "required"}]
         })
     );
+}
+
+#[tokio::test]
+async fn m365_calendar_create_event_reads_a_bare_time_in_the_callers_zone() {
+    let sim = echo().await;
+    let input = args(json!({
+        "subject": "Standup",
+        "start_datetime": "2026-12-14T10:00:00",
+        "end_datetime": "2026-12-14T10:30:00"
+    }));
+    create_event(&graph_in_zone(&sim, "Europe/Madrid"), input)
+        .await
+        .unwrap();
+
+    let body = sim.calls()[0].json();
+    assert_eq!(
+        body["start"],
+        json!({"dateTime": "2026-12-14T10:00:00", "timeZone": "Europe/Madrid"})
+    );
+    assert_eq!(
+        body["end"],
+        json!({"dateTime": "2026-12-14T10:30:00", "timeZone": "Europe/Madrid"})
+    );
+}
+
+#[tokio::test]
+async fn m365_calendar_time_zone_argument_beats_the_callers_zone() {
+    let sim = echo().await;
+    let input = args(json!({
+        "subject": "Call",
+        "start_datetime": "2026-12-14T09:00:00",
+        "end_datetime": "2026-12-14T10:00:00",
+        "time_zone": "America/New_York"
+    }));
+    create_event(&graph_in_zone(&sim, "Europe/Madrid"), input)
+        .await
+        .unwrap();
+    let input = args(json!({
+        "event_id": "ev1",
+        "start_datetime": "2026-12-15T09:00:00",
+        "time_zone": "Romance Standard Time"
+    }));
+    update_event(&graph_in_zone(&sim, "Europe/Madrid"), input)
+        .await
+        .unwrap();
+
+    let calls = sim.calls();
+    assert_eq!(calls[0].json()["start"]["timeZone"], "America/New_York");
+    assert_eq!(
+        calls[1].json(),
+        json!({"start": {"dateTime": "2026-12-15T09:00:00", "timeZone": "Romance Standard Time"}})
+    );
+}
+
+#[tokio::test]
+async fn m365_calendar_a_time_with_an_offset_is_sent_as_that_instant_in_utc() {
+    let sim = echo().await;
+    let input = args(json!({
+        "subject": "Review",
+        "start_datetime": "2026-12-14T10:00:00+01:00",
+        "end_datetime": "2026-12-14T09:30:00Z"
+    }));
+    create_event(&graph_in_zone(&sim, "Europe/Madrid"), input)
+        .await
+        .unwrap();
+
+    let body = sim.calls()[0].json();
+    assert_eq!(
+        body["start"],
+        json!({"dateTime": "2026-12-14T09:00:00", "timeZone": "UTC"})
+    );
+    assert_eq!(
+        body["end"],
+        json!({"dateTime": "2026-12-14T09:30:00", "timeZone": "UTC"})
+    );
+}
+
+#[tokio::test]
+async fn m365_calendar_all_day_event_keeps_its_dates_in_the_callers_zone() {
+    let sim = echo().await;
+    let input = args(json!({
+        "subject": "Holiday",
+        "start_datetime": "2026-12-24",
+        "end_datetime": "2026-12-26",
+        "is_all_day": true
+    }));
+    create_event(&graph_in_zone(&sim, "Europe/Madrid"), input)
+        .await
+        .unwrap();
+
+    let body = sim.calls()[0].json();
+    assert_eq!(
+        body["start"],
+        json!({"dateTime": "2026-12-24T00:00:00", "timeZone": "Europe/Madrid"})
+    );
+}
+
+#[tokio::test]
+async fn m365_calendar_refuses_a_time_zone_that_is_not_a_zone_name() {
+    let sim = echo().await;
+    let input = args(json!({
+        "subject": "Bad",
+        "start_datetime": "2026-12-14T10:00:00",
+        "end_datetime": "2026-12-14T11:00:00",
+        "time_zone": "Europe/Madrid\"}"
+    }));
+    let error = create_event(&graph(&sim), input).await.unwrap_err();
+
+    assert!(is_invalid(&error), "{error:?}");
+    assert!(sim.calls().is_empty());
 }
 
 #[tokio::test]

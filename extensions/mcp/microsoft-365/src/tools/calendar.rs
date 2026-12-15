@@ -19,7 +19,7 @@ use crate::graph::sanitize::{
     DEFAULT_MAX_TOP, clamp_skip, clamp_top, sanitize_odata_string, sanitize_search,
     sanitize_select, validate_id,
 };
-use crate::graph::{GraphClient, GraphError, GraphId, GraphQuery, Window};
+use crate::graph::{GraphClient, GraphError, GraphId, GraphQuery, Window, time_zone};
 
 pub const CALENDAR_FIELDS: &str = "id,name,color,isDefaultCalendar,canEdit,owner";
 pub const EVENT_LIST_FIELDS: &str = "id,subject,start,end,location,organizer,isAllDay,\
@@ -200,8 +200,13 @@ async fn list(
     headers: &[(&str, &str)],
     window: Window,
 ) -> Result<GraphList, GraphError> {
+    let prefer = graph.time_zone().map(time_zone::prefer_header);
+    let mut headers = headers.to_vec();
+    if let Some(value) = prefer.as_deref() {
+        headers.push(("Prefer", value));
+    }
     let page = graph
-        .get_collection_with_headers(path, query, headers, window)
+        .get_collection_with_headers(path, query, &headers, window)
         .await?;
     Ok(GraphList::from(page))
 }

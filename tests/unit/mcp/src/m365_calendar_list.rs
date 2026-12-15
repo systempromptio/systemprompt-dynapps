@@ -13,7 +13,9 @@ use systemprompt_mcp_microsoft_365::tools::calendar::{
 use systemprompt_mcp_microsoft_365::tools::graph_tool::GraphTool;
 use systemprompt_mcp_microsoft_365::tools::reply::{GraphList, MORE_HINT};
 
-use crate::m365_pim_support::{args, assert_domain_registered, context, graph, is_invalid};
+use crate::m365_pim_support::{
+    args, assert_domain_registered, context, graph, graph_in_zone, is_invalid,
+};
 use crate::m365_support::{Reply, Sim, collection};
 
 async fn events() -> Sim {
@@ -93,6 +95,22 @@ async fn m365_calendar_list_events_filters_dates_and_attendee_with_eventual_cons
     assert_eq!(call.header("consistencylevel"), Some("eventual"));
     assert_eq!(reply.data.len(), 0);
     assert_eq!(reply.has_more, None);
+}
+
+#[tokio::test]
+async fn m365_calendar_list_events_asks_for_the_callers_zone() {
+    let sim = Sim::start(|_, _| Reply::json(200, &collection(&[], None))).await;
+    list_events(&graph_in_zone(&sim, "Europe/Madrid"), args(json!({})))
+        .await
+        .unwrap();
+    list_events(&graph(&sim), args(json!({}))).await.unwrap();
+
+    let calls = sim.calls();
+    assert_eq!(
+        calls[0].header("prefer"),
+        Some("outlook.timezone=\"Europe/Madrid\"")
+    );
+    assert_eq!(calls[1].header("prefer"), None, "no zone, Graph's UTC");
 }
 
 #[tokio::test]

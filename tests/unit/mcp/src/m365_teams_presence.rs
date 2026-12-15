@@ -26,6 +26,7 @@ fn graph_as_app(sim: &Sim, app_id: &str) -> GraphClient {
         tokens: FakeTokens::new(&["graph-token"]),
         limits,
         upload_sessions: UploadSessions::default(),
+        time_zone: None,
     })
 }
 
