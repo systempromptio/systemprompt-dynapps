@@ -45,7 +45,7 @@ No CLI or database access is required for any of these operations. The CLI equiv
 
 ## Provisioning users
 
-Users enter through group-gated SSO when `auto_provision` is enabled, or an operator creates their account. Existing invite and WebAuthn administration primitives do not provide a browser onboarding flow here. Follow [Authentication](/documentation/authentication) and [Create & Manage Users](/documentation/admin-user-management).
+Users enter through group-gated SSO when `auto_provision` is enabled, or an operator creates their account. Where an instance turns on the optional email and password sign-in (`password-login.yaml`), a `platform_admin` creates password accounts at `/admin/password-accounts`; see [Authentication](/documentation/authentication#path-2--password-sign-in-optional-off-by-default). Existing invite and WebAuthn administration primitives do not provide a browser onboarding flow here. Follow [Authentication](/documentation/authentication) and [Create & Manage Users](/documentation/admin-user-management).
 
 ## Dynapps SSO and deprovisioning
 

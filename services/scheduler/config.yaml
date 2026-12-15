@@ -273,6 +273,15 @@ scheduler:
       owner: admin
       enabled: true
 
+    # Hourly sweep (web extension): closes password accounts past their
+    # expiry (password-login.yaml), deactivating the person and revoking
+    # their sessions, keys, device certificates and bridge codes. Finds
+    # nothing on an instance without password accounts.
+    - name: password_login_expiry
+      extension: web
+      owner: admin
+      enabled: true
+
     # Re-reads an external secrets source (secrets.external, e.g. 1Password)
     # every refresh_secs (web extension). Wakes each minute and reloads only
     # when due; a no-op on every other source. Logs changed key names only.

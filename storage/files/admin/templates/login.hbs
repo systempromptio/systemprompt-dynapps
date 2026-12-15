@@ -29,9 +29,33 @@
             <div class="sp-form-actions">
                 <a id="sso-oidc-btn" class="sp-btn sp-btn--primary sp-u-w-full" href="/admin/auth/entra/start{{#if redirect_encoded}}?redirect={{redirect_encoded}}{{/if}}">Sign in with Microsoft</a>
             </div>
+            {{/if}}
+            {{#if password_login_enabled}}
+            <form id="password-login-form" class="sp-login-form" method="post" action="/admin/auth/password/login">
+                <div class="sp-form-field">
+                    <label class="sp-form-label" for="password-login-email">Email</label>
+                    <input class="sp-field-input" id="password-login-email" type="email" name="email" required maxlength="320" autocomplete="username">
+                </div>
+                <div class="sp-form-field">
+                    <label class="sp-form-label" for="password-login-password">Password</label>
+                    <input class="sp-field-input" id="password-login-password" type="password" name="password" required maxlength="1024" autocomplete="current-password">
+                </div>
+                {{#if redirect}}
+                <input type="hidden" name="redirect" value="{{redirect}}">
+                {{/if}}
+                {{#if reauth}}
+                <input type="hidden" name="reauth" value="1">
+                {{/if}}
+                <div class="sp-form-actions">
+                    <button type="submit" class="sp-btn {{#if sso_oidc_enabled}}sp-btn--secondary{{else}}sp-btn--primary{{/if}} sp-u-w-full">Sign in with email</button>
+                </div>
+            </form>
+            {{else}}
+            {{#if sso_oidc_enabled}}
             <p class="sp-login-switch">Your Dynapps Entra ID account is the only sign-in.</p>
             {{else}}
             <p class="sp-login-switch">Single sign-on is not configured on this instance. Contact the platform team.</p>
+            {{/if}}
             {{/if}}
             {{#if dev_login_enabled}}
             <p class="sp-login-switch">Development instance: run <code>just dev-login &lt;user&gt;</code> and open the printed link.</p>
@@ -56,7 +80,7 @@
                 <div class="sp-steps__step">
                     <span class="sp-steps__number" aria-hidden="true">1</span>
                     <div class="sp-steps__heading"><span class="sp-steps__title">Sign in</span></div>
-                    <div class="sp-steps__body">With your Dynapps work account, through single sign-on.</div>
+                    <div class="sp-steps__body">{{#if password_login_enabled}}With the email and password your administrator gave you{{#if sso_oidc_enabled}}, or your Dynapps work account through single sign-on{{/if}}.{{else}}With your Dynapps work account, through single sign-on.{{/if}}</div>
                 </div>
                 <div class="sp-steps__step">
                     <span class="sp-steps__number" aria-hidden="true">2</span>
@@ -77,6 +101,21 @@
 
             <hr class="sp-login-divider">
 
+            {{#if password_login_enabled}}
+            <h2 class="sp-section__title">How sign-in works</h2>
+            <p class="sp-login-prose">Sign in with the email and password your administrator gave
+                you{{#if sso_oidc_enabled}}, or with your Dynapps work account through single
+                sign-on{{/if}}. Each email has one way in. A password account may expire after a
+                set number of days; your administrator can extend it.</p>
+
+            <hr class="sp-login-divider">
+
+            <h2 class="sp-section__title">Trouble signing in?</h2>
+            <p class="sp-login-prose">
+                Passwords are not reset by email. If yours does not work or your account has
+                expired, ask the administrator who gave it to you for a new one.
+            </p>
+            {{else}}
             <h2 class="sp-section__title">How sign-in works</h2>
             <p class="sp-login-prose">Single sign-on is the only way in. It hands you to Dynapps' corporate
                 login (Microsoft Entra ID) and back. Your Entra ID groups decide what you can
@@ -91,6 +130,7 @@
                 refuses you, or you reach this page with an error, contact the platform
                 team &mdash; there is no separate account here to recover.
             </p>
+            {{/if}}
         </details>
     </main>
 

@@ -23,6 +23,7 @@ fn all_jobs_registered() {
         "gateway_overhead_rollup",
         "governance_bootstrap",
         "llms_txt_generation",
+        "password_login_expiry",
         "plugin_usage_retention",
         "publish_pipeline",
         "retention_daily_report",

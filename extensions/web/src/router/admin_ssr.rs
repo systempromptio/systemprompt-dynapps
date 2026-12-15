@@ -8,6 +8,7 @@ use systemprompt_web_site::navigation::BrandingConfig;
 
 use super::admin;
 use super::pools::DbHandles;
+use systemprompt_web_admin_identity::password_login_config::PasswordLoginConfig;
 use systemprompt_web_admin_platform::routes::drive_user::DriveDocuments;
 
 pub(crate) struct SsrRouters {
@@ -28,6 +29,12 @@ pub(crate) fn build(
     documents: DocumentsSurface,
 ) -> Option<SsrRouters> {
     let documents_enabled = documents.enabled;
+    let fresh_sign_in = admin::bridge_fresh_sign_in(
+        sso_deps.provider_enabled(systemprompt_web_admin_identity::sso::entra_oidc::ID),
+        Arc::clone(&db.write),
+    );
+    let password_login = PasswordLoginConfig::load_password_login_or_off(db.boot.services_root())
+        .beside_sso(sso_deps.links_by_email());
     let paths = super::pools::app_paths(&db.boot)?;
     let admin_dir = paths.storage().files().join("admin");
     let engine = systemprompt_web_admin_core::templates::AdminTemplateEngine::new(
@@ -48,6 +55,7 @@ pub(crate) fn build(
             files: Arc::clone(&db.files),
             boot: db.boot.clone(),
             ai: Arc::clone(&db.ai),
+            password_login: Arc::new(password_login),
         },
     );
     Some(SsrRouters {
@@ -62,7 +70,7 @@ pub(crate) fn build(
                     documents,
                 )
             }),
-        bridge_auth: admin::bridge_auth_ssr_router(Arc::clone(&db.read), engine),
+        bridge_auth: admin::bridge_auth_ssr_router(Arc::clone(&db.read), engine, fresh_sign_in),
         admin,
     })
 }

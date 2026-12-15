@@ -14,17 +14,40 @@ const SSO_MESSAGES = {
   error: 'Sign-in failed or the sign-in page expired. Start again from this page.'
 };
 
+// `invalid` covers a wrong password, an unknown email and a locked account
+// alike, so the page never says whether an account exists.
+const PASSWORD_MESSAGES = {
+  invalid: 'The email or password is not correct, or the account is temporarily locked after too many attempts. Try again later, or ask your administrator to reset your password.',
+  expired: 'Your account has expired. Ask your administrator to extend it.',
+  disabled: 'Your account is disabled. Ask your administrator.',
+  error: 'Sign-in failed. Try again; if it persists, contact your administrator.'
+};
+
+const DEV_MESSAGES = {
+  invalid: 'This developer login link is invalid, expired or already used. Run just dev-login again for a new one.'
+};
+
 const params = new URLSearchParams(window.location.search);
 
-const ssoStatus = params.get('sso');
-if (ssoStatus) {
+function showError(message, withRetry) {
   const errEl = document.getElementById('error');
   if (errEl) {
-    errEl.textContent = SSO_MESSAGES[ssoStatus] || SSO_MESSAGES.error;
+    errEl.textContent = message;
     errEl.hidden = false;
   }
   const retryEl = document.getElementById('retry');
-  if (retryEl) {
+  if (retryEl && withRetry) {
     retryEl.hidden = false;
   }
+}
+
+const ssoStatus = params.get('sso');
+const passwordStatus = params.get('password');
+const devStatus = params.get('dev');
+if (ssoStatus) {
+  showError(SSO_MESSAGES[ssoStatus] || SSO_MESSAGES.error, true);
+} else if (passwordStatus) {
+  showError(PASSWORD_MESSAGES[passwordStatus] || PASSWORD_MESSAGES.error, false);
+} else if (devStatus) {
+  showError(DEV_MESSAGES[devStatus] || DEV_MESSAGES.invalid, false);
 }

@@ -58,6 +58,17 @@ impl SsoDeps {
     }
 
     #[must_use]
+    pub fn links_by_email(&self) -> bool {
+        self.driver.as_ref().is_some_and(|driver| {
+            driver
+                .provider_ids()
+                .iter()
+                .filter_map(|id| driver.provider(id))
+                .any(|p| p.policy().link_by_email)
+        })
+    }
+
+    #[must_use]
     pub fn provisions(&self) -> bool {
         self.driver.as_ref().is_some_and(|driver| {
             driver

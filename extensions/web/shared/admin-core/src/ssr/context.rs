@@ -104,6 +104,7 @@ pub(crate) struct PageShell<'a, T> {
     app_version: &'static str,
     access_attention: usize,
     documents_enabled: bool,
+    password_accounts_enabled: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     vendor: Option<VendorHead>,
     workspace: bool,
@@ -117,6 +118,7 @@ pub(crate) struct PageChrome<'a> {
     pub(crate) page_id: Option<&'a str>,
     pub(crate) unavailable: &'a [Fault],
     pub(crate) documents_enabled: bool,
+    pub(crate) password_accounts_enabled: bool,
     pub(crate) workspace: bool,
 }
 
@@ -131,6 +133,7 @@ impl<'a, T: Serialize> PageShell<'a, T> {
             page_id,
             unavailable,
             documents_enabled,
+            password_accounts_enabled,
             workspace,
         } = chrome;
         let help = page_id.map(demo_help_text);
@@ -150,6 +153,7 @@ impl<'a, T: Serialize> PageShell<'a, T> {
                 0
             },
             documents_enabled,
+            password_accounts_enabled,
             vendor: workspace.then(workspace_vendor_head).flatten(),
             workspace,
             unavailable,

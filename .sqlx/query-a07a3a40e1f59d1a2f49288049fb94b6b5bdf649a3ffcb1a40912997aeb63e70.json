@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE password_credentials\n              SET disabled_at = COALESCE(disabled_at, $2::timestamptz),\n                  updated_at = $2::timestamptz\n            WHERE user_id = $1::text",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a07a3a40e1f59d1a2f49288049fb94b6b5bdf649a3ffcb1a40912997aeb63e70"
+}

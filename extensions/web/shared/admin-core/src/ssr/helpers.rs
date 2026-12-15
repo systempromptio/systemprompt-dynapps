@@ -109,6 +109,7 @@ pub(crate) fn render_shell<T: Serialize>(
         page_id,
         unavailable: faults.as_slice(),
         documents_enabled: engine.documents_enabled(),
+        password_accounts_enabled: engine.password_accounts_enabled(),
         workspace: workspace
             || value.get("workspace").and_then(serde_json::Value::as_bool) == Some(true),
     };

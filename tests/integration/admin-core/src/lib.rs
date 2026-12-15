@@ -207,3 +207,6 @@ mod sso_state_store;
 
 #[cfg(test)]
 mod sso_account_linking;
+
+#[cfg(test)]
+mod sso_password_account;

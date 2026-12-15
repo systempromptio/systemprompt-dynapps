@@ -28,6 +28,10 @@ SENSITIVE_FNS=(
     consume_dev_login_code
     find_active_user_id_by_login
     insert_dev_login_code
+    verify_password_login
+    reset_password_account
+    close_password_account
+    has_password_sign_in
 )
 
 # Files whose sensitive fn only forwards the pool its caller handed it; the
@@ -35,6 +39,7 @@ SENSITIVE_FNS=(
 PASSTHROUGH=(
     extensions/web/admin/identity/src/sign_out.rs
     extensions/web/src/router/sign_out.rs
+    extensions/web/admin/identity/src/services/password_accounts.rs
 )
 
 # file:function pairs whose pool is not provably the write pool. Every entry
