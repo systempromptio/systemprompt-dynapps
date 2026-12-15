@@ -1,11 +1,14 @@
 //! Single-event calendar tools: read one event, create, update and delete
 //! events, and answer an invitation (accept, decline, tentatively accept).
 //!
-//! Times travel as Graph's `dateTimeTimeZone` in UTC. An all-day event
-//! starts at midnight of its first day and, per Graph, ends at midnight of
-//! the day after its last; the Belgian server sent a `date` property here,
-//! which `dateTimeTimeZone` does not have. Graph replaces `attendees` and
-//! `categories` whole on update, and the tools do the same rather than merge.
+//! Times travel as Graph's `dateTimeTimeZone`. A time with an offset is sent
+//! as UTC; a bare one is read in the `time_zone` argument, else the caller's
+//! default zone, else UTC (`graph::time_zone`), so "10:00" is the person's
+//! 10:00 and not UTC's. An all-day event starts at midnight of its first day
+//! and, per Graph, ends at midnight of the day after its last; the Belgian
+//! server sent a `date` property here, which `dateTimeTimeZone` does not have.
+//! Graph replaces `attendees` and `categories` whole on update, and the tools
+//! do the same rather than merge.
 
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -17,17 +20,22 @@ use super::calendar::calendar_path;
 use super::graph_tool::graph_tools;
 use super::reply::GraphItem;
 use crate::graph::sanitize::validate_id;
-use crate::graph::{GraphClient, GraphError, GraphQuery};
+use crate::graph::{GraphClient, GraphError, GraphQuery, time_zone};
 
 pub const EVENT_DETAIL_FIELDS: &str = "id,subject,body,start,end,location,organizer,attendees,\
     isAllDay,isCancelled,recurrence,responseStatus,onlineMeeting,categories";
 
 const GET_EVENT: &str = "Get the full details of one calendar event, body and attendees included.";
 const CREATE_EVENT: &str = "Create a calendar event (in the default calendar unless \
-    `calendar_id` is given). Times are UTC, ISO 8601 without a trailing Z. An all-day event \
-    uses only the dates, and its end is the day after its last day. `is_online` makes it a \
-    Teams meeting.";
+    `calendar_id` is given). Write times as the user's local wall-clock time, ISO 8601 \
+    without an offset (e.g. \"2024-06-15T09:00:00\"): they are read in `time_zone` when \
+    given, else in the user's own time zone (their profile, else the organisation's \
+    default). A time with an offset (\"Z\", \"+01:00\") is taken as that exact instant. \
+    An all-day event uses only the dates, and its end is the day after its last day. \
+    `is_online` makes it a Teams meeting. The result's start and end name the zone used.";
 const UPDATE_EVENT: &str = "Update a calendar event; only the fields given change. \
+    New times are read as in d365_create_event: local wall-clock time in `time_zone`, else \
+    the user's own time zone; a time with an offset is that exact instant. \
     `attendees` and `categories` replace the whole list (pass [] to clear categories): to add \
     one, read the event with d365_get_event and pass the merged list. On one occurrence of a \
     recurring series the change applies to that occurrence only.";
@@ -61,14 +69,23 @@ pub struct EventIdInput {
 pub struct CreateEventInput {
     #[schemars(description = "Event subject / title.")]
     pub subject: String,
-    #[schemars(description = "Start, ISO 8601 without a trailing Z (e.g. \
-        \"2024-06-15T09:00:00\"); only the date counts for an all-day event.")]
+    #[schemars(
+        description = "Start, the user's local time, ISO 8601 without an offset \
+        (e.g. \"2024-06-15T09:00:00\"); only the date counts for an all-day event."
+    )]
     pub start_datetime: String,
     #[schemars(
-        description = "End, ISO 8601 (e.g. \"2024-06-15T10:00:00\"); for an all-day \
-        event, the day after its last day."
+        description = "End, the user's local time, ISO 8601 without an offset (e.g. \
+        \"2024-06-15T10:00:00\"); for an all-day event, the day after its last day."
     )]
     pub end_datetime: String,
+    #[schemars(
+        description = "Optional time zone the times are written in, IANA (e.g. \
+        \"Europe/Madrid\") or Windows (e.g. \"Romance Standard Time\"); the user's own \
+        time zone when omitted."
+    )]
+    #[serde(default)]
+    pub time_zone: String,
     #[schemars(description = "Optional HTML or plain-text body.")]
     #[serde(default)]
     pub body: String,
@@ -97,14 +114,21 @@ pub struct UpdateEventInput {
     #[serde(default)]
     #[schemars(with = "String")]
     pub subject: Option<String>,
-    #[schemars(description = "New start, ISO 8601 (UTC).")]
+    #[schemars(description = "New start, the user's local time, ISO 8601 without an offset.")]
     #[serde(default)]
     #[schemars(with = "String")]
     pub start_datetime: Option<String>,
-    #[schemars(description = "New end, ISO 8601 (UTC).")]
+    #[schemars(description = "New end, the user's local time, ISO 8601 without an offset.")]
     #[serde(default)]
     #[schemars(with = "String")]
     pub end_datetime: Option<String>,
+    #[schemars(
+        description = "Optional time zone the new times are written in, IANA or \
+        Windows; the user's own time zone when omitted."
+    )]
+    #[serde(default)]
+    #[schemars(with = "String")]
+    pub time_zone: Option<String>,
     #[schemars(description = "New HTML or plain-text body.")]
     #[serde(default)]
     #[schemars(with = "String")]
@@ -138,14 +162,6 @@ pub struct RespondEventInput {
     pub send_response: bool,
 }
 
-fn utc(datetime: &str) -> Value {
-    json!({ "dateTime": datetime, "timeZone": "UTC" })
-}
-
-fn all_day(datetime: &str) -> Value {
-    let date: String = datetime.chars().take(10).collect();
-    utc(&format!("{date}T00:00:00"))
-}
 
 fn html(content: &str) -> Value {
     json!({ "contentType": "HTML", "content": content })
@@ -172,11 +188,16 @@ pub async fn create_event(
     input: CreateEventInput,
 ) -> Result<GraphItem, GraphError> {
     let path = calendar_path(&input.calendar_id, "events")?;
-    let when: fn(&str) -> Value = if input.is_all_day { all_day } else { utc };
+    let zone = time_zone::zone_for(Some(&input.time_zone), graph.time_zone())?;
+    let when: fn(&str, &str) -> Value = if input.is_all_day {
+        time_zone::all_day
+    } else {
+        time_zone::date_time
+    };
     let mut event = json!({
         "subject": &input.subject,
-        "start": when(&input.start_datetime),
-        "end": when(&input.end_datetime),
+        "start": when(&input.start_datetime, zone),
+        "end": when(&input.end_datetime, zone),
         "isAllDay": input.is_all_day,
     });
     if !input.body.is_empty() {
@@ -204,11 +225,12 @@ pub async fn update_event(
     if let Some(subject) = &input.subject {
         changes["subject"] = json!(subject);
     }
+    let zone = time_zone::zone_for(input.time_zone.as_deref(), graph.time_zone())?;
     if let Some(start) = &input.start_datetime {
-        changes["start"] = utc(start);
+        changes["start"] = time_zone::date_time(start, zone);
     }
     if let Some(end) = &input.end_datetime {
-        changes["end"] = utc(end);
+        changes["end"] = time_zone::date_time(end, zone);
     }
     if let Some(body) = &input.body {
         changes["body"] = html(body);

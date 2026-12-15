@@ -12,13 +12,23 @@ use systemprompt_mcp_microsoft_365::graph::{GraphClient, GraphError};
 use systemprompt_mcp_microsoft_365::tools::list_tools;
 
 use crate::m365_parity::served_destructive;
-use crate::m365_support::{FakeTokens, Reply, Sim, client, fast_limits};
+use crate::m365_support::{FakeTokens, Reply, Sim, client, client_in_zone, fast_limits};
 
 pub(crate) fn graph(sim: &Sim) -> GraphClient {
     client(
         &sim.graph_url(),
         FakeTokens::new(&["graph-token"]),
         fast_limits(),
+    )
+}
+
+/// The same client for a caller whose default zone is `zone`.
+pub(crate) fn graph_in_zone(sim: &Sim, zone: &str) -> GraphClient {
+    client_in_zone(
+        &sim.graph_url(),
+        FakeTokens::new(&["graph-token"]),
+        fast_limits(),
+        Some(zone),
     )
 }
 

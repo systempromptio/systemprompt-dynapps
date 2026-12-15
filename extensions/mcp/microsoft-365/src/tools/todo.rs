@@ -4,7 +4,8 @@
 //! Graph v1.0 refuses `$select` on `/me/todo/lists` and on a list's tasks
 //! (400 `RequestBroker--ParseUri`), so these reads take Graph's default
 //! fields; `$top` and `$skip` work. Due dates travel as `dateTimeTimeZone` in
-//! UTC.
+//! the caller's default zone (`graph::time_zone`), so a date stays that date
+//! where the user is.
 
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -136,8 +137,8 @@ fn task_path(list_id: &str, task: &str) -> Result<String, GraphError> {
     Ok(format!("{tasks}/{task}"))
 }
 
-fn due(date: &str) -> Value {
-    json!({ "dateTime": date, "timeZone": "UTC" })
+fn due(graph: &GraphClient, date: &str) -> Value {
+    json!({ "dateTime": date, "timeZone": graph.time_zone().unwrap_or("UTC") })
 }
 
 pub async fn list_todo_lists(
@@ -188,7 +189,7 @@ pub async fn create_todo_task(
         task["body"] = json!({ "content": &input.body, "contentType": "text" });
     }
     if !input.due_date.is_empty() {
-        task["dueDateTime"] = due(&input.due_date);
+        task["dueDateTime"] = due(graph, &input.due_date);
     }
     let data = graph.post_json(&path, task).await?;
     Ok(GraphItem::new(data))
@@ -210,7 +211,7 @@ pub async fn update_todo_task(
         changes["importance"] = json!(importance);
     }
     if let Some(due_date) = &input.due_date {
-        changes["dueDateTime"] = due(due_date);
+        changes["dueDateTime"] = due(graph, due_date);
     }
     let data = graph.patch_json(&path, changes).await?;
     Ok(GraphItem::new(data))

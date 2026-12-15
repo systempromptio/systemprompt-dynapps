@@ -16,6 +16,7 @@ pub mod query;
 pub mod retry;
 pub mod sanitize;
 mod send;
+pub mod time_zone;
 pub mod token;
 pub mod upload;
 pub mod upload_sessions;
@@ -43,6 +44,9 @@ pub struct GraphClientParts {
     pub tokens: Arc<dyn GraphTokens>,
     pub limits: GraphLimits,
     pub upload_sessions: UploadSessions,
+    /// The caller's default zone for a bare time (`time_zone::default_zone`);
+    /// `None` reads it as UTC.
+    pub time_zone: Option<String>,
 }
 
 impl fmt::Debug for GraphClientParts {
@@ -60,6 +64,7 @@ pub struct GraphClient {
     tokens: Arc<dyn GraphTokens>,
     limits: GraphLimits,
     upload_sessions: UploadSessions,
+    time_zone: Option<String>,
     token: Mutex<Option<String>>,
 }
 
@@ -80,6 +85,7 @@ impl GraphClient {
             tokens,
             limits,
             upload_sessions,
+            time_zone,
         } = parts;
         Self {
             endpoint,
@@ -87,6 +93,7 @@ impl GraphClient {
             tokens,
             limits,
             upload_sessions,
+            time_zone,
             token: Mutex::new(None),
         }
     }
@@ -101,6 +108,12 @@ impl GraphClient {
 
     pub const fn upload_sessions(&self) -> &UploadSessions {
         &self.upload_sessions
+    }
+
+    /// The caller's default zone for a calendar or To Do time written
+    /// without an offset; `None` is UTC.
+    pub fn time_zone(&self) -> Option<&str> {
+        self.time_zone.as_deref()
     }
 
     // JSON: Graph resources are open-world; tools pass them through as Graph

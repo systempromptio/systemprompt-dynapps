@@ -194,3 +194,46 @@ fn paths_stay_under_the_endpoint_and_links_must_share_its_origin() {
         );
     }
 }
+
+#[test]
+fn the_default_time_zone_is_a_set_profile_zone_else_the_instance_secret() {
+    use systemprompt_mcp_microsoft_365::graph::time_zone::{
+        TIME_ZONE_SECRET, default_zone, valid_zone, zone_for,
+    };
+
+    let none = Secrets::with(&[]);
+    let instance = Secrets::with(&[(TIME_ZONE_SECRET, " Europe/Madrid ")]);
+
+    assert_eq!(default_zone(None, none.as_ref()), None);
+    assert_eq!(
+        default_zone(None, instance.as_ref()).as_deref(),
+        Some("Europe/Madrid")
+    );
+    // A profile left at its UTC default does not override the instance.
+    assert_eq!(
+        default_zone(Some("UTC"), instance.as_ref()).as_deref(),
+        Some("Europe/Madrid")
+    );
+    assert_eq!(
+        default_zone(Some("America/Bogota"), instance.as_ref()).as_deref(),
+        Some("America/Bogota")
+    );
+
+    assert_eq!(zone_for(None, None).unwrap(), "UTC");
+    assert_eq!(
+        zone_for(Some(""), Some("Europe/Madrid")).unwrap(),
+        "Europe/Madrid"
+    );
+    assert_eq!(
+        zone_for(Some("Asia/Tokyo"), Some("Europe/Madrid")).unwrap(),
+        "Asia/Tokyo"
+    );
+    assert!(zone_for(Some("Europe/Madrid\"}"), None).is_err());
+
+    for good in ["Europe/Madrid", "Etc/GMT+3", "Romance Standard Time", "UTC"] {
+        assert!(valid_zone(good), "{good}");
+    }
+    for bad in ["", "a\"b", "x;y", &"z".repeat(65)] {
+        assert!(!valid_zone(bad), "{bad}");
+    }
+}

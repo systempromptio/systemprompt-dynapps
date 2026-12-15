@@ -25,9 +25,11 @@ use systemprompt_mcp_shared::auth::{
 };
 use systemprompt_mcp_shared::files::McpFiles;
 use systemprompt_mcp_shared::record_mcp_access;
+use systemprompt_web_admin_identity::repositories::users::user_settings::find_user_settings;
 
 use crate::graph::{
     Broker, GraphClient, GraphClientParts, GraphEndpoint, GraphError, GraphLimits, UploadSessions,
+    time_zone,
 };
 use crate::tools::{self, ToolCall};
 
@@ -59,12 +61,25 @@ impl GraphHost {
         bearer: String,
         purpose: Option<String>,
     ) -> Result<GraphClient, GraphError> {
+        self.client_in_zone(bearer, purpose, None)
+    }
+
+    /// A client whose bare calendar and To Do times are read in the caller's
+    /// `profile_zone` (their Governance profile), else in the instance's
+    /// `microsoft_365_time_zone`, else UTC (`graph::time_zone`).
+    pub fn client_in_zone(
+        &self,
+        bearer: String,
+        purpose: Option<String>,
+        profile_zone: Option<&str>,
+    ) -> Result<GraphClient, GraphError> {
         Ok(GraphClient::new(GraphClientParts {
             endpoint: GraphEndpoint::from_lookup(self.secrets.as_ref())?,
             http: self.http.clone(),
             tokens: Arc::new(self.broker.for_caller(bearer, purpose)),
             limits: self.limits,
             upload_sessions: self.upload_sessions.clone(),
+            time_zone: time_zone::default_zone(profile_zone, self.secrets.as_ref()),
         }))
     }
 }
@@ -174,7 +189,18 @@ impl ServerHandler for Microsoft365Server {
         .await;
 
         let purpose = request_context.caller_purpose().map(str::to_owned);
-        let graph = self.graph.client_for(bearer, purpose)?;
+        // Why: a calendar time a model writes without an offset means the
+        // person's local time; a profile that cannot be read falls back to the
+        // instance default rather than failing the call.
+        let profile_zone =
+            find_user_settings(self.db_pool.pool().as_ref(), request_context.user_id())
+                .await
+                .ok()
+                .flatten()
+                .map(|settings| settings.timezone);
+        let graph = self
+            .graph
+            .client_in_zone(bearer, purpose, profile_zone.as_deref())?;
         let client = client_profile_from_peer(&ctx);
         let hop = verified_hop_token(&ctx);
         tools::dispatch(&ToolCall {
