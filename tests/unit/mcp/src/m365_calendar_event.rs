@@ -41,6 +41,25 @@ async fn m365_calendar_get_event_reads_the_detail_fields() {
 }
 
 #[tokio::test]
+async fn m365_calendar_get_event_asks_for_the_callers_zone() {
+    let sim = echo().await;
+    get_event(
+        &graph_in_zone(&sim, "Europe/Madrid"),
+        args(json!({"event_id": "AAMkAD="})),
+    )
+    .await
+    .unwrap();
+
+    let call = &sim.calls()[0];
+    assert_eq!(call.path, "/v1.0/me/events/AAMkAD=");
+    assert_eq!(call.q("$select"), Some(EVENT_DETAIL_FIELDS));
+    assert_eq!(
+        call.header("prefer"),
+        Some("outlook.timezone=\"Europe/Madrid\"")
+    );
+}
+
+#[tokio::test]
 async fn m365_calendar_create_event_posts_a_timed_teams_meeting() {
     let sim = echo().await;
     let input = args(json!({

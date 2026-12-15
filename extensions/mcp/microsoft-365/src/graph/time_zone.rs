@@ -21,7 +21,9 @@
 //! a zone name is logged and ignored. A zone is checked only for its shape
 //! (IANA or Windows characters): Graph refuses an unknown one (400). A value
 //! with an offset is converted to UTC; an all-day event starts at midnight of
-//! its day in the event's zone, as Graph wants.
+//! its day in the event's zone, as Graph wants. Event reads ask Graph for
+//! times in the caller's default zone (`Prefer: outlook.timezone`), so a model
+//! reads back the zone it writes in.
 
 use std::path::Path;
 
@@ -107,4 +109,8 @@ pub fn date_time(value: &str, zone: &str) -> Value {
 pub fn all_day(value: &str, zone: &str) -> Value {
     let date: String = value.trim().chars().take(10).collect();
     json!({ "dateTime": format!("{date}T00:00:00"), "timeZone": zone })
+}
+
+pub fn prefer_header(zone: &str) -> String {
+    format!("outlook.timezone=\"{zone}\"")
 }

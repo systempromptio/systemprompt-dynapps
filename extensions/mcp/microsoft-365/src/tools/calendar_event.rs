@@ -7,9 +7,12 @@
 //! 10:00 and not UTC's. An all-day event starts at midnight of its first day
 //! and, per Graph, ends at midnight of the day after its last; the Belgian
 //! server sent a `date` property here, which `dateTimeTimeZone` does not have.
+//! Reads ask for the caller's zone, and Graph's answer to a create or update
+//! carries the zone each time was stored in.
 //! Graph replaces `attendees` and `categories` whole on update, and the tools
 //! do the same rather than merge.
 
+use reqwest::Method;
 use schemars::JsonSchema;
 use serde::Deserialize;
 // JSON: event bodies are built as the Graph resource they write, and Graph's
@@ -20,7 +23,7 @@ use super::calendar::calendar_path;
 use super::graph_tool::graph_tools;
 use super::reply::GraphItem;
 use crate::graph::sanitize::validate_id;
-use crate::graph::{GraphClient, GraphError, GraphQuery, time_zone};
+use crate::graph::{GraphClient, GraphError, GraphQuery, GraphRequest, time_zone};
 
 pub const EVENT_DETAIL_FIELDS: &str = "id,subject,body,start,end,location,organizer,attendees,\
     isAllDay,isCancelled,recurrence,responseStatus,onlineMeeting,categories";
@@ -177,9 +180,12 @@ fn required_attendees(addresses: &[String]) -> Value {
 pub async fn get_event(graph: &GraphClient, input: EventIdInput) -> Result<GraphItem, GraphError> {
     let event = validate_id(&input.event_id, "event_id")?;
     let query = GraphQuery::new().with("$select", EVENT_DETAIL_FIELDS);
-    let data = graph
-        .get_json(&format!("/me/events/{event}"), &query)
-        .await?;
+    let mut request =
+        GraphRequest::new(Method::GET, format!("/me/events/{event}")).with_query(query);
+    if let Some(zone) = graph.time_zone() {
+        request = request.with_header("Prefer", time_zone::prefer_header(zone));
+    }
+    let data = graph.send(&request).await?.json()?;
     Ok(GraphItem::new(data))
 }
 
