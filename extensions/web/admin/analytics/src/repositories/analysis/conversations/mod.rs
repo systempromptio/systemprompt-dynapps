@@ -10,7 +10,8 @@
 //! describes the rows inside it. Filtering, paging and sorting are bound
 //! parameters chosen by `CASE` arms, never interpolated text. A conversation
 //! with no turn is a title or side call the client made on its own, so it is
-//! hidden unless `include_without_turns` asks for every row.
+//! hidden unless `include_without_turns` asks for every row. No part of it
+//! reads `ai_request_messages`: the message text belongs to the detail page.
 
 pub mod detail;
 mod filter;

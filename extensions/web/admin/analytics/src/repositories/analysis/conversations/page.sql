@@ -8,6 +8,10 @@
 -- points, zeros included — two busy days must not draw as one slope.
 -- A conversation with no turn (title and side calls only) is left out unless
 -- $22 asks for every row; `scoped` keeps it so the page can say how many.
+-- No part of it reads message text (`ai_request_messages`) or the request
+-- log: a title is `conversation_list_title`, a continuation is the fact row's
+-- `opens_as_continuation` and the sparkline its `recent_turn_tokens`, so the
+-- cost follows the fact table.
 WITH scoped AS MATERIALIZED (
     SELECT f.*, u.display_name, g.name AS group_name, p.name AS project_name,
            f.input_tokens + f.output_tokens AS total_tokens,
@@ -48,7 +52,7 @@ WITH scoped AS MATERIALIZED (
       AND ($6::text IS NULL OR u.display_name ILIKE $6 OR f.user_id ILIKE $6 OR a.summary ILIKE $6
            OR a.title ILIKE $6 OR array_to_string(a.tags, ' ') ILIKE $6
            OR array_to_string(f.skills, ' ') ILIKE $6 OR array_to_string(f.models, ' ') ILIKE $6
-           OR conversation_title(f.context_id, f.client_session_id) ILIKE $6)
+           OR conversation_list_title(f.context_id, f.client_session_id, a.title) ILIKE $6)
 ), f AS MATERIALIZED (
     SELECT * FROM scoped WHERE $22::boolean OR turn_count > 0
 ), totals AS (
@@ -148,7 +152,7 @@ WITH scoped AS MATERIALIZED (
     ORDER BY total_cost_microdollars DESC, conversations DESC, label
     LIMIT 100
 ), selected AS MATERIALIZED (
-    SELECT f.*, conversation_title(f.context_id, f.client_session_id) AS title,
+    SELECT f.*, conversation_list_title(f.context_id, f.client_session_id, f.judge_title) AS title,
            ROW_NUMBER() OVER (ORDER BY
              CASE WHEN $9 = 'activity' AND $10::boolean THEN f.last_at END DESC NULLS LAST,
              CASE WHEN $9 = 'activity' AND NOT $10::boolean THEN f.last_at END ASC NULLS LAST,
@@ -177,11 +181,11 @@ WITH scoped AS MATERIALIZED (
 ), continued AS (
     -- Why: a Claude Code session resumed after compaction opens a new context
     -- whose first prompt is the harness's "continued from a previous
-    -- conversation" preamble. Its predecessor is the same person's latest
-    -- conversation on the same client that was last active within 30
-    -- minutes before it opened.
+    -- conversation" preamble (`opens_as_continuation`, set by the rollup).
+    -- Its predecessor is the same person's latest conversation on the same
+    -- client that was last active within 30 minutes before it opened.
     SELECT s.context_id, p.context_id AS prev_context_id,
-           conversation_title(p.context_id, p.client_session_id) AS prev_title
+           conversation_list_title(p.context_id, p.client_session_id, pa.title) AS prev_title
     FROM selected s
     JOIN LATERAL (
         SELECT q.context_id, q.client_session_id FROM conversation_facts q
@@ -192,16 +196,8 @@ WITH scoped AS MATERIALIZED (
         ORDER BY (q.client_session_id IS NOT DISTINCT FROM s.client_session_id) DESC,
                  q.last_at DESC, q.context_id
         LIMIT 1) p ON TRUE
-    WHERE s.title LIKE 'This session is being continued from a previous%'
-), turn_series AS (
-    SELECT s.context_id,
-           ARRAY(SELECT COALESCE(r.input_tokens, 0) + COALESCE(r.output_tokens, 0)
-                 FROM (SELECT cr.input_tokens, cr.output_tokens, cr.created_at, cr.id
-                       FROM conversation_requests cr
-                       WHERE cr.context_id = s.context_id AND cr.effective_kind = 'turn'
-                       ORDER BY cr.created_at DESC, cr.id DESC LIMIT 24) r
-                 ORDER BY r.created_at, r.id) AS turn_tokens
-    FROM selected s
+    LEFT JOIN conversation_analyses pa ON pa.context_id = p.context_id
+    WHERE s.opens_as_continuation
 ), skills AS (
     SELECT skill, COUNT(*)::bigint AS conversations FROM (
         SELECT f.context_id, unnest(f.skills) AS skill FROM f
@@ -219,10 +215,10 @@ WITH scoped AS MATERIALIZED (
 )
 SELECT jsonb_build_object(
     'rows', COALESCE((SELECT jsonb_agg(to_jsonb(s) || jsonb_build_object(
-                          'turn_tokens', t.turn_tokens,
-                          'is_continuation', s.title LIKE 'This session is being continued from a previous%',
+                          'turn_tokens', s.recent_turn_tokens,
+                          'is_continuation', COALESCE(s.opens_as_continuation, FALSE),
                           'prev_context_id', c.prev_context_id, 'prev_title', c.prev_title) ORDER BY s.position)
-                      FROM selected s JOIN turn_series t ON t.context_id = s.context_id
+                      FROM selected s
                       LEFT JOIN continued c ON c.context_id = s.context_id), '[]'::jsonb),
     'totals', (SELECT to_jsonb(t) FROM totals t),
     'series', COALESCE((SELECT jsonb_agg(to_jsonb(x) ORDER BY x.bucket) FROM series x), '[]'::jsonb),
