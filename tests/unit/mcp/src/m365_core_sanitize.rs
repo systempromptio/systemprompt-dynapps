@@ -196,28 +196,24 @@ fn paths_stay_under_the_endpoint_and_links_must_share_its_origin() {
 }
 
 #[test]
-fn the_default_time_zone_is_a_set_profile_zone_else_the_instance_secret() {
-    use systemprompt_mcp_microsoft_365::graph::time_zone::{
-        TIME_ZONE_SECRET, default_zone, valid_zone, zone_for,
-    };
+fn the_default_time_zone_is_a_set_profile_zone_else_the_instance_default() {
+    use systemprompt_mcp_microsoft_365::graph::time_zone::{default_zone, valid_zone, zone_for};
 
-    let none = Secrets::with(&[]);
-    let instance = Secrets::with(&[(TIME_ZONE_SECRET, " Europe/Madrid ")]);
-
-    assert_eq!(default_zone(None, none.as_ref()), None);
+    assert_eq!(default_zone(None, None), None);
     assert_eq!(
-        default_zone(None, instance.as_ref()).as_deref(),
+        default_zone(None, Some(" Europe/Madrid ")).as_deref(),
         Some("Europe/Madrid")
     );
     // A profile left at its UTC default does not override the instance.
     assert_eq!(
-        default_zone(Some("UTC"), instance.as_ref()).as_deref(),
+        default_zone(Some("UTC"), Some("Europe/Madrid")).as_deref(),
         Some("Europe/Madrid")
     );
     assert_eq!(
-        default_zone(Some("America/Bogota"), instance.as_ref()).as_deref(),
+        default_zone(Some("America/Bogota"), Some("Europe/Madrid")).as_deref(),
         Some("America/Bogota")
     );
+    assert_eq!(default_zone(None, Some("bad\"zone")), None);
 
     assert_eq!(zone_for(None, None).unwrap(), "UTC");
     assert_eq!(
@@ -236,4 +232,25 @@ fn the_default_time_zone_is_a_set_profile_zone_else_the_instance_secret() {
     for bad in ["", "a\"b", "x;y", &"z".repeat(65)] {
         assert!(!valid_zone(bad), "{bad}");
     }
+}
+
+#[test]
+fn the_instance_default_time_zone_is_read_from_the_services_settings_file() {
+    use systemprompt_mcp_microsoft_365::graph::time_zone::{SETTINGS_FILE, instance_default};
+
+    let root = std::env::temp_dir().join(format!("m365-tz-{}", std::process::id()));
+    let file = root.join(SETTINGS_FILE);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    assert_eq!(instance_default(&root), None, "no file, no default");
+
+    std::fs::write(
+        &file,
+        "# the instance's zone\ndefault_time_zone: \"Europe/Madrid\" # Spain\n",
+    )
+    .unwrap();
+    assert_eq!(instance_default(&root).as_deref(), Some("Europe/Madrid"));
+
+    std::fs::write(&file, "default_time_zone: not;a zone\n").unwrap();
+    assert_eq!(instance_default(&root), None, "a bad value is ignored");
+    std::fs::remove_dir_all(&root).unwrap();
 }

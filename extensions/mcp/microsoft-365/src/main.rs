@@ -8,7 +8,9 @@ use systemprompt::config::GrantedSecrets;
 use systemprompt::identifiers::McpServerId;
 use systemprompt::system::HostContext;
 use systemprompt::traits::SecretLookup;
-use systemprompt_mcp_microsoft_365::graph::{Broker, GraphLimits, UploadSessions, http_client};
+use systemprompt_mcp_microsoft_365::graph::{
+    Broker, GraphLimits, UploadSessions, http_client, time_zone,
+};
 use systemprompt_mcp_microsoft_365::{GraphHost, Microsoft365Server, ToolBackends, UPLOAD_TOOL};
 use systemprompt_mcp_shared::files::{FilePolicy, McpFiles};
 // Why: core discovers the governance authz hook, the connection snapshot
@@ -117,6 +119,7 @@ async fn main() -> Result<()> {
         secrets,
         limits,
         upload_sessions: UploadSessions::default(),
+        default_time_zone: time_zone::instance_default(&ctx.services_root().path),
     };
     let files = McpFiles::from_host(&ctx, service_id.clone(), FilePolicy::new(UPLOAD_TOOL))
         .context("Failed to build the file layer")?;

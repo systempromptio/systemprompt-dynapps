@@ -1,0 +1,8 @@
+# Settings of the internal `microsoft-365` MCP server, read once when it starts.
+#
+# default_time_zone: the zone a calendar or To Do time written without an
+# offset is read in, for a person whose Governance profile has no time zone
+# (or keeps the UTC default). IANA ("Europe/Madrid") or Windows ("Romance
+# Standard Time"). Unset, such times are UTC. A tool call's own `time_zone`
+# argument and a time with an offset always win.
+# default_time_zone: Europe/Madrid

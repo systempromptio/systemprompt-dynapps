@@ -399,6 +399,7 @@ async fn m365_mail_attach_session_every_call_of_the_server_shares_one_registry()
         secrets: Secrets::with(&[]),
         limits,
         upload_sessions: UploadSessions::default(),
+        default_time_zone: None,
     };
     let cloned = host.clone();
     let first_call = host.client_for("alice-jwt".to_owned(), None).unwrap();

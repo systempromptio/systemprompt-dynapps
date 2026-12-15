@@ -45,6 +45,9 @@ pub struct GraphHost {
     pub secrets: Arc<dyn SecretLookup>,
     pub limits: GraphLimits,
     pub upload_sessions: UploadSessions,
+    /// The instance's default zone for a bare calendar time
+    /// (`services/microsoft-365/settings.yaml`, `graph::time_zone`).
+    pub default_time_zone: Option<String>,
 }
 
 /// The backends a tool reaches beyond core: Microsoft Graph and the shared
@@ -66,7 +69,7 @@ impl GraphHost {
 
     /// A client whose bare calendar and To Do times are read in the caller's
     /// `profile_zone` (their Governance profile), else in the instance's
-    /// `microsoft_365_time_zone`, else UTC (`graph::time_zone`).
+    /// default zone, else UTC (`graph::time_zone`).
     pub fn client_in_zone(
         &self,
         bearer: String,
@@ -79,7 +82,7 @@ impl GraphHost {
             tokens: Arc::new(self.broker.for_caller(bearer, purpose)),
             limits: self.limits,
             upload_sessions: self.upload_sessions.clone(),
-            time_zone: time_zone::default_zone(profile_zone, self.secrets.as_ref()),
+            time_zone: time_zone::default_zone(profile_zone, self.default_time_zone.as_deref()),
         }))
     }
 }

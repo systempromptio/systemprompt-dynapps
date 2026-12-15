@@ -11,18 +11,23 @@
 //!    converted and sent as UTC;
 //! 3. the caller's default ([`GraphClient::time_zone`]): the time zone of their
 //!    Governance profile (`user_settings.timezone`) when it is set to something
-//!    other than UTC, else the instance's `microsoft_365_time_zone` secret;
+//!    other than UTC, else the instance's `default_time_zone` in
+//!    `services/microsoft-365/settings.yaml`;
 //! 4. UTC.
+
+use std::path::Path;
 
 use chrono::{DateTime, SecondsFormat, Utc};
 use serde_json::{Value, json};
-use systemprompt::traits::SecretLookup;
 
 use super::GraphError;
 
-/// The instance's default zone for a bare time, an IANA or Windows name.
-pub const TIME_ZONE_SECRET: &str = "microsoft_365_time_zone";
+/// The instance's settings file, under the services root. It is plain
+/// configuration (a zone name is no secret), versioned with the deployment's
+/// `services/` tree and read once when the server starts.
+pub const SETTINGS_FILE: &str = "microsoft-365/settings.yaml";
 
+const DEFAULT_TIME_ZONE_KEY: &str = "default_time_zone";
 const UTC: &str = "UTC";
 const MAX_LEN: usize = 64;
 
@@ -42,16 +47,39 @@ fn clean(zone: Option<&str>) -> Option<&str> {
     zone.map(str::trim).filter(|z| !z.is_empty())
 }
 
-/// The caller's default zone: a profile zone other than UTC, else the
-/// instance secret. `None` means UTC.
-pub fn default_zone(profile: Option<&str>, secrets: &dyn SecretLookup) -> Option<String> {
-    if let Some(zone) = clean(profile).filter(|z| !z.eq_ignore_ascii_case(UTC) && valid_zone(z)) {
-        return Some(zone.to_owned());
+/// The instance's default zone from `settings.yaml` under `services_root`:
+/// its `default_time_zone: <IANA or Windows name>` line. A missing file or
+/// key is no default; a value that is not a zone name is logged and ignored.
+// Why: one flat key, so the line is read as written rather than pulling a
+// YAML parser into this binary.
+pub fn instance_default(services_root: &Path) -> Option<String> {
+    let path = services_root.join(SETTINGS_FILE);
+    let text = std::fs::read_to_string(&path).ok()?;
+    let value = text.lines().find_map(|line| {
+        let line = line.split('#').next().unwrap_or_default().trim();
+        let (key, value) = line.split_once(':')?;
+        (key.trim() == DEFAULT_TIME_ZONE_KEY).then(|| {
+            value
+                .trim()
+                .trim_matches(|c| c == '"' || c == '\'')
+                .to_owned()
+        })
+    })?;
+    if valid_zone(&value) {
+        Some(value)
+    } else {
+        tracing::warn!(path = %path.display(), "ignoring default_time_zone: not a time zone name");
+        None
     }
-    secrets
-        .lookup(TIME_ZONE_SECRET)
-        .map(|secret| secret.expose().trim().to_owned())
-        .filter(|zone| valid_zone(zone))
+}
+
+/// The caller's default zone: a profile zone other than UTC, else the
+/// instance default. `None` means UTC.
+pub fn default_zone(profile: Option<&str>, instance: Option<&str>) -> Option<String> {
+    clean(profile)
+        .filter(|z| !z.eq_ignore_ascii_case(UTC) && valid_zone(z))
+        .or_else(|| clean(instance).filter(|z| valid_zone(z)))
+        .map(str::to_owned)
 }
 
 /// The zone a bare time is read in: the argument, else the caller's default,
