@@ -22,7 +22,7 @@ pub(crate) fn graph(sim: &Sim) -> GraphClient {
     )
 }
 
-/// The same client for a caller whose default zone is `zone`.
+// The same client for a caller whose default zone is `zone`.
 pub(crate) fn graph_in_zone(sim: &Sim, zone: &str) -> GraphClient {
     client_in_zone(
         &sim.graph_url(),

@@ -223,7 +223,7 @@ pub(crate) fn client(base: &str, tokens: Arc<dyn GraphTokens>, limits: GraphLimi
     client_in_zone(base, tokens, limits, None)
 }
 
-/// A client whose caller's default zone for bare calendar times is `zone`.
+// A client whose caller's default zone for bare calendar times is `zone`.
 pub(crate) fn client_in_zone(
     base: &str,
     tokens: Arc<dyn GraphTokens>,

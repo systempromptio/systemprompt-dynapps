@@ -44,8 +44,6 @@ pub struct GraphClientParts {
     pub tokens: Arc<dyn GraphTokens>,
     pub limits: GraphLimits,
     pub upload_sessions: UploadSessions,
-    /// The caller's default zone for a bare time (`time_zone::default_zone`);
-    /// `None` reads it as UTC.
     pub time_zone: Option<String>,
 }
 
@@ -110,8 +108,6 @@ impl GraphClient {
         &self.upload_sessions
     }
 
-    /// The caller's default zone for a calendar or To Do time written
-    /// without an offset; `None` is UTC.
     pub fn time_zone(&self) -> Option<&str> {
         self.time_zone.as_deref()
     }

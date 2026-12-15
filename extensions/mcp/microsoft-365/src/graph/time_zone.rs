@@ -9,11 +9,19 @@
 //! 1. the tool's own `time_zone` argument;
 //! 2. an offset written in the value itself (`Z`, `+01:00`): the instant is
 //!    converted and sent as UTC;
-//! 3. the caller's default ([`GraphClient::time_zone`]): the time zone of their
+//! 3. the caller's default (`GraphClient::time_zone`): the time zone of their
 //!    Governance profile (`user_settings.timezone`) when it is set to something
 //!    other than UTC, else the instance's `default_time_zone` in
 //!    `services/microsoft-365/settings.yaml`;
 //! 4. UTC.
+//!
+//! `settings.yaml` is plain configuration (a zone name is no secret),
+//! versioned with the deployment's `services/` tree and read once when the
+//! server starts; a missing file or key is no default, and a value that is not
+//! a zone name is logged and ignored. A zone is checked only for its shape
+//! (IANA or Windows characters): Graph refuses an unknown one (400). A value
+//! with an offset is converted to UTC; an all-day event starts at midnight of
+//! its day in the event's zone, as Graph wants.
 
 use std::path::Path;
 
@@ -22,19 +30,12 @@ use serde_json::{Value, json};
 
 use super::GraphError;
 
-/// The instance's settings file, under the services root. It is plain
-/// configuration (a zone name is no secret), versioned with the deployment's
-/// `services/` tree and read once when the server starts.
 pub const SETTINGS_FILE: &str = "microsoft-365/settings.yaml";
 
 const DEFAULT_TIME_ZONE_KEY: &str = "default_time_zone";
 const UTC: &str = "UTC";
 const MAX_LEN: usize = 64;
 
-/// A zone name shaped as Graph takes it: IANA
-/// (`America/Argentina/Buenos_Aires`, `Etc/GMT+3`) or Windows (`Romance
-/// Standard Time`). Graph itself refuses an unknown one (400), so this only
-/// keeps a value from smuggling anything else.
 pub fn valid_zone(zone: &str) -> bool {
     !zone.is_empty()
         && zone.len() <= MAX_LEN
@@ -47,9 +48,6 @@ fn clean(zone: Option<&str>) -> Option<&str> {
     zone.map(str::trim).filter(|z| !z.is_empty())
 }
 
-/// The instance's default zone from `settings.yaml` under `services_root`:
-/// its `default_time_zone: <IANA or Windows name>` line. A missing file or
-/// key is no default; a value that is not a zone name is logged and ignored.
 // Why: one flat key, so the line is read as written rather than pulling a
 // YAML parser into this binary.
 pub fn instance_default(services_root: &Path) -> Option<String> {
@@ -73,8 +71,6 @@ pub fn instance_default(services_root: &Path) -> Option<String> {
     }
 }
 
-/// The caller's default zone: a profile zone other than UTC, else the
-/// instance default. `None` means UTC.
 pub fn default_zone(profile: Option<&str>, instance: Option<&str>) -> Option<String> {
     clean(profile)
         .filter(|z| !z.eq_ignore_ascii_case(UTC) && valid_zone(z))
@@ -82,8 +78,6 @@ pub fn default_zone(profile: Option<&str>, instance: Option<&str>) -> Option<Str
         .map(str::to_owned)
 }
 
-/// The zone a bare time is read in: the argument, else the caller's default,
-/// else UTC.
 pub fn zone_for<'a>(
     explicit: Option<&'a str>,
     default: Option<&'a str>,
@@ -99,8 +93,6 @@ pub fn zone_for<'a>(
     Ok(clean(default).unwrap_or(UTC))
 }
 
-/// One Graph `dateTimeTimeZone`. A value with an offset is converted to UTC;
-/// a bare one is sent as written, in `zone`.
 pub fn date_time(value: &str, zone: &str) -> Value {
     let value = value.trim();
     if let Ok(instant) = DateTime::parse_from_rfc3339(value) {
@@ -112,8 +104,6 @@ pub fn date_time(value: &str, zone: &str) -> Value {
     json!({ "dateTime": value, "timeZone": zone })
 }
 
-/// The midnight that starts an all-day event's day, in `zone`: Graph wants
-/// an all-day event's start and end at midnight in the event's own zone.
 pub fn all_day(value: &str, zone: &str) -> Value {
     let date: String = value.trim().chars().take(10).collect();
     json!({ "dateTime": format!("{date}T00:00:00"), "timeZone": zone })

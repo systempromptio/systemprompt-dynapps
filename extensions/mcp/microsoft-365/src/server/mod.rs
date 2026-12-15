@@ -14,7 +14,7 @@ use rmcp::service::{MaybeSendFuture, RequestContext, RoleServer};
 use rmcp::{ErrorData as McpError, ServerHandler};
 use systemprompt::ai::AiRequestRepository;
 use systemprompt::database::DbPool;
-use systemprompt::identifiers::McpServerId;
+use systemprompt::identifiers::{McpServerId, UserId};
 use systemprompt::mcp::repository::ToolUsageRepository;
 use systemprompt::mcp::{
     ArtifactIngest, McpToolExecutor, WEBSITE_URL, build_tool_list_result, client_profile_from_peer,
@@ -45,8 +45,6 @@ pub struct GraphHost {
     pub secrets: Arc<dyn SecretLookup>,
     pub limits: GraphLimits,
     pub upload_sessions: UploadSessions,
-    /// The instance's default zone for a bare calendar time
-    /// (`services/microsoft-365/settings.yaml`, `graph::time_zone`).
     pub default_time_zone: Option<String>,
 }
 
@@ -67,9 +65,6 @@ impl GraphHost {
         self.client_in_zone(bearer, purpose, None)
     }
 
-    /// A client whose bare calendar and To Do times are read in the caller's
-    /// `profile_zone` (their Governance profile), else in the instance's
-    /// default zone, else UTC (`graph::time_zone`).
     pub fn client_in_zone(
         &self,
         bearer: String,
@@ -192,18 +187,10 @@ impl ServerHandler for Microsoft365Server {
         .await;
 
         let purpose = request_context.caller_purpose().map(str::to_owned);
-        // Why: a calendar time a model writes without an offset means the
-        // person's local time; a profile that cannot be read falls back to the
-        // instance default rather than failing the call.
-        let profile_zone =
-            find_user_settings(self.db_pool.pool().as_ref(), request_context.user_id())
-                .await
-                .ok()
-                .flatten()
-                .map(|settings| settings.timezone);
+        let zone = profile_zone(&self.db_pool, request_context.user_id()).await;
         let graph = self
             .graph
-            .client_in_zone(bearer, purpose, profile_zone.as_deref())?;
+            .client_in_zone(bearer, purpose, zone.as_deref())?;
         let client = client_profile_from_peer(&ctx);
         let hop = verified_hop_token(&ctx);
         tools::dispatch(&ToolCall {
@@ -218,4 +205,15 @@ impl ServerHandler for Microsoft365Server {
         .await
         .map(Into::into)
     }
+}
+
+// Why: Graph stores a bare calendar time in the zone it is sent with, so a
+// model's "10:00" needs the person's own zone; an unreadable profile falls back
+// to the instance default rather than failing the call.
+async fn profile_zone(db_pool: &DbPool, user: &UserId) -> Option<String> {
+    find_user_settings(db_pool.pool().as_ref(), user)
+        .await
+        .ok()
+        .flatten()
+        .map(|settings| settings.timezone)
 }
