@@ -2,7 +2,6 @@
 # check-ledger-reads gate. Each line is <path>#<hash of the SQL literal>.
 # The list may only shrink: a changed or fixed literal fails the gate until
 # its line is deleted; a new offender is never added here.
-extensions/web/admin/analytics/src/repositories/analysis/conversations/page.sql#d47fdd1f7c
 extensions/web/admin/analytics/src/repositories/analysis/conversations/planes/turns.rs#8e7ba72ff3
 extensions/web/admin/analytics/src/repositories/analysis/reports/digest.sql#955f48580a
 extensions/web/admin/analytics/src/repositories/analysis/skills/runs.sql#5a30bb03de

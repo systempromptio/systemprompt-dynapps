@@ -32,6 +32,14 @@
 -- written by the same refresh; `conversation_rollup_state` is the rollup job's
 -- watermark. Both are kept as long as `conversation_facts` (forever) and are
 -- the declarative twin of migration 104.
+--
+-- `opens_as_continuation` says whether the conversation's first prompt is the
+-- harness's "continued from a previous conversation" preamble. The refresh
+-- reads that prompt once, while the raw messages exist, so list pages never
+-- read `ai_request_messages`; NULL means not yet known. `recent_turn_tokens`
+-- is the tokens of the last 24 turns, oldest first, for the row sparkline, so
+-- list pages do not read the request log either. Migration 031 adds both
+-- columns and the indexes below to an established table.
 
 CREATE INDEX IF NOT EXISTS idx_conversation_analyses_completion
     ON conversation_analyses(completion) WHERE completion IS NOT NULL;
@@ -88,7 +96,9 @@ CREATE TABLE IF NOT EXISTS conversation_facts (
     first_at TIMESTAMPTZ NOT NULL,
     last_at TIMESTAMPTZ NOT NULL,
     duration_seconds BIGINT NOT NULL DEFAULT 0,
-    refreshed_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
+    refreshed_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+    opens_as_continuation BOOLEAN,
+    recent_turn_tokens BIGINT[] NOT NULL DEFAULT '{}'
 );
 CREATE INDEX IF NOT EXISTS idx_conversation_facts_last_at ON conversation_facts(last_at DESC);
 CREATE INDEX IF NOT EXISTS idx_conversation_facts_user ON conversation_facts(user_id, last_at DESC);
@@ -99,6 +109,25 @@ CREATE INDEX IF NOT EXISTS idx_conversation_facts_client ON conversation_facts(c
 CREATE INDEX IF NOT EXISTS idx_conversation_facts_session ON conversation_facts(client_session_id)
     WHERE client_session_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_conversation_facts_skills ON conversation_facts USING gin(skills);
+-- The conversations page's default set (conversations with a turn, newest
+-- first) and its continuation lookup (same person and client, by recency).
+CREATE INDEX IF NOT EXISTS idx_conversation_facts_turns_last_at
+    ON conversation_facts(last_at DESC) WHERE turn_count > 0;
+CREATE INDEX IF NOT EXISTS idx_conversation_facts_user_client
+    ON conversation_facts(user_id, client_kind, last_at DESC);
+
+-- The title a list page shows: the harness's generated title, the
+-- conversation's name, then the judge's title. Unlike `conversation_title`
+-- (27_) it never falls back to the opening prompt, so a list over thousands
+-- of rows reads no message text; the detail page keeps the full title.
+CREATE OR REPLACE FUNCTION conversation_list_title(context_key text, client_session_key text, judge_title text)
+RETURNS text LANGUAGE sql STABLE AS $function$
+SELECT COALESCE(
+    (SELECT NULLIF(s.ai_title, '') FROM plugin_session_summaries s WHERE s.session_id = client_session_key),
+    (SELECT NULLIF(c.name, 'Gateway conversation') FROM user_contexts c WHERE c.context_id = context_key),
+    NULLIF(judge_title, ''),
+    'Conversation ' || LEFT(context_key, 12) || '…')
+$function$;
 
 -- One row per (conversation, skill): how often it was invoked and failed, and
 -- which marketplace version was being served when the conversation first
@@ -197,7 +226,14 @@ BEGIN
                 WHERE q.context_id = r.context_id AND q.model IS NOT NULL GROUP BY model) m
                 ORDER BY m.first_use, m.model) AS models,
             ARRAY(SELECT DISTINCT q.provider FROM requests q
-                WHERE q.context_id = r.context_id AND q.provider IS NOT NULL ORDER BY q.provider) AS providers
+                WHERE q.context_id = r.context_id AND q.provider IS NOT NULL ORDER BY q.provider) AS providers,
+            ARRAY(SELECT t.tokens FROM (
+                SELECT (COALESCE(q.input_tokens, 0) + COALESCE(q.output_tokens, 0))::bigint AS tokens,
+                       q.created_at, q.id
+                FROM requests q
+                WHERE q.context_id = r.context_id AND q.effective_kind = 'turn'
+                ORDER BY q.created_at DESC, q.id DESC LIMIT 24) t
+                ORDER BY t.created_at, t.id) AS recent_turn_tokens
         FROM (SELECT DISTINCT context_id FROM requests) r
     ), intents AS (
         SELECT r.context_id, COUNT(*)::bigint AS tool_calls_intended
@@ -331,7 +367,8 @@ BEGIN
             artifact_files, artifact_cards,
             safety_findings, safety_blocked, gov_allow, gov_warn, gov_deny,
             prompt_count, hook_event_count, hook_status, skill_invocations, skills,
-            first_at, last_at, duration_seconds, refreshed_at)
+            first_at, last_at, duration_seconds, refreshed_at, opens_as_continuation,
+            recent_turn_tokens)
         SELECT a.context_id, a.user_id, a.session_id, a.client_session_id, rs.group_id, rs.project_id,
                COALESCE(a.client_kind, 'unknown'), COALESCE(a.client_attestation, 'unknown'),
                COALESCE(a.wire_protocol, 'unknown'), a.model, a.provider,
@@ -348,7 +385,12 @@ BEGIN
                COALESCE(k.invocations, 0), COALESCE(k.skills, '{}'),
                a.first_at, GREATEST(a.last_at, c.updated_at),
                GREATEST(EXTRACT(EPOCH FROM GREATEST(a.last_at, c.updated_at) - a.first_at)::bigint, 0),
-               clock_timestamp()
+               clock_timestamp(),
+               CASE WHEN prior.opens_as_continuation IS NOT NULL THEN prior.opens_as_continuation
+                    WHEN a.turn_count > 0 THEN conversation_opening_prompt(a.context_id, 64)
+                        LIKE 'This session is being continued from a previous%'
+               END,
+               COALESCE(u.recent_turn_tokens, '{}')
         FROM agg a
         LEFT JOIN used u ON u.context_id = a.context_id
         LEFT JOIN intents i ON i.context_id = a.context_id
@@ -360,6 +402,7 @@ BEGIN
         LEFT JOIN ai_request_scopes rs ON rs.request_id = a.last_request_id
         LEFT JOIN user_contexts c ON c.context_id = a.context_id
         LEFT JOIN plugin_session_summaries ps ON ps.session_id = a.client_session_id
+        LEFT JOIN conversation_facts prior ON prior.context_id = a.context_id
         ON CONFLICT (context_id) DO UPDATE SET
             user_id = EXCLUDED.user_id, session_id = EXCLUDED.session_id,
             client_session_id = EXCLUDED.client_session_id,
@@ -387,7 +430,9 @@ BEGIN
             prompt_count = EXCLUDED.prompt_count, hook_event_count = EXCLUDED.hook_event_count,
             hook_status = EXCLUDED.hook_status, skill_invocations = EXCLUDED.skill_invocations,
             skills = EXCLUDED.skills, first_at = EXCLUDED.first_at, last_at = EXCLUDED.last_at,
-            duration_seconds = EXCLUDED.duration_seconds, refreshed_at = EXCLUDED.refreshed_at
+            duration_seconds = EXCLUDED.duration_seconds, refreshed_at = EXCLUDED.refreshed_at,
+            opens_as_continuation = EXCLUDED.opens_as_continuation,
+            recent_turn_tokens = EXCLUDED.recent_turn_tokens
         RETURNING 1)
     SELECT COUNT(*) INTO written FROM upsert;
     -- Why: a skill row this run did not rewrite belongs to a skill the
