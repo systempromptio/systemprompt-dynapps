@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT refresh_conversation_facts_batch($1::int) AS \"written?\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "written?",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "032ba9bfdf9848914b714a25552a0c4cb582ebbb61157ce2fff067d555966dc6"
+}

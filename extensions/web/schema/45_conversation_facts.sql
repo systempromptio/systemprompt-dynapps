@@ -482,9 +482,20 @@ SELECT refresh_conversation_facts(ARRAY(
     WHERE context_id IS NOT NULL AND context_id <> '00000000-0000-0000-0000-4c4547414359'))
 $$;
 
--- One rollup tick: every context touched between the stored watermark and a
--- new high-water mark, then the mark moves. Consecutive ticks cover disjoint
--- windows, so a conversation is rebuilt once per change, not once per tick.
+-- One rollup batch: the contexts touched between the stored watermark and a
+-- cut at most `max_seconds` into the pending window, then the mark moves to
+-- that cut. Returns the fact rows written, or NULL when less than a second is
+-- pending — the caller's signal to stop, since the mark trails the clock and
+-- a window is therefore never exactly empty; that sliver is the next tick's.
+-- A NULL `max_seconds` takes the whole pending window in one go.
+--
+-- Why a batch and not the whole window: the caller runs under a statement
+-- timeout, and a cancelled run rolls back the mark together with its work, so
+-- a window once too large to finish inside that timeout is retried whole, and
+-- larger, on every tick — the rollup never comes back on its own and its
+-- repeated half-aggregations are what fills the disk. A batch commits its own
+-- cut, so a cancelled batch costs only itself and the next call starts from
+-- the last committed cut. The caller repeats the call until it returns NULL.
 --
 -- Why the mark trails the clock: a row carries the `now()` of the transaction
 -- that wrote it, so a transaction still open can commit a row stamped before
@@ -494,10 +505,13 @@ $$;
 -- longer than ten minutes stops holding the mark back, so one stuck session
 -- cannot freeze the rollup. The state row is held FOR UPDATE, so two ticks
 -- never overlap.
-CREATE OR REPLACE FUNCTION refresh_conversation_facts_pending()
+CREATE OR REPLACE FUNCTION refresh_conversation_facts_batch(max_seconds INT)
 RETURNS BIGINT LANGUAGE plpgsql AS $$
-DECLARE from_at TIMESTAMPTZ; to_at TIMESTAMPTZ; written BIGINT;
+DECLARE from_at TIMESTAMPTZ; to_at TIMESTAMPTZ; cut TIMESTAMPTZ; written BIGINT;
 BEGIN
+    IF max_seconds IS NOT NULL AND max_seconds < 1 THEN
+        RAISE EXCEPTION 'Conversation rollup batch seconds must be positive' USING ERRCODE='22023';
+    END IF;
     INSERT INTO conversation_rollup_state(id, watermark)
     VALUES (TRUE, now() - interval '3 minutes')
     ON CONFLICT (id) DO NOTHING;
@@ -506,10 +520,21 @@ BEGIN
            - interval '30 seconds' INTO to_at
     FROM pg_stat_activity a
     WHERE a.datname = current_database() AND a.pid <> pg_backend_pid() AND a.xact_start IS NOT NULL;
-    IF to_at <= from_at THEN
-        RETURN 0;
+    IF to_at - from_at < interval '1 second' THEN
+        RETURN NULL;
     END IF;
-    written := refresh_conversation_facts_between(from_at, to_at);
-    UPDATE conversation_rollup_state SET watermark = to_at, updated_at = clock_timestamp() WHERE id;
+    cut := to_at;
+    IF max_seconds IS NOT NULL THEN
+        cut := LEAST(to_at, from_at + make_interval(secs => max_seconds));
+    END IF;
+    written := refresh_conversation_facts_between(from_at, cut);
+    UPDATE conversation_rollup_state SET watermark = cut, updated_at = clock_timestamp() WHERE id;
     RETURN written;
 END $$;
+
+-- The whole pending window as one transaction, for a rebuild by hand. The
+-- `conversation_rollup` job calls the batch form instead.
+CREATE OR REPLACE FUNCTION refresh_conversation_facts_pending()
+RETURNS BIGINT LANGUAGE sql AS $$
+SELECT COALESCE(refresh_conversation_facts_batch(NULL::int), 0)
+$$;

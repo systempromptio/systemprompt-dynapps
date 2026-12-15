@@ -22,6 +22,8 @@ mod content_services;
 #[cfg(test)]
 mod conversation_judge;
 #[cfg(test)]
+mod conversation_rollup_batches;
+#[cfg(test)]
 mod farm_sp_scope;
 #[cfg(test)]
 mod fixtures;
