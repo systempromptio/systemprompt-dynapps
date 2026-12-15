@@ -1,7 +1,8 @@
-//! The reply draft: a reply prepared inside the original conversation for the
-//! person to review and send from Outlook, never sent by the tool. Graph
-//! `createReply` / `createReplyAll` build it as Outlook would, with the quoted
-//! history, the recipients and the `RE:` subject, saved in Drafts.
+//! The reply draft, prepared inside the original conversation.
+//!
+//! The person reviews it and sends it from Outlook; the tool never sends.
+//! Graph `createReply` / `createReplyAll` build it as Outlook would, with the
+//! quoted history, the recipients and the `RE:` subject, saved in Drafts.
 
 use schemars::JsonSchema;
 use serde::Deserialize;
