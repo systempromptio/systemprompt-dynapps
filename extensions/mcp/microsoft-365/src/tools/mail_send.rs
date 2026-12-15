@@ -21,6 +21,12 @@ pub const FORWARD_MAIL_DESCRIPTION: &str =
     "Forward an email message to other recipients, with an optional comment above it.";
 pub const CREATE_DRAFT_DESCRIPTION: &str = "Create a draft email message in the Drafts folder; \
     send it later with d365_send_draft.";
+pub const CREATE_REPLY_DRAFT_DESCRIPTION: &str = "Prepare a reply to an email as a draft \
+    inside the original conversation, for the person to review and send from Outlook. \
+    reply_all answers every recipient. The quoted history and the thread are kept; `body` \
+    goes above the quoted message. Nothing is sent. Add files to the draft with \
+    d365_add_mail_attachment on the returned draft_id; web_link opens the draft in Outlook \
+    on the web.";
 pub const SEND_DRAFT_DESCRIPTION: &str = "Send an existing draft email message.";
 pub const UPDATE_MAIL_DESCRIPTION: &str = "Update an email message: mark it read or unread, \
     change its importance or set its categories (an empty list clears them).";
@@ -65,6 +71,21 @@ pub struct ReplyMailInput {
     #[schemars(description = "The reply body content (plain text).")]
     pub body: String,
     #[schemars(description = "If true, reply to all recipients (default false).")]
+    #[serde(default)]
+    pub reply_all: bool,
+}
+
+#[derive(Debug, Clone, Deserialize, JsonSchema)]
+pub struct CreateReplyDraftInput {
+    #[schemars(description = "The unique ID of the message to reply to.")]
+    pub message_id: GraphId,
+    #[schemars(
+        description = "The reply text, placed above the quoted message (plain text \
+        or HTML)."
+    )]
+    #[serde(default)]
+    pub body: String,
+    #[schemars(description = "If true, the draft replies to every recipient (default false).")]
     #[serde(default)]
     pub reply_all: bool,
 }
@@ -211,6 +232,40 @@ pub async fn create_draft(
         .post_json("/me/messages", message)
         .await
         .map(GraphItem::new)
+}
+
+// Why: `createReply` / `createReplyAll` build the draft Outlook itself would:
+// in the same conversation, with the quoted history, the recipients and the
+// `RE:` subject, saved in Drafts and never sent. `comment` goes above the
+// quote. The tool answers only what the person needs to open and finish it.
+pub async fn create_reply_draft(
+    graph: &GraphClient,
+    input: CreateReplyDraftInput,
+) -> Result<GraphItem, GraphError> {
+    let id = validate_id(&input.message_id, "message_id")?;
+    let action = if input.reply_all {
+        "createReplyAll"
+    } else {
+        "createReply"
+    };
+    let mut payload = json!({});
+    if !input.body.is_empty() {
+        payload["comment"] = Value::String(input.body.clone());
+    }
+    let draft = graph
+        .post_json(&format!("/me/messages/{id}/{action}"), payload)
+        .await?;
+    Ok(GraphItem::new(json!({
+        "draft_id": draft.get("id").cloned().unwrap_or(Value::Null),
+        "web_link": draft.get("webLink").cloned().unwrap_or(Value::Null),
+        "conversation_id": draft.get("conversationId").cloned().unwrap_or(Value::Null),
+        "subject": draft.get("subject").cloned().unwrap_or(Value::Null),
+        "to": draft.get("toRecipients").cloned().unwrap_or(Value::Null),
+        "cc": draft.get("ccRecipients").cloned().unwrap_or(Value::Null),
+        "in_reply_to": id,
+        "reply_all": input.reply_all,
+        "sent": false,
+    })))
 }
 
 pub async fn send_draft(

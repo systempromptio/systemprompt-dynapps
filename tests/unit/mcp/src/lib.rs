@@ -38,7 +38,7 @@
 //!   Entra app and meeting transcripts kept as documents
 //! - the `microsoft-365` Planner, `OneNote`, group, user, search and batch
 //!   tools (`m365_rest_*`), and the whole surface against the Belgian fixture
-//!   (`m365_parity`): its 147 tools, titles, hints and parameters, and the
+//!   (`m365_parity`): its 148 tools, titles, hints and parameters, and the
 //!   three `apps/` entry points not served
 
 #[cfg(test)]

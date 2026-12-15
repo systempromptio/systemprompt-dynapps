@@ -44,14 +44,14 @@ fn m365_core_fixture_pins_the_belgian_surface() {
     let fixture = fixture();
     assert_eq!(fixture.tools.len(), fixture.tool_count);
     assert_eq!(fixture.apps.len(), fixture.app_count);
-    assert_eq!((fixture.tool_count, fixture.app_count), (147, 3));
+    assert_eq!((fixture.tool_count, fixture.app_count), (148, 3));
     let names: HashSet<&str> = fixture
         .tools
         .iter()
         .chain(&fixture.apps)
         .map(|t| t.name.as_str())
         .collect();
-    assert_eq!(names.len(), 150, "names are unique");
+    assert_eq!(names.len(), 151, "names are unique");
     assert!(names.iter().all(|n| n.starts_with("d365_")));
     assert!(fixture.tools.iter().all(|t| t.open_world_hint));
 }

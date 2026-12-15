@@ -13,8 +13,8 @@ use super::mail_read::{
     self, ListAttachmentsInput, MessageIdInput, SearchMailInput, SharedMailboxInput, SkipInput,
 };
 use super::mail_send::{
-    self, CreateDraftInput, ForwardMailInput, MoveMailInput, ReplyMailInput, SendMailInput,
-    UpdateMailInput,
+    self, CreateDraftInput, CreateReplyDraftInput, ForwardMailInput, MoveMailInput, ReplyMailInput,
+    SendMailInput, UpdateMailInput,
 };
 use super::mail_upload::{self, UploadChunkInput, UploadSessionInput};
 use super::reply::{GraphItem, GraphList};
@@ -30,6 +30,7 @@ graph_tools! {
     "d365_reply_mail" => mail_send::reply_mail, ReplyMailInput, GraphItem, mail_send::REPLY_MAIL_DESCRIPTION;
     "d365_forward_mail" => mail_send::forward_mail, ForwardMailInput, GraphItem, mail_send::FORWARD_MAIL_DESCRIPTION;
     "d365_create_draft" => mail_send::create_draft, CreateDraftInput, GraphItem, mail_send::CREATE_DRAFT_DESCRIPTION;
+    "d365_create_reply_draft" => mail_send::create_reply_draft, CreateReplyDraftInput, GraphItem, mail_send::CREATE_REPLY_DRAFT_DESCRIPTION;
     "d365_send_draft" => mail_send::send_draft, MessageIdInput, GraphItem, mail_send::SEND_DRAFT_DESCRIPTION;
     "d365_update_mail" => mail_send::update_mail, UpdateMailInput, GraphItem, mail_send::UPDATE_MAIL_DESCRIPTION;
     "d365_delete_mail" => mail_send::delete_mail, MessageIdInput, GraphItem, mail_send::DELETE_MAIL_DESCRIPTION;
