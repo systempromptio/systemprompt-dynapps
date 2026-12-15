@@ -96,6 +96,8 @@ mod request_scopes;
 #[cfg(test)]
 mod request_scopes_core;
 #[cfg(test)]
+mod roster_last_seen;
+#[cfg(test)]
 mod scope_attribution;
 #[cfg(test)]
 mod service_accounts;

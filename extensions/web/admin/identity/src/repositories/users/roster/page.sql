@@ -113,8 +113,8 @@ WITH base AS (
                   page.total_rows AS "total_rows!"
              FROM page
              LEFT JOIN LATERAL (
-                 SELECT cr.context_id FROM conversation_requests cr
-                 WHERE cr.user_id = page.id AND cr.effective_kind = 'turn'
-                 ORDER BY cr.created_at DESC, cr.id DESC LIMIT 1
+                 SELECT cf.context_id FROM conversation_facts cf
+                 WHERE cf.user_id = page.id AND cf.turn_count > 0
+                 ORDER BY cf.last_at DESC LIMIT 1
              ) lc ON TRUE
              ORDER BY page.position
