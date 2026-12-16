@@ -15,6 +15,7 @@ members = [
     "unit/bridge",
     "unit/secrets",
     "unit/dynwork-relay",
+    "unit/notices",
     "unit/dynwork-chats",
     "unit/dynbrain",
     "unit/mcp-brain",
@@ -180,6 +181,7 @@ systemprompt-web-extension = { path = "../extensions/web" }
 systemprompt-web-site = { path = "../extensions/web/site" }
 systemprompt-kit-export = { path = "../extensions/cli/kit-export" }
 dynwork-relay = { path = "../extensions/dynwork-relay" }
+dynapps-notices = { path = "../extensions/notices" }
 dynwork-routines = { path = "../extensions/dynwork-routines" }
 dynwork-chats = { path = "../extensions/dynwork-chats" }
 dynbrain = { path = "../extensions/dynbrain" }
@@ -239,6 +241,7 @@ zip = { version = "9", default-features = false, features = ["deflate"] }
 rmcp = { version = "=3.9.0", features = ["server"] }
 uuid = { version = "1.28", features = ["v4"] }
 base64 = "0.23"
+ring = "0.17"
 # Pinned to what `extensions/web/admin/catalog` uses for the share-token HMAC, so the
 # contract suite's expired-token forgery signs with the same primitive.
 sha2 = "0.11"

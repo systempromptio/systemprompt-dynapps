@@ -25,6 +25,7 @@ members = [
     "extensions/dynwork-relay",
     "extensions/dynwork-routines",
     "extensions/dynwork-chats",
+    "extensions/notices",
     "extensions/dynbrain",
 ]
 # The test workspace under tests/ is a separate workspace so it never compiles
@@ -82,6 +83,7 @@ systemprompt-secrets-onepassword = { path = "extensions/secrets/onepassword" }
 dynwork-relay = { path = "extensions/dynwork-relay" }
 dynwork-routines = { path = "extensions/dynwork-routines" }
 dynwork-chats = { path = "extensions/dynwork-chats" }
+dynapps-notices = { path = "extensions/notices" }
 dynbrain = { path = "extensions/dynbrain" }
 serde_jcs = "0.1"
 
@@ -139,6 +141,9 @@ hex = "0.4"
 # RS256 signing for the Salesforce RFC 7523 JWT-bearer assertion.
 jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 base64 = "0.22"
+# Ed25519 verification and the constant-time compare, from the crypto provider
+# rustls already uses here; no second curve implementation enters the tree.
+ring = "0.17"
 # Holds the 1Password service-account / Connect token; wiped on drop.
 zeroize = "1"
 
@@ -284,6 +289,8 @@ systemprompt-web-extension = { workspace = true }
 dynwork-relay = { workspace = true }
 # DynWork cloud chats; linked for its `register_extension!` entry.
 dynwork-chats = { workspace = true }
+# The inbound notices gate; linked for its `register_extension!` entry.
+dynapps-notices = { workspace = true }
 # The Brain's native store; linked for its `register_extension!` entry.
 dynbrain = { workspace = true }
 

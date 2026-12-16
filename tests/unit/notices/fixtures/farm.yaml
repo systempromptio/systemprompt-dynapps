@@ -1,0 +1,75 @@
+# The Dynapps Agent Farm as the first source: the declaration the instance
+# carries once the farm signs (its public key replaces the test key).
+notices:
+  sources:
+    # The Dynapps Agent Farm: the final notice, the question and the message of
+    # a task, in its signed `json` format. It signs `<timestamp>.<body>` with its
+    # own Ed25519 key and publishes the public key at
+    # `GET /farm/api/v1/notify-key` (the `x` of the JWK goes here). Rotating is
+    # adding the new key here first, deploying, then letting the farm rotate.
+    # The task's owner is the recipient: the farm puts it in `owner_email`.
+    farm:
+      description: Dynapps Agent Farm (Cloud tasks)
+      auth:
+        kind: ed25519
+        signature_header: X-Agent-Farm-Signature-Ed25519
+        timestamp_header: X-Agent-Farm-Timestamp
+        # Test key: the public half of the seed [7; 32].
+        public_keys: [6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw]
+        max_age_secs: 300
+      limits:
+        max_body_bytes: 16384
+        max_per_minute: 600
+        # The farm retries for about 15 minutes; two days outlasts it by far.
+        remember_hours: 48
+      channels:
+        task-failed:
+          when: {event: final, state: failed}
+          kind: farm.task.failed
+          area: routines
+          attention: human
+          fields: &farm_final
+            task_id: {from: /task_id, required: true}
+            owner: {from: /owner_email, required: true}
+            name: {from: /name}
+            state: {from: /state, required: true}
+            reason: {from: /failure_reason, max_chars: 200}
+            summary: {from: /summary, max_chars: 500}
+            schedule_id: {from: /schedule_id}
+          recipient: {field: owner}
+          subjects: &farm_subjects
+            - {kind: run, id: "{task_id}"}
+            - {kind: routine, id: "{schedule_id}"}
+          key: "{task_id}:final"
+          title: "{name} failed"
+          body: "{reason}"
+        task-waiting:
+          when: {event: question}
+          kind: farm.task.waiting
+          area: routines
+          attention: human
+          fields:
+            task_id: {from: /task_id, required: true}
+            owner: {from: /owner_email, required: true}
+            name: {from: /name}
+            seq: {from: /seq, required: true}
+            question: {from: /question, max_chars: 500}
+            schedule_id: {from: /schedule_id}
+          recipient: {field: owner}
+          subjects: *farm_subjects
+          key: "{task_id}:question:{seq}"
+          title: "{name} is waiting for your answer"
+          body: "{question}"
+        # Every other final state (succeeded, cancelled, expired) is this one:
+        # `when` holds for any `final`, and `task-failed` sorts before it.
+        task-finished:
+          when: {event: final}
+          kind: farm.task.finished
+          area: routines
+          attention: agent
+          fields: *farm_final
+          recipient: {field: owner}
+          subjects: *farm_subjects
+          key: "{task_id}:final"
+          title: "{name} finished ({state})"
+          body: "{summary}"

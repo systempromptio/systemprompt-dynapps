@@ -1,0 +1,35 @@
+# A second source, declared and never coded: gitlab.dynapps.be telling the
+# author of a pipeline that it failed. A project webhook ("Pipeline events")
+# sends its secret in `X-Gitlab-Token`, the kind in `X-Gitlab-Event`, and a
+# body whose fields are nested; none of that needs a line of Rust.
+notices:
+  sources:
+    gitlab:
+      description: gitlab.dynapps.be project webhooks
+      auth:
+        kind: header_secret
+        header: X-Gitlab-Token
+        secret: gitlab_notices_hook
+      limits:
+        max_body_bytes: 262144
+        max_per_minute: 300
+        # GitLab retries a failed delivery a few times within the hour.
+        remember_hours: 24
+      channels:
+        pipeline-failed:
+          when_header: {X-Gitlab-Event: Pipeline Hook}
+          when: {object_kind: pipeline, /object_attributes/status: failed}
+          kind: task.pipeline.failed
+          area: routines
+          attention: human
+          fields:
+            pipeline_id: {from: /object_attributes/id, required: true}
+            status: {from: /object_attributes/status, required: true}
+            ref: {from: /object_attributes/ref}
+            project: {from: /project/path_with_namespace}
+            author: {from: /user/email, required: true}
+          recipient: {field: author}
+          subjects:
+            - {kind: run, id: "gitlab-{pipeline_id}"}
+          key: "{pipeline_id}:{status}"
+          title: "{project}: pipeline on {ref} {status}"
