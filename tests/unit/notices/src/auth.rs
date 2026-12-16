@@ -66,7 +66,7 @@ fn a_key_the_source_does_not_declare_is_refused() {
 
 #[test]
 fn a_replayed_or_future_timestamp_is_refused_whatever_it_signs() {
-    for skew in [-301_i64, 301] {
+    for skew in [-301i64, 301] {
         let stamp = (NOW + skew).to_string();
         let headers = farm_headers(&sign(&farm_key(), &stamp, BODY), &stamp);
         assert_eq!(farm_verdict(&headers, BODY), Err(Rejected::StaleTimestamp));
