@@ -62,11 +62,10 @@ impl NoticesConfig {
             object.remove(MOUNT_KEY);
         }
         let file: ConfigFile = if document.get(CONFIG_PREFIX).is_some() {
-            serde_json::from_value(document).map_err(|error| ConfigError::parse(&error))?
+            serde_json::from_value(document)?
         } else {
             ConfigFile {
-                notices: serde_json::from_value(document)
-                    .map_err(|error| ConfigError::parse(&error))?,
+                notices: serde_json::from_value(document)?,
             }
         };
         let parsed = file.notices;
@@ -75,8 +74,7 @@ impl NoticesConfig {
     }
 
     pub fn parse(text: &str) -> Result<Self, ConfigError> {
-        let parsed: Option<ConfigFile> =
-            serde_yaml::from_str(text).map_err(|error| ConfigError::Parse(error.to_string()))?;
+        let parsed: Option<ConfigFile> = serde_yaml::from_str(text)?;
         let config = parsed.unwrap_or_default().notices;
         validate::check(&config)?;
         Ok(config)
@@ -91,7 +89,7 @@ impl NoticesConfig {
             Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Self::default()),
             Err(error) => Err(ConfigError::Read {
                 path: path.display().to_string(),
-                reason: error.to_string(),
+                cause: error,
             }),
         }
     }

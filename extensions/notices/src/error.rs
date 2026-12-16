@@ -30,7 +30,9 @@ pub enum GateError {
     #[error("no channel of this source takes this body")]
     NoChannel,
     #[error("the body does not carry what this notice needs: {0}")]
-    Unusable(String),
+    Unusable(#[from] crate::gate::ProjectError),
+    #[error("the recipient field carries no address")]
+    NoAddress,
     #[error("this instance cannot record a notice right now")]
     Unavailable,
     #[error("the notice could not be recorded")]
@@ -44,7 +46,9 @@ impl GateError {
             Self::Unauthorised => StatusCode::UNAUTHORIZED,
             Self::TooLarge => StatusCode::PAYLOAD_TOO_LARGE,
             Self::TooFast => StatusCode::TOO_MANY_REQUESTS,
-            Self::NotJson | Self::NoChannel | Self::Unusable(_) => StatusCode::UNPROCESSABLE_ENTITY,
+            Self::NotJson | Self::NoChannel | Self::Unusable(_) | Self::NoAddress => {
+                StatusCode::UNPROCESSABLE_ENTITY
+            },
             Self::Unavailable => StatusCode::SERVICE_UNAVAILABLE,
             Self::Internal => StatusCode::INTERNAL_SERVER_ERROR,
         }
@@ -58,7 +62,7 @@ impl GateError {
             Self::TooFast => "too_fast",
             Self::NotJson => "not_json",
             Self::NoChannel => "no_channel",
-            Self::Unusable(_) => "unusable_body",
+            Self::Unusable(_) | Self::NoAddress => "unusable_body",
             Self::Unavailable => "unavailable",
             Self::Internal => "internal",
         }

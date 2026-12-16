@@ -137,7 +137,7 @@ async fn receive(state: &NoticesState, request: Request) -> Result<Accepted, Gat
             %error,
             "inbound notices: body refused"
         );
-        GateError::Unusable(error.to_string())
+        GateError::Unusable(error)
     })?;
     let key = format!(
         "{source_name}/{channel_name}/{}",
@@ -181,10 +181,7 @@ fn believe(
 
 async fn whom(state: &NoticesState, arriving: &Arriving<'_>) -> Result<Option<UserId>, GateError> {
     let field = &arriving.channel.recipient.field;
-    let address = arriving
-        .projected
-        .get(field)
-        .ok_or_else(|| GateError::Unusable("the recipient field carries no address".to_owned()))?;
+    let address = arriving.projected.get(field).ok_or(GateError::NoAddress)?;
     let found = recipient::by_email(&state.users, address)
         .await
         .map_err(|error| {

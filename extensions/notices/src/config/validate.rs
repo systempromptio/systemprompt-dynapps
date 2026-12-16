@@ -22,10 +22,16 @@ const AREAS: &[(&str, &[&str])] = &[
 /// Where a declaration cannot work.
 #[derive(Debug, thiserror::Error)]
 pub enum ConfigError {
-    #[error("the notices block does not parse: {0}")]
-    Parse(String),
-    #[error("{path} could not be read: {reason}")]
-    Read { path: String, reason: String },
+    #[error("the notices block does not parse")]
+    Json(#[from] serde_json::Error),
+    #[error("the notices file does not parse")]
+    Yaml(#[from] serde_yaml::Error),
+    #[error("{path} could not be read")]
+    Read {
+        path: String,
+        #[source]
+        cause: std::io::Error,
+    },
     #[error("source {source_name:?} is not a usable name: lowercase letters, digits, '-' and '_'")]
     SourceName { source_name: String },
     #[error("channel {channel:?} of source {source_name:?} is not a usable name")]
@@ -91,12 +97,6 @@ pub enum ConfigError {
         channel: String,
         kind: String,
     },
-}
-
-impl ConfigError {
-    pub(super) fn parse(error: &serde_json::Error) -> Self {
-        Self::Parse(error.to_string())
-    }
 }
 
 fn is_name(value: &str) -> bool {
