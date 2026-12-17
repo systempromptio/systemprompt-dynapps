@@ -90,8 +90,19 @@ fn odoo_false_and_naive_timestamps_are_read_as_the_source_declares() {
         projected.text("created_at"),
         Some("2026-12-17T09:41:02Z".to_owned())
     );
-    let honest = project(channel, &Normalise::default(), &odoo_ticket()).unwrap();
-    assert_eq!(honest.text("user_id"), Some("false".to_owned()));
+    // Without the source saying so, Odoo's `False` in an integer field is refused,
+    // not read as anything: that is why the Odoo source declares
+    // `false_is_null`.
+    assert_eq!(
+        project(channel, &Normalise::default(), &odoo_ticket()).unwrap_err(),
+        ProjectError::NotType {
+            field: "user_id".to_owned(),
+            expected: "integer"
+        }
+    );
+    let mut assigned = odoo_ticket();
+    assigned["user_id"] = json!(55);
+    let honest = project(channel, &Normalise::default(), &assigned).unwrap();
     assert_eq!(
         honest.text("created_at"),
         Some("2026-12-17 09:41:02".to_owned()),

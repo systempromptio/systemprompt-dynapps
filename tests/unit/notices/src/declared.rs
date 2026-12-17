@@ -85,9 +85,10 @@ fn the_input_schema_is_the_filters_one_value_or_a_list() {
     let schema = input_schema(&source.channels["ticket-created"]);
     assert_eq!(schema["additionalProperties"], json!(false));
     let properties = schema["properties"].as_object().unwrap();
+    // In the order `filters` declares them.
     assert_eq!(
         properties.keys().collect::<Vec<_>>(),
-        ["priority", "stage_id", "team_id"]
+        ["team_id", "stage_id", "priority"]
     );
     assert_eq!(properties["team_id"]["type"], json!(["integer", "array"]));
     assert_eq!(properties["team_id"]["items"], json!({"type": "integer"}));
