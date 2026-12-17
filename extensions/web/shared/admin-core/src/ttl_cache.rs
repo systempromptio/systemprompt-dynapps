@@ -28,7 +28,8 @@ impl Generation {
         self.0.fetch_add(1, Ordering::Relaxed);
     }
 
-    fn current(&self) -> u64 {
+    #[must_use]
+    pub(crate) fn current(&self) -> u64 {
         self.0.load(Ordering::Relaxed)
     }
 }

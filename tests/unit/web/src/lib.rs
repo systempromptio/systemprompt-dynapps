@@ -204,6 +204,8 @@ mod shared_ids;
 #[cfg(test)]
 mod short_id_display;
 #[cfg(test)]
+mod single_flight;
+#[cfg(test)]
 mod site_assets;
 #[cfg(test)]
 mod site_config_loader;
