@@ -47,7 +47,7 @@ use std::sync::{Mutex, OnceLock};
 
 use sqlx::PgPool;
 
-pub use caches::{AuthzCaches, EntityGrant};
+pub use caches::{AuthzCaches, EntityGrant, SubjectSnapshot};
 
 /// Why an authorization read could not be answered from this database.
 #[derive(Debug, thiserror::Error)]

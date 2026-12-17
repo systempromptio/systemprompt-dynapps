@@ -11,9 +11,9 @@
 //!
 //! Rules and entity, parent chains and roles are cached for 30 s in the
 //! database's [`systemprompt_web_admin_core::authz::AuthzCaches`]; subject
-//! attributes are cached by their providers on the same generation. An
-//! access-control sync apply or a console rule edit drops every entry on the
-//! replica that made it.
+//! attributes are cached by their providers on the same generation; concurrent
+//! misses share one load. A sync apply or a console rule edit drops every
+//! entry on the replica that made it.
 //!
 //! Subject attributes and roles are looked up rather than read off the
 //! request, so a group change or a revocation binds within one cache window,
@@ -32,7 +32,7 @@ use systemprompt::governance::authz::{
     DenyReason, EntityKind, EntityRef, ParentChainIndex, ResolveBase, SubjectAttributes,
 };
 use systemprompt::identifiers::{ModelId, ProviderId, UserId};
-use systemprompt_web_admin_core::authz::caches;
+use systemprompt_web_admin_core::authz::{SubjectSnapshot, caches};
 use systemprompt_web_admin_core::repositories::principal::identity::find_identity_envelope;
 
 pub(crate) use audit::POLICY_NAME;
@@ -145,15 +145,54 @@ async fn read_subject(
     services: &systemprompt_web_admin_core::extension_services::ExtensionServices,
     req: &AuthzRequest,
 ) -> Result<Subject, Unavailable> {
+    let shared = caches(pool);
+    let epoch = shared.epoch();
+    let kind = req.entity.kind();
     let id = req.entity.id_str();
-    let grant = entity_grant(pool, req.entity.kind(), id)
+    let grant = shared
+        .entity_grant_loads
+        .run(
+            (epoch, kind.as_str().to_owned(), id.to_owned()),
+            move || async move {
+                entity_grant(pool, kind, id)
+                    .await
+                    .inspect_err(|error| {
+                        tracing::error!(%error, %id, "authorization_unavailable: entity rules");
+                    })
+                    .ok()
+            },
+        )
         .await
-        .map_err(|error| {
-            tracing::error!(%error, %id, "authorization_unavailable: entity rules");
-            Unavailable
-        })?;
+        .ok_or(Unavailable)?;
     let folder_ancestors = folder_ancestors(pool, req).await?;
-    let chains = parent_chains(pool, services).await?;
+    let chains = shared
+        .parent_chain_loads
+        .run(epoch, move || async move {
+            parent_chains(pool, services).await.ok()
+        })
+        .await
+        .ok_or(Unavailable)?;
+    let (attributes, roles) = shared
+        .subject_loads
+        .run((epoch, req.user_id.clone()), move || async move {
+            subject_snapshot(pool, services, req).await.ok()
+        })
+        .await
+        .ok_or(Unavailable)?;
+    Ok(Subject {
+        grant,
+        folder_ancestors,
+        chains,
+        attributes,
+        roles,
+    })
+}
+
+async fn subject_snapshot(
+    pool: &Arc<PgPool>,
+    services: &systemprompt_web_admin_core::extension_services::ExtensionServices,
+    req: &AuthzRequest,
+) -> Result<SubjectSnapshot, Unavailable> {
     let attributes = (services).subject_attributes(&req.user_id)
         .await
         .map_err(|error| {
@@ -164,13 +203,7 @@ async fn read_subject(
         tracing::warn!(%error, user_id = %req.user_id, "authorization_unavailable: identity");
         Unavailable
     })?;
-    Ok(Subject {
-        grant,
-        folder_ancestors,
-        chains,
-        attributes,
-        roles,
-    })
+    Ok((attributes, roles))
 }
 
 fn deny(reason: DenyReason) -> AuthzDecision {

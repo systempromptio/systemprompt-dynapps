@@ -14,7 +14,7 @@ use systemprompt_web_admin_core::repositories::conversations::rows::{
 
 use crate::fixtures::{
     EventSpec, RequestSpec, insert_event, insert_request, insert_user, new_context_id,
-    project_scope, set_project, unclaimed_email, unique,
+    project_scope, refresh_conversation_facts, set_project, unclaimed_email, unique,
 };
 use crate::tempdb::TempDb;
 
@@ -35,6 +35,7 @@ async fn list_conversations_reports_a_contexts_rollup() {
         ..ConversationFilter::default()
     };
 
+    refresh_conversation_facts(&db.pool).await;
     let rows = list_conversations_paged(&db.pool, &filter, first_page())
         .await
         .expect("query succeeds")
@@ -79,6 +80,7 @@ async fn list_conversations_filters_to_one_user() {
         ..ConversationFilter::default()
     };
 
+    refresh_conversation_facts(&db.pool).await;
     let rows = list_conversations_paged(&db.pool, &filter, first_page())
         .await
         .expect("query succeeds")
@@ -110,6 +112,7 @@ async fn list_conversations_counts_failed_requests_as_errors() {
         ..ConversationFilter::default()
     };
 
+    refresh_conversation_facts(&db.pool).await;
     let rows = list_conversations_paged(&db.pool, &filter, first_page())
         .await
         .expect("query succeeds")
@@ -152,6 +155,7 @@ async fn get_conversation_totals_sums_only_the_filtered_user() {
         ..ConversationFilter::default()
     };
 
+    refresh_conversation_facts(&db.pool).await;
     let totals = get_conversation_totals(&db.pool, &filter)
         .await
         .expect("query succeeds");
@@ -292,6 +296,7 @@ async fn context_ids_round_trip_through_the_typed_identifier() {
         ..ConversationFilter::default()
     };
 
+    refresh_conversation_facts(&db.pool).await;
     let rows = list_conversations_paged(&db.pool, &filter, first_page())
         .await
         .expect("query succeeds")
@@ -327,6 +332,7 @@ async fn list_conversations_filters_by_project() {
         ..ConversationFilter::default()
     };
 
+    refresh_conversation_facts(&db.pool).await;
     let rows = list_conversations_paged(&db.pool, &filter, first_page())
         .await
         .expect("query succeeds")

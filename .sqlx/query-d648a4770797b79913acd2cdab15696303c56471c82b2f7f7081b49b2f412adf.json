@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT\n            COALESCE(model, 'unrouted') AS \"model!\",\n            COUNT(DISTINCT context_id)::bigint AS \"conversations!\",\n            COUNT(*)::bigint AS \"ai_requests!\"\n          FROM conversation_requests\n          WHERE user_id = $1\n            AND effective_kind = 'turn'\n            AND created_at >= NOW() - make_interval(days => $2)\n          GROUP BY COALESCE(model, 'unrouted')\n          ORDER BY COUNT(*) DESC\n          LIMIT 5",
+  "query": "SELECT\n            COALESCE(f.model, 'unrouted') AS \"model!\",\n            COUNT(*)::bigint AS \"conversations!\",\n            COALESCE(SUM(f.turn_count), 0)::bigint AS \"ai_requests!\"\n          FROM conversation_facts f\n          WHERE f.user_id = $1\n            AND f.turn_count > 0\n            AND f.last_at >= NOW() - make_interval(days => $2)\n          GROUP BY COALESCE(f.model, 'unrouted')\n          ORDER BY SUM(f.turn_count) DESC, COALESCE(f.model, 'unrouted')\n          LIMIT 5",
   "describe": {
     "columns": [
       {
@@ -34,5 +34,5 @@
       null
     ]
   },
-  "hash": "289b2c609e6e1d2bed0573404050263cd9fa08a299e17efae851080a17099850"
+  "hash": "d648a4770797b79913acd2cdab15696303c56471c82b2f7f7081b49b2f412adf"
 }

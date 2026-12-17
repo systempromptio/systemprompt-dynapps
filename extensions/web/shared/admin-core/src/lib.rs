@@ -21,6 +21,7 @@ pub mod middleware;
 pub mod numeric;
 pub mod repositories;
 pub mod request;
+pub mod single_flight;
 pub mod ssr;
 pub mod state;
 pub mod templates;

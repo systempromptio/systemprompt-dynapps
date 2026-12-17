@@ -1,0 +1,116 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT\n            f.context_id            AS \"context_id!: ContextId\",\n            uc.name                 AS \"context_name?\",\n            conversation_list_title(f.context_id, f.client_session_id, a.title) AS \"title!\",\n            f.last_at               AS \"last_at!\",\n            (f.turn_count + f.side_call_count)::bigint AS \"ai_requests!\",\n            f.turn_count            AS \"turn_count!\",\n            f.side_call_count       AS \"side_call_count!\",\n            f.cost_microdollars     AS \"cost_microdollars!\",\n            f.model                 AS \"model?\"\n          FROM conversation_facts f\n          LEFT JOIN user_contexts uc ON uc.context_id = f.context_id\n          LEFT JOIN conversation_analyses a ON a.context_id = f.context_id\n          WHERE f.user_id = $1\n            AND f.turn_count > 0\n            AND f.last_at >= NOW() - make_interval(days => $2)\n          ORDER BY f.last_at DESC, f.context_id\n          LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "context_id!: ContextId",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "conversation_facts",
+            "name": "context_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "context_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "user_contexts",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "title!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "last_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "conversation_facts",
+            "name": "last_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "ai_requests!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "turn_count!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "conversation_facts",
+            "name": "turn_count"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "side_call_count!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "conversation_facts",
+            "name": "side_call_count"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "cost_microdollars!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "conversation_facts",
+            "name": "cost_microdollars"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "model?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "conversation_facts",
+            "name": "model"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      null,
+      false,
+      null,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "39becd9ad6bf415e733e5ed00a4626158dacbe05caec39ae2ab1baa6a39b1cdb"
+}

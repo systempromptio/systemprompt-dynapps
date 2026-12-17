@@ -168,6 +168,14 @@ CREATE TABLE IF NOT EXISTS conversation_rollup_state (
 -- (27_), so a turn here is a turn everywhere; the group and project are the
 -- ones stamped on the latest request, so a conversation stays filed where it
 -- was made.
+--
+-- Tool executions and governance decisions attach to a conversation in two
+-- disjoint ways: by their own context id, or — when that context is not one
+-- being rebuilt — through the harness session's request window. Each way is
+-- its own index-bounded branch (`context_id = ANY` and `session_id`/`trace_id
+-- = ANY`), so a batch reads only the rows of the sessions it rebuilds instead
+-- of scanning both tables whole; the second branch excludes the first's rows,
+-- so nothing is counted twice.
 CREATE OR REPLACE FUNCTION refresh_conversation_facts(context_ids TEXT[])
 RETURNS BIGINT LANGUAGE plpgsql AS $$
 DECLARE written BIGINT; stamp TIMESTAMPTZ := clock_timestamp();
@@ -262,20 +270,24 @@ BEGIN
                COUNT(*) FILTER (WHERE o.artifact_kind = 'file')::bigint AS artifact_files,
                COUNT(*) FILTER (WHERE o.artifact_kind IN ('ui', 'card', 'body'))::bigint AS artifact_cards
         FROM (
-            SELECT CASE WHEN EXISTS (SELECT 1 FROM agg a WHERE a.context_id = t.execution_context_id)
-                        THEN t.execution_context_id ELSE w.context_id END AS context_id,
-                   t.execution_status, t.artifact_kind
+            SELECT t.execution_context_id AS context_id, t.execution_status, t.artifact_kind
             FROM tool_activity t
-            LEFT JOIN LATERAL (
+            WHERE t.mcp_execution_id = ANY(ARRAY(
+                    SELECT e.mcp_execution_id FROM mcp_tool_executions e
+                    WHERE e.context_id = ANY(ARRAY(SELECT a.context_id FROM agg a))))
+            UNION ALL
+            SELECT w.context_id, t.execution_status, t.artifact_kind
+            FROM tool_activity t
+            JOIN LATERAL (
                 SELECT x.context_id FROM windows x
-                WHERE NOT EXISTS (SELECT 1 FROM agg a WHERE a.context_id = t.execution_context_id)
-                  AND x.client_session_id = t.execution_trace_id
+                WHERE x.client_session_id = t.execution_trace_id
                 ORDER BY (COALESCE(t.executed_at, t.occurred_at) BETWEEN x.opened_at AND x.closed_at) DESC,
                          abs(EXTRACT(EPOCH FROM COALESCE(t.executed_at, t.occurred_at) - x.opened_at)), x.opened_at, x.context_id
                 LIMIT 1) w ON TRUE
-            WHERE t.mcp_execution_id IS NOT NULL
-              AND (EXISTS (SELECT 1 FROM agg a WHERE a.context_id = t.execution_context_id)
-                   OR w.context_id IS NOT NULL)
+            WHERE t.mcp_execution_id = ANY(ARRAY(
+                    SELECT e.mcp_execution_id FROM mcp_tool_executions e
+                    WHERE e.trace_id = ANY(ARRAY(SELECT s.client_session_id FROM sessions s))
+                      AND NOT EXISTS (SELECT 1 FROM agg a WHERE a.context_id = e.context_id)))
         ) o
         WHERE EXISTS (SELECT 1 FROM agg a WHERE a.context_id = o.context_id)
         GROUP BY o.context_id
@@ -285,18 +297,20 @@ BEGIN
                COUNT(*) FILTER (WHERE o.decision = 'warn')::bigint AS warn,
                COUNT(*) FILTER (WHERE o.decision = 'deny')::bigint AS deny
         FROM (
-            SELECT CASE WHEN EXISTS (SELECT 1 FROM agg a WHERE a.context_id = g.context_id)
-                        THEN g.context_id ELSE w.context_id END AS context_id, g.decision
+            SELECT g.context_id, g.decision
             FROM governance_decisions g
-            LEFT JOIN LATERAL (
+            WHERE g.context_id = ANY(ARRAY(SELECT a.context_id FROM agg a))
+            UNION ALL
+            SELECT w.context_id, g.decision
+            FROM governance_decisions g
+            JOIN LATERAL (
                 SELECT x.context_id FROM windows x
-                WHERE NOT EXISTS (SELECT 1 FROM agg a WHERE a.context_id = g.context_id)
-                  AND x.client_session_id = g.session_id
+                WHERE x.client_session_id = g.session_id
                 ORDER BY (g.created_at BETWEEN x.opened_at AND x.closed_at) DESC,
                          abs(EXTRACT(EPOCH FROM g.created_at - x.opened_at)), x.opened_at, x.context_id
                 LIMIT 1) w ON TRUE
-            WHERE EXISTS (SELECT 1 FROM agg a WHERE a.context_id = g.context_id)
-               OR w.context_id IS NOT NULL
+            WHERE g.session_id = ANY(ARRAY(SELECT s.client_session_id FROM sessions s))
+              AND NOT EXISTS (SELECT 1 FROM agg a WHERE a.context_id = g.context_id)
         ) o
         WHERE EXISTS (SELECT 1 FROM agg a WHERE a.context_id = o.context_id)
         GROUP BY o.context_id
