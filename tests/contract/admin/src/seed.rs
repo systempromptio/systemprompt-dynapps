@@ -222,6 +222,16 @@ pub(crate) async fn insert_rejected_request(pool: &PgPool, spec: &RequestSpec<'_
     .expect("insert rejected ai_request");
 }
 
+// The conversation lists read the `conversation_facts` rollup, which the
+// `conversation_rollup` job keeps current in production; a case rebuilds it
+// after seeding, as that job would.
+pub(crate) async fn refresh_conversation_facts(pool: &PgPool) {
+    sqlx::query("SELECT refresh_conversation_facts(NULL)")
+        .execute(pool)
+        .await
+        .expect("roll up conversation facts");
+}
+
 pub(crate) struct DecisionSpec<'a> {
     pub id: String,
     pub user_id: &'a UserId,

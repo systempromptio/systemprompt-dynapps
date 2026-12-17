@@ -1,6 +1,7 @@
 //! Pagination and scope invariants while sharing conversation aggregation.
 use crate::fixtures::{
-    RequestSpec, insert_request, insert_user, new_context_id, unclaimed_email, unique,
+    RequestSpec, insert_request, insert_user, new_context_id, refresh_conversation_facts,
+    unclaimed_email, unique,
 };
 use crate::tempdb::TempDb;
 use chrono::{Duration, Utc};
@@ -46,6 +47,7 @@ async fn user_pages_have_three_previews_and_stable_complete_totals() {
         sort: ConversationSort::Cost,
         ..Default::default()
     };
+    refresh_conversation_facts(&db.pool).await;
     let first = load_conversation_page(&db.pool, &filter, page, ConversationPageMode::Users)
         .await
         .unwrap();
@@ -145,6 +147,7 @@ async fn recent_contexts_keep_old_turns_and_latest_owner_scope() {
         since: Some(Utc::now() - Duration::days(30)),
         ..Default::default()
     };
+    refresh_conversation_facts(&db.pool).await;
     let result = load_conversation_page(
         &db.pool,
         &filter,

@@ -1,12 +1,13 @@
 //! Conversation rows — the one repository behind `/admin/contexts`,
 //! `/admin/sessions`, the user detail Usage tab, and the profile pane.
 //!
-//! A conversation is a context; the SQL views `conversation_requests` and
-//! `conversation_rollups` (schema `27_conversation_requests.sql`) classify each
-//! gateway request as a turn or a side call and roll them up per context, so
-//! every page reads the same row and every number above a table describes the
-//! rows inside it. Filtering, paging, and sorting are bound parameters chosen
-//! by `CASE` arms, never interpolated text.
+//! A conversation is a context, and its row is the `conversation_facts`
+//! rollup (schema `45_conversation_facts.sql`), which the `conversation_rollup`
+//! job folds from the request log with the turn and side-call classification
+//! of `conversation_requests`. Every page reads the same row and every number
+//! above a table describes the rows inside it, without aggregating the request
+//! log on load. Filtering, paging, and sorting are bound parameters chosen by
+//! `CASE` arms, never interpolated text.
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};

@@ -100,6 +100,7 @@ async fn seed_trail(pool: &PgPool) -> Trail {
     seed::insert_summary(pool, &session_id, &user_id, "Contract session").await;
     seed::insert_event(pool, &user_id, &session_id, "Read").await;
     seed::insert_event(pool, &user_id, &session_id, "Bash").await;
+    seed::refresh_conversation_facts(pool).await;
 
     Trail {
         user_id,

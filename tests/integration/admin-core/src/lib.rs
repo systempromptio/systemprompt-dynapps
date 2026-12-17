@@ -50,6 +50,8 @@ mod conversation_facts_list;
 #[cfg(test)]
 mod conversation_native_sessions;
 #[cfg(test)]
+mod conversation_rows_facts;
+#[cfg(test)]
 #[cfg(test)]
 mod dashboard_counters;
 #[cfg(test)]

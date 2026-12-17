@@ -16,6 +16,7 @@ async fn contexts_defaults_to_thirty_days_and_all_time_preserves_old_conversatio
     sqlx::query("INSERT INTO ai_requests(id,request_id,user_id,context_id,provider,model,actor_kind,actor_id,status,created_at)
         SELECT 'window-request-'||n,'window-request-'||n,$1,'window-context','anthropic','test-model','user',$1,'completed',NOW()-INTERVAL '60 days'
         FROM generate_series(1,2) n").bind(user.as_str()).execute(&*db.pool).await.unwrap();
+    seed::refresh_conversation_facts(&db.pool).await;
     let app = App::new(&db.pool, credentials);
     for path in [
         "/admin/contexts",
