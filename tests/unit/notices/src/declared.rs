@@ -13,7 +13,10 @@ use serde_json::{Map, Value, json};
 use crate::support::{farm, farm_final, odoo, odoo_ticket};
 
 fn arguments(value: Value) -> Map<String, Value> {
-    value.as_object().cloned().expect("an object")
+    match value {
+        Value::Object(map) => map,
+        other => panic!("arguments are an object, not {other}"),
+    }
 }
 
 #[test]

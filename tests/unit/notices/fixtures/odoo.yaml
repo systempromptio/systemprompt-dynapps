@@ -32,8 +32,8 @@ notices:
             team_id: {from: /team_id, type: integer, description: The helpdesk team's id.}
             stage_id: {from: /stage_id, type: integer, description: The stage's id.}
             partner_id: {from: /partner_id, type: integer, description: The customer's id.}
-            user_id: {from: /user_id, type: integer, description: The assignee's id, when there is one.}
-            priority: {from: /priority, description: The priority, as Odoo spells it.}
+            user_id: {from: /user_id, type: integer, description: "The assignee's id, when there is one."}
+            priority: {from: /priority, description: "The priority, as Odoo spells it."}
             created_at: {from: /create_date, type: datetime, description: When the ticket was created (UTC).}
           # "Something was born": a re-delivery or a reconciliation pass can
           # never make a second event of it.
