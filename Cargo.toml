@@ -112,7 +112,7 @@ shell-words = "1.1"
 # HTTP/API
 axum = "0.8"
 reqwest = { version = "0.13", default-features = false, features = ["json", "stream", "rustls"] }
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging", "tls12"] }
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std", "logging", "tls12"] }
 tower = { version = "0.5", features = ["util"] }
 tower-http = { version = "0.7", features = ["cors", "trace", "fs", "normalize-path"] }
 
