@@ -52,13 +52,13 @@ impl std::fmt::Debug for Publisher {
         formatter
             .debug_struct("Publisher")
             .field("server", &self.server)
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 
 impl Publisher {
     #[must_use]
-    pub fn new(publisher: McpEventPublisher, server: McpServerId) -> Self {
+    pub const fn new(publisher: McpEventPublisher, server: McpServerId) -> Self {
         Self { publisher, server }
     }
 
@@ -75,8 +75,7 @@ impl Publisher {
         data: Map<String, Value>,
     ) -> Result<(), PublishError> {
         let size = serde_json::to_vec(&Value::Object(data.clone()))
-            .map(|bytes| bytes.len())
-            .unwrap_or(usize::MAX);
+            .map_or(usize::MAX, |bytes| bytes.len());
         if size > MAX_PAYLOAD_BYTES {
             return Err(PublishError::TooLarge { size });
         }

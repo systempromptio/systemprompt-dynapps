@@ -104,9 +104,7 @@ impl NoticesState {
 }
 
 fn publisher_of(ctx: &dyn ExtensionContext, config: &NoticesConfig) -> Option<Publisher> {
-    if config.events().next().is_none() {
-        return None;
-    }
+    config.events().next()?;
     let repository = match ctx.dependencies().get::<McpEventRepository>() {
         Ok(repository) => repository.clone(),
         Err(error) => {

@@ -24,7 +24,7 @@
 //! A channel may also, or instead, publish an **event** on the instance's
 //! events server ([`publish`], [`toolset`]), and then the same arriving body
 //! that puts a notice in an inbox can start a scheduled task of the Agent
-//! Farm or of DynWork. The two schemas such an event type needs are generated
+//! Farm or of `DynWork`. The two schemas such an event type needs are generated
 //! from the channel's own `fields` and `filters` ([`config::payload_schema`],
 //! [`config::input_schema`]), so a second event is a file and no code, and a
 //! payload cannot drift from the schema that describes it.

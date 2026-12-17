@@ -171,8 +171,7 @@ pub fn project(
     for (name, field) in &channel.fields {
         let found = body.pointer(&field.from).and_then(|value| {
             let scalar = !value.is_array() && !value.is_object();
-            typed(value, field.field_type, normalise, field.max_chars)
-                .map(|typed| typed.ok_or(scalar))
+            typed(value, field.kind, normalise, field.max_chars).map(|typed| typed.ok_or(scalar))
         });
         match found {
             Some(Ok(value)) => {
@@ -181,7 +180,7 @@ pub fn project(
             Some(Err(true)) => {
                 return Err(ProjectError::NotType {
                     field: name.clone(),
-                    expected: field.field_type.schema_type(),
+                    expected: field.kind.schema_type(),
                 });
             },
             Some(Err(false)) => {

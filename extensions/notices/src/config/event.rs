@@ -12,7 +12,7 @@
 //! Written apart, a schema and a projection diverge one day. Generated from one
 //! declaration, they cannot. It matters because nothing downstream is
 //! forgiving: core checks only an event's size, never its payload against the
-//! type's schema, while DynWork refuses an event type whose schemas it cannot
+//! type's schema, while `DynWork` refuses an event type whose schemas it cannot
 //! compile and drops an event whose data does not decode — so the only place
 //! that check can exist is where the event is published.
 //!
@@ -78,7 +78,7 @@ pub fn payload_schema(channel: &Channel) -> Map<String, Value> {
         let mut property = Map::new();
         property.insert(
             "type".to_owned(),
-            Value::String(field.field_type.schema_type().to_owned()),
+            Value::String(field.kind.schema_type().to_owned()),
         );
         if let Some(description) = &field.description {
             property.insert("description".to_owned(), Value::String(description.clone()));
@@ -109,7 +109,7 @@ pub fn input_schema(channel: &Channel) -> Map<String, Value> {
         let Some(field) = channel.field(name) else {
             continue;
         };
-        let scalar = field.field_type.schema_type();
+        let scalar = field.kind.schema_type();
         let mut property = Map::new();
         property.insert("type".to_owned(), json!([scalar, "array"]));
         property.insert("items".to_owned(), json!({ "type": scalar }));
@@ -167,7 +167,7 @@ pub fn check_filters(channel: &Channel, arguments: &Map<String, Value>) -> Resul
         }
         let field_type = channel
             .field(argument)
-            .map_or(FieldType::String, |field| field.field_type);
+            .map_or(FieldType::String, |field| field.kind);
         let expected = field_type.schema_type();
         match value {
             Value::Array(values) if values.is_empty() => {

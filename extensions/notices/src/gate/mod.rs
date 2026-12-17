@@ -44,7 +44,7 @@ use crate::auth::{self, Presented};
 use crate::config::{Channel, Source};
 use crate::error::{Accepted, GateError};
 use crate::state::NoticesState;
-use outcome::{actor_of, claim_only, publish_event, record, whom};
+use outcome::{claim_only, publish_event, record, whom};
 
 struct Arriving<'a> {
     source_name: &'a str,
@@ -164,8 +164,7 @@ async fn receive(state: &NoticesState, request: Request) -> Result<Accepted, Gat
     let Some(person) = whom(state, &arriving, notice).await? else {
         return Ok(Accepted::NoRecipient);
     };
-    let actor = actor_of(state, source).await;
-    record(state, &arriving, notice, person, actor, now).await
+    record(state, &arriving, notice, person, now).await
 }
 
 fn believe(

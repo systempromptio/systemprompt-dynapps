@@ -17,7 +17,7 @@
 //! What a channel produces is `notice`, `event`, or both. A [`NoticeDecl`]
 //! puts it in a person's inbox here; an [`EventDecl`](super::EventDecl)
 //! publishes it on the instance's events server, where a schedule of the
-//! Agent Farm or a DynWork task can be started by it. Both read the same
+//! Agent Farm or a `DynWork` task can be started by it. Both read the same
 //! projected fields and the same idempotency `key`, so one delivery is one
 //! notice and one event, however often the sender repeats it.
 
@@ -65,7 +65,7 @@ impl FieldType {
 pub struct Field {
     pub from: String,
     #[serde(rename = "type", default)]
-    pub field_type: FieldType,
+    pub kind: FieldType,
     #[serde(default)]
     pub required: bool,
     #[serde(default)]

@@ -40,7 +40,7 @@ pub(super) async fn whom(
     Ok(found)
 }
 
-pub(super) async fn actor_of(state: &NoticesState, source: &Source) -> UserId {
+async fn actor_of(state: &NoticesState, source: &Source) -> UserId {
     let Some(address) = source.actor.as_deref() else {
         return state.system_owner.clone();
     };
@@ -137,13 +137,13 @@ pub(super) async fn record(
     arriving: &Arriving<'_>,
     notice: &NoticeDecl,
     person: UserId,
-    actor: UserId,
     now: DateTime<Utc>,
 ) -> Result<Accepted, GateError> {
     if !state.notifications.is_available() {
         tracing::error!("inbound notices: this instance records no notifications");
         return Err(GateError::Unavailable);
     }
+    let actor = actor_of(state, arriving.source).await;
     let event = event_of(notice, arriving.projected, person, actor, now).map_err(|error| {
         tracing::error!(%error, "inbound notices: declared kind is not a notification kind");
         GateError::Internal
