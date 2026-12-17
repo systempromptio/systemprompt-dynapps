@@ -29,7 +29,11 @@ impl<K, V> Default for SingleFlight<K, V> {
     }
 }
 
-impl<K: Eq + Hash + Clone, V: Clone> SingleFlight<K, V> {
+impl<K, V> SingleFlight<K, V>
+where
+    K: Eq + Hash + Clone + Send + Sync,
+    V: Clone + Send + Sync,
+{
     #[must_use]
     pub fn new() -> Self {
         Self::default()
@@ -43,19 +47,23 @@ impl<K: Eq + Hash + Clone, V: Clone> SingleFlight<K, V> {
     // so dropping the caller that started a load never strands the others.
     pub async fn run<F, Fut>(&self, key: K, load: F) -> V
     where
-        F: FnOnce() -> Fut,
-        Fut: Future<Output = V>,
+        F: FnOnce() -> Fut + Send,
+        Fut: Future<Output = V> + Send,
     {
         let cell = Arc::clone(self.lock().entry(key.clone()).or_default());
         let value = cell.get_or_init(load).await.clone();
+        self.finish(&key, &cell);
+        value
+    }
+
+    fn finish(&self, key: &K, cell: &Arc<OnceCell<V>>) {
         let mut inflight = self.lock();
         if inflight
-            .get(&key)
-            .is_some_and(|current| Arc::ptr_eq(current, &cell))
+            .get(key)
+            .is_some_and(|current| Arc::ptr_eq(current, cell))
         {
-            inflight.remove(&key);
+            inflight.remove(key);
         }
-        value
     }
 
     #[must_use]
