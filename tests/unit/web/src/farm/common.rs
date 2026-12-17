@@ -313,6 +313,23 @@ fn chained(body: &str, cursor: &str) -> Response {
         .into_response()
 }
 
+// The git sources keep `mode`, the reconciler's own, which `list_value`
+// does not carry: it only ever builds `{items, next_cursor}`.
+async fn agent_sources(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
+    task_gate(&s, &uri, &headers).unwrap_or_else(|| {
+        let mut body = list_value(&uri, &["agent_sources.json"]);
+        let all: serde_json::Value =
+            serde_json::from_str(&fixture("agent_sources.json")).unwrap_or_default();
+        body["mode"] = all["mode"].clone();
+        (
+            StatusCode::OK,
+            [("content-type", "application/json")],
+            body.to_string(),
+        )
+            .into_response()
+    })
+}
+
 async fn agents(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
     task_gate(&s, &uri, &headers).unwrap_or_else(|| {
         let mut body = list_value(&uri, &["agents.json", "agents_lab_b.json"]);
@@ -512,6 +529,7 @@ pub(crate) async fn fake_farm(mode: Mode) -> Result<FakeFarm, Box<dyn Error>> {
         .route("/farm/api/v1/whoami", get(whoami))
         .route("/farm/api/v1/tasks", get(tasks))
         .route("/farm/api/v1/agents", get(agents))
+        .route("/farm/api/v1/agents/sources", get(agent_sources))
         .route("/farm/api/v1/agents/{slug}", get(agent))
         .route("/farm/api/v1/agents/{slug}/history", get(agent_history))
         .route("/farm/api/v1/schedules", get(schedules))

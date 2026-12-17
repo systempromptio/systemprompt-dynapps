@@ -290,6 +290,7 @@ fn the_templates_and_script_carry_the_new_name() {
         names,
         [
             "farm-agent.hbs",
+            "farm-agents-git.hbs",
             "farm-agents.hbs",
             "farm-cost.hbs",
             "farm-credentials.hbs",

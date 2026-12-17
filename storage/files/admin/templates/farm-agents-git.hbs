@@ -1,0 +1,103 @@
+{{!--
+  Farm › Agents in git: where each tenant's team agents are declared and how its
+  last sync went (farm-api §7.6.3). Read-only, and there is nothing here that can
+  hold or accept a token: farm-api sends none and the view model has no field for
+  one. Asking for a sync is a write, which this console does not make.
+--}}
+{{#> layout page_title=title page_id=page}}
+    {{#*inline "content"}}
+    {{> components/breadcrumbs crumbs=breadcrumbs}}
+    {{> components/page-header title=title subtitle="The git repositories the Dynapps Farm reads its team agents from, every tenant mixed unless you pick one. Git decides what a read source's agents are; the one read/write source is where the farm commits a saved definition."}}
+
+    <section class="sp-section" aria-label="Agents in git">
+    <p class="sp-u-text-tertiary">Reconciler of this farm: {{> components/badge tone=mode_tone text=mode}}</p>
+
+    {{#if select.has_tenants}}
+    <form method="get" action="{{select.action}}" class="sp-toolbar">
+        <label class="sp-toolbar__count" for="farm-tenant">Tenant</label>
+        <select id="farm-tenant" name="tenant" class="sp-search-input" data-autosubmit>
+            <option value=""{{#if select.all_selected}} selected{{/if}}>All tenants</option>
+            {{#each select.tenants}}<option value="{{slug}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+        <noscript><button type="submit" class="sp-btn sp-btn--sm sp-btn--outline">Show</button></noscript>
+    </form>
+    {{/if}}
+
+    {{#if has_rows}}
+    {{#> components/table caption=count_label}}
+      <thead><tr>
+        <th scope="col">Source</th>
+        <th scope="col">Tenant</th>
+        <th scope="col">Repository</th>
+        <th scope="col">Branch</th>
+        <th scope="col">Folder</th>
+        <th scope="col">Mode</th>
+        <th scope="col">Review</th>
+        <th scope="col">State</th>
+        <th scope="col">Agents</th>
+        <th scope="col">Commit</th>
+        <th scope="col" class="sp-col-date">Last sync</th>
+      </tr></thead>
+      <tbody>
+        {{#each rows}}
+        <tr>
+          <td class="sp-table__cell--primary"><code class="sp-code-inline">{{name}}</code></td>
+          <td>{{tenant}}</td>
+          <td><code class="sp-code-inline">{{repo}}</code></td>
+          <td><code class="sp-code-inline">{{git_ref}}</code></td>
+          <td><code class="sp-code-inline">{{path}}</code></td>
+          <td>{{> components/badge tone=mode_tone text=mode}}</td>
+          <td>{{review}}</td>
+          <td>{{> components/badge tone=state_tone text=state}}</td>
+          <td>{{agents}}</td>
+          <td><code class="sp-code-inline">{{last_commit}}</code></td>
+          <td class="sp-col-date">{{last_sync}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    {{/components/table}}
+
+    {{#each rows}}
+    {{#if error_shown}}
+    <p class="sp-u-text-tertiary"><strong>{{tenant}} / {{name}}</strong>: {{error}}</p>
+    {{/if}}
+    {{/each}}
+
+    {{!-- Why what went wrong is its own block and not a cell: a reason is a sentence,
+          and an admin reading this page has come for exactly this. --}}
+    {{#each rows}}
+    {{#if has_failures}}
+    <section class="sp-section" aria-label="Agents that could not be applied, source {{name}}">
+      <h3 class="sp-section__title">Not applied — {{tenant}} / {{name}}</h3>
+      {{#> components/table caption="Agents of this source the last pass could not apply"}}
+        <thead><tr>
+          <th scope="col">Agent</th>
+          <th scope="col">File</th>
+          <th scope="col">Why</th>
+        </tr></thead>
+        <tbody>
+          {{#each failures}}
+          <tr>
+            <td class="sp-table__cell--primary"><code class="sp-code-inline">{{slug}}</code></td>
+            <td><code class="sp-code-inline">{{path}}</code></td>
+            <td>{{error}}</td>
+          </tr>
+          {{/each}}
+        </tbody>
+      {{/components/table}}
+    </section>
+    {{/if}}
+    {{/each}}
+    {{else}}
+    {{#if loaded}}
+    {{> components/empty-state heading="No agents in git" message="No tenant of this farm declares a git source for its agents. The tenants file is where they are declared."}}
+    {{else}}
+    {{> components/empty-state heading="Agents in git unavailable" message="The farm could not be read; the notice above says why."}}
+    {{/if}}
+    {{/if}}
+    </section>
+    {{/inline}}
+    {{#*inline "scripts"}}
+    <script data-cfasync="false" type="module" src="/js/pages/admin-farm.js"></script>
+    {{/inline}}
+{{/layout}}
