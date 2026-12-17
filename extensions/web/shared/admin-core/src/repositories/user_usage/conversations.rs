@@ -3,11 +3,16 @@
 //!
 //! Split out of `usage` because it is the one part of that module answering a
 //! different question — not "what did this account spend" but "what did it
-//! talk about". Every count here reads `conversation_requests`, so probes and
-//! utility calls are counted as side calls rather than as conversations, and
-//! the legacy sentinel context is already excluded by the view. The request
-//! total alone reads `ai_requests`, so sentinel traffic still counts as sent.
-//! `by_agent` stays empty: `ai_requests` has no agent column.
+//! talk about". Every count here reads the `conversation_facts` rollup, whose
+//! turn and side-call split is the one `conversation_requests` makes, so
+//! probes and utility calls are counted as side calls rather than as
+//! conversations and the legacy sentinel context is never a conversation. A
+//! conversation is in the window when its last activity is; its side calls
+//! and turns are counted whole. The rows are titled with
+//! `conversation_list_title`, never the opening prompt, so the pane reads no
+//! message text. The request total alone reads `ai_requests`, so sentinel
+//! traffic still counts as sent. `by_agent` stays empty: `ai_requests` has no
+//! agent column.
 
 use sqlx::PgPool;
 use systemprompt::identifiers::{ContextId, UserId};
@@ -45,18 +50,18 @@ struct Totals {
 async fn get_conversation_totals(pool: &PgPool, user_id: &UserId) -> Result<Totals, sqlx::Error> {
     let row = sqlx::query!(
         r#"SELECT
-            (SELECT COUNT(DISTINCT context_id) FILTER (WHERE effective_kind = 'turn')::bigint
-               FROM conversation_requests
+            (SELECT COUNT(*) FILTER (WHERE f.turn_count > 0)::bigint
+               FROM conversation_facts f
+              WHERE f.user_id = $1
+                AND f.last_at >= NOW() - make_interval(days => $2)) AS "conversations!",
+            (SELECT COALESCE(SUM(f.side_call_count), 0)::bigint
+               FROM conversation_facts f
+              WHERE f.user_id = $1
+                AND f.last_at >= NOW() - make_interval(days => $2)) AS "side_calls!",
+            (SELECT COUNT(*)::bigint
+               FROM ai_requests
               WHERE user_id = $1
-                AND created_at >= NOW() - make_interval(days => $2)) AS "conversations!",
-            (SELECT COUNT(*) FILTER (WHERE effective_kind <> 'turn')::bigint
-               FROM conversation_requests
-              WHERE user_id = $1
-                AND created_at >= NOW() - make_interval(days => $2)) AS "side_calls!",
-            COUNT(*)::bigint AS "ai_requests!"
-          FROM ai_requests
-          WHERE user_id = $1
-            AND created_at >= NOW() - make_interval(days => $2)"#,
+                AND created_at >= NOW() - make_interval(days => $2)) AS "ai_requests!""#,
         user_id.as_str(),
         CONVERSATION_WINDOW_DAYS,
     )
@@ -75,15 +80,15 @@ async fn list_conversation_by_model(
 ) -> Result<Vec<ConversationGroup>, sqlx::Error> {
     Ok(sqlx::query!(
         r#"SELECT
-            COALESCE(model, 'unrouted') AS "model!",
-            COUNT(DISTINCT context_id)::bigint AS "conversations!",
-            COUNT(*)::bigint AS "ai_requests!"
-          FROM conversation_requests
-          WHERE user_id = $1
-            AND effective_kind = 'turn'
-            AND created_at >= NOW() - make_interval(days => $2)
-          GROUP BY COALESCE(model, 'unrouted')
-          ORDER BY COUNT(*) DESC
+            COALESCE(f.model, 'unrouted') AS "model!",
+            COUNT(*)::bigint AS "conversations!",
+            COALESCE(SUM(f.turn_count), 0)::bigint AS "ai_requests!"
+          FROM conversation_facts f
+          WHERE f.user_id = $1
+            AND f.turn_count > 0
+            AND f.last_at >= NOW() - make_interval(days => $2)
+          GROUP BY COALESCE(f.model, 'unrouted')
+          ORDER BY SUM(f.turn_count) DESC, COALESCE(f.model, 'unrouted')
           LIMIT 5"#,
         user_id.as_str(),
         CONVERSATION_WINDOW_DAYS,
@@ -105,23 +110,22 @@ async fn list_recent_conversations(
 ) -> Result<Vec<RecentConversation>, sqlx::Error> {
     Ok(sqlx::query!(
         r#"SELECT
-            r.context_id            AS "context_id!: ContextId",
+            f.context_id            AS "context_id!: ContextId",
             uc.name                 AS "context_name?",
-            conversation_title(r.context_id, r.client_session_id) AS "title!",
-            r.last_at               AS "last_at!",
-            (r.turn_count + r.side_call_count)::bigint AS "ai_requests!",
-            r.turn_count            AS "turn_count!",
-            r.side_call_count       AS "side_call_count!",
-            r.total_cost_microdollars AS "cost_microdollars!",
-            r.model                 AS "model?"
-          FROM conversation_metrics_for(ARRAY(
-              SELECT DISTINCT context_id::text FROM ai_requests WHERE user_id = $1
-          )) r
-          LEFT JOIN user_contexts uc ON uc.context_id = r.context_id
-          WHERE r.user_id = $1
-            AND r.turn_count > 0
-            AND r.last_at >= NOW() - make_interval(days => $2)
-          ORDER BY r.last_at DESC
+            conversation_list_title(f.context_id, f.client_session_id, a.title) AS "title!",
+            f.last_at               AS "last_at!",
+            (f.turn_count + f.side_call_count)::bigint AS "ai_requests!",
+            f.turn_count            AS "turn_count!",
+            f.side_call_count       AS "side_call_count!",
+            f.cost_microdollars     AS "cost_microdollars!",
+            f.model                 AS "model?"
+          FROM conversation_facts f
+          LEFT JOIN user_contexts uc ON uc.context_id = f.context_id
+          LEFT JOIN conversation_analyses a ON a.context_id = f.context_id
+          WHERE f.user_id = $1
+            AND f.turn_count > 0
+            AND f.last_at >= NOW() - make_interval(days => $2)
+          ORDER BY f.last_at DESC, f.context_id
           LIMIT $3"#,
         user_id.as_str(),
         CONVERSATION_WINDOW_DAYS,

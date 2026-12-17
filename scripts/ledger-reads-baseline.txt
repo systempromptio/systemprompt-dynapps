@@ -67,5 +67,3 @@ extensions/web/shared/admin-core/src/repositories/filter_options.rs#f9bec6f052
 extensions/web/shared/admin-core/src/repositories/ingestion/hooks_track.rs#e65011ba8d
 extensions/web/shared/admin-core/src/repositories/principal/listing.rs#f51a55cbe4
 extensions/web/shared/admin-core/src/repositories/tool_activity/page.sql#de417ff241
-extensions/web/shared/admin-core/src/repositories/user_usage/conversations.rs#4578dea990
-extensions/web/shared/admin-core/src/repositories/user_usage/conversations.rs#74397df34a

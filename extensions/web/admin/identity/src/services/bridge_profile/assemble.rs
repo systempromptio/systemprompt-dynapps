@@ -1,11 +1,11 @@
 //! Per-section assembly for the bridge profile payload.
 //!
-//! Each function owns one card on the profile pane: the concurrent usage
-//! fan-out, the usage view-model, the bridge gateway block, and the agents
-//! block. Falls back to empty defaults on failure so a missing section renders
-//! as an empty card rather than a page-level error. Marketplaces resolve
-//! through the admin subject matrix, not the manifest audience, so a per-user
-//! deny hides one that a group grants.
+//! Each function owns one card on the profile pane: the usage reads (two
+//! lanes, at most two connections), the usage view-model, the bridge gateway
+//! block, and the agents block. Falls back to empty defaults on failure so a
+//! missing section renders as an empty card rather than a page-level error.
+//! Marketplaces resolve through the admin subject matrix, not the manifest
+//! audience, so a per-user deny hides one that a group grants.
 
 use std::sync::Arc;
 use systemprompt::manifest::services::ResolvedCatalog;
@@ -28,73 +28,48 @@ pub(super) struct UsageSections {
     pub(super) bridge_user: Option<BridgeIdentityRow>,
 }
 
+// Why: one profile visit used to hold six pool connections at once (one per
+// card), so a few people opening the pane starved every other page. The reads
+// run in two lanes, each one after the other: at most two connections.
 pub(super) async fn load_usage_sections(pool: &Arc<PgPool>, user_id: &UserId) -> UsageSections {
-    let pool_for_d1 = Arc::clone(pool);
-    let pool_for_d7 = Arc::clone(pool);
-    let pool_for_d30 = Arc::clone(pool);
-    let pool_for_models = Arc::clone(pool);
-    let pool_for_conv = Arc::clone(pool);
-    let pool_for_user = Arc::clone(pool);
-
-    let user_id_d1 = user_id.to_owned();
-    let user_id_d7 = user_id.to_owned();
-    let user_id_d30 = user_id.to_owned();
-    let user_id_models = user_id.to_owned();
-    let user_id_conv = user_id.to_owned();
-    let user_id_user = user_id.to_owned();
-
-    let (d1, d7, d30, top_models, conversations, bridge_user) = tokio::join!(
-        async move {
-            usage_repo::get_usage_window(&pool_for_d1, &user_id_d1, 1)
+    let windows = async {
+        let mut windows = [usage_repo::UsageWindow::default(); 3];
+        for (window, days) in windows.iter_mut().zip([1, 7, 30]) {
+            *window = usage_repo::get_usage_window(pool, user_id, days)
                 .await
                 .inspect_err(
-                    |e| tracing::warn!(error = %e, days = 1, "bridge profile: usage window failed"),
+                    |e| tracing::warn!(error = %e, days, "bridge profile: usage window failed"),
                 )
-                .unwrap_or_default()
-        },
-        async move {
-            usage_repo::get_usage_window(&pool_for_d7, &user_id_d7, 7)
-                .await
-                .inspect_err(
-                    |e| tracing::warn!(error = %e, days = 7, "bridge profile: usage window failed"),
-                )
-                .unwrap_or_default()
-        },
-        async move {
-            usage_repo::get_usage_window(&pool_for_d30, &user_id_d30, 30)
-                .await
-                .inspect_err(|e| tracing::warn!(error = %e, days = 30, "bridge profile: usage window failed"))
-                .unwrap_or_default()
-        },
-        async move {
-            usage_repo::list_top_models(
-                &pool_for_models,
-                &user_id_models,
-                Some(usage_repo::CONVERSATION_WINDOW_DAYS),
-                5,
-            )
-            .await
-            .inspect_err(|e| tracing::warn!(error = %e, "bridge profile: top skills failed"))
-            .unwrap_or_default()
-        },
-        async move {
-            usage_repo::get_conversation_summary(&pool_for_conv, &user_id_conv)
-                .await
-                .inspect_err(
-                    |e| tracing::warn!(error = %e, "bridge profile: conversation summary failed"),
-                )
-                .unwrap_or_default()
-        },
-        async move {
-            find_bridge_user(&pool_for_user, &user_id_user)
-                .await
-                .inspect_err(|e| {
-                    tracing::warn!(error = %e, user_id = %user_id_user, "bridge_profile: find_bridge_user failed");
-                })
-                .ok()
-                .flatten()
+                .unwrap_or_default();
         }
-    );
+        windows
+    };
+    let rest = async {
+        let top_models = usage_repo::list_top_models(
+            pool,
+            user_id,
+            Some(usage_repo::CONVERSATION_WINDOW_DAYS),
+            5,
+        )
+        .await
+        .inspect_err(|e| tracing::warn!(error = %e, "bridge profile: top skills failed"))
+        .unwrap_or_default();
+        let conversations = usage_repo::get_conversation_summary(pool, user_id)
+            .await
+            .inspect_err(
+                |e| tracing::warn!(error = %e, "bridge profile: conversation summary failed"),
+            )
+            .unwrap_or_default();
+        let bridge_user = find_bridge_user(pool, user_id)
+            .await
+            .inspect_err(|e| {
+                tracing::warn!(error = %e, user_id = %user_id, "bridge_profile: find_bridge_user failed");
+            })
+            .ok()
+            .flatten();
+        (top_models, conversations, bridge_user)
+    };
+    let ([d1, d7, d30], (top_models, conversations, bridge_user)) = tokio::join!(windows, rest);
 
     UsageSections {
         d1,

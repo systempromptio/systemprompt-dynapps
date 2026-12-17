@@ -5,7 +5,10 @@
 //! legacy-context request from the request count as well as the conversation
 //! count, so a user whose traffic carried no context saw zero requests on a
 //! page reporting their spend. The window is now carried on the summary and
-//! the sentinel is excluded from the conversation count alone.
+//! the sentinel is excluded from the conversation count alone. Conversation
+//! counts and the recent list read the `conversation_facts` rollup, so each
+//! case rebuilds it after seeding and the recent list never reads message
+//! text.
 
 use chrono::{Duration, Utc};
 use systemprompt_web_admin_core::repositories::user_usage::{
@@ -13,7 +16,8 @@ use systemprompt_web_admin_core::repositories::user_usage::{
 };
 
 use crate::fixtures::{
-    LEGACY_CONTEXT_ID, RequestSpec, insert_request, insert_user, new_context_id, unclaimed_email,
+    LEGACY_CONTEXT_ID, RequestSpec, insert_context, insert_message, insert_offered_tools,
+    insert_request, insert_user, new_context_id, refresh_conversation_facts, unclaimed_email,
     unique,
 };
 use crate::tempdb::TempDb;
@@ -36,6 +40,7 @@ async fn legacy_context_requests_count_as_requests_but_not_as_conversations() {
     legacy.context_id = Some(LEGACY_CONTEXT_ID);
     insert_request(&db.pool, &legacy).await;
 
+    refresh_conversation_facts(&db.pool).await;
     let summary = get_conversation_summary(&db.pool, &user)
         .await
         .expect("query succeeds");
@@ -59,6 +64,7 @@ async fn the_recent_list_never_links_to_the_legacy_sentinel() {
     legacy.context_id = Some(LEGACY_CONTEXT_ID);
     insert_request(&db.pool, &legacy).await;
 
+    refresh_conversation_facts(&db.pool).await;
     let summary = get_conversation_summary(&db.pool, &user)
         .await
         .expect("query succeeds");
@@ -81,6 +87,7 @@ async fn the_summary_covers_only_its_declared_window() {
     old.created_at = Utc::now() - Duration::days(i64::from(CONVERSATION_WINDOW_DAYS) + 5);
     insert_request(&db.pool, &old).await;
 
+    refresh_conversation_facts(&db.pool).await;
     let summary = get_conversation_summary(&db.pool, &user)
         .await
         .expect("query succeeds");
@@ -111,4 +118,66 @@ async fn top_models_with_no_window_covers_traffic_the_windowed_call_drops() {
     assert!(windowed.is_empty(), "the row is outside the window");
     assert_eq!(lifetime.len(), 1, "the lifetime view keeps it");
     assert!((lifetime[0].token_share - 1.0).abs() < f64::EPSILON);
+}
+
+#[tokio::test]
+async fn the_recent_list_reads_the_rollup_newest_first_without_message_text() {
+    let Some(db) = TempDb::create().await else {
+        return;
+    };
+    let user = insert_user(&db.pool, &unique("user"), &unclaimed_email("convrec")).await;
+    let older = new_context_id();
+    let newer = new_context_id();
+    insert_context(&db.pool, &newer, &user, None, "Release notes").await;
+    for (context, age) in [(&older, 10), (&newer, 1)] {
+        for _ in 0..2 {
+            let id = unique("req");
+            let mut request = RequestSpec::completed(&id, &user);
+            request.context_id = Some(context);
+            request.created_at = Utc::now() - Duration::hours(age);
+            insert_request(&db.pool, &request).await;
+            insert_offered_tools(&db.pool, &id).await;
+            insert_message(&db.pool, &id, 0, "user", "an opening prompt").await;
+        }
+    }
+    refresh_conversation_facts(&db.pool).await;
+
+    let mut blocker = db.pool.begin().await.expect("open lock holder");
+    sqlx::query("LOCK TABLE ai_request_messages IN ACCESS EXCLUSIVE MODE")
+        .execute(&mut *blocker)
+        .await
+        .expect("lock the message log");
+    let summary = tokio::time::timeout(
+        std::time::Duration::from_secs(20),
+        get_conversation_summary(&db.pool, &user),
+    )
+    .await;
+    blocker.rollback().await.expect("release the message log");
+    let summary = summary
+        .expect("the summary must not wait on ai_request_messages")
+        .expect("query succeeds");
+
+    assert_eq!(summary.total_conversations, 2);
+    assert_eq!(summary.total_ai_requests, 4);
+    let recent: Vec<&str> = summary
+        .recent
+        .iter()
+        .map(|r| r.context_id.as_str())
+        .collect();
+    assert_eq!(recent, vec![newer.as_str(), older.as_str()]);
+    assert_eq!(summary.recent[0].title, "Release notes");
+    assert_eq!(
+        summary.recent[0].context_name.as_deref(),
+        Some("Release notes")
+    );
+    assert!(
+        summary.recent[1].title.starts_with("Conversation "),
+        "an unnamed conversation is not titled from its prompt"
+    );
+    assert_eq!(summary.recent[1].ai_requests, 2);
+    assert_eq!(summary.by_model.len(), 1);
+    assert_eq!(summary.by_model[0].name, "claude-test-model");
+    assert_eq!(summary.by_model[0].conversations, 2);
+    assert_eq!(summary.by_model[0].ai_requests, 4);
+    db.cleanup().await;
 }
