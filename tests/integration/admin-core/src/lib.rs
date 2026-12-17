@@ -42,6 +42,8 @@ mod approvals;
 #[cfg(test)]
 mod audit_chain_seal;
 #[cfg(test)]
+mod conversation_facts_attach;
+#[cfg(test)]
 mod conversation_facts_detail;
 #[cfg(test)]
 mod conversation_facts_list;
