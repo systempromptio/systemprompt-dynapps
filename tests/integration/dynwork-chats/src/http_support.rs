@@ -35,7 +35,7 @@ use systemprompt::models::auth::{
     AuthenticatedUser, JwtAudience, Permission, TokenAuthority, UserJwtRequest,
 };
 use systemprompt_security::jwt::DeploymentTokenAuthority;
-use systemprompt_security::keys::{RsaSigningKey, SigningKeys};
+use systemprompt_security::keys::{SigningKeys, TokenSigningKey};
 use tower::ServiceExt;
 
 use crate::fixture::{at, seed_users};
@@ -50,7 +50,7 @@ pub(crate) const REPLY_IDLE: Duration = Duration::from_secs(2);
 pub(crate) const RELAY_PING: &str = "/api/dynwork/relay/v1/ping";
 
 fn authority_with_seed(seed: u8) -> Arc<DeploymentTokenAuthority> {
-    let key = RsaSigningKey::generate().expect("generate an RSA key");
+    let key = TokenSigningKey::generate_ed25519().expect("generate a signing key");
     let keys = SigningKeys::new(key, &[seed; 32]).expect("build signing keys");
     Arc::new(DeploymentTokenAuthority::new(keys, ISSUER))
 }

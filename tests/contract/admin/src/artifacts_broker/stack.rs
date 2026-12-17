@@ -25,7 +25,7 @@ use systemprompt::models::auth::{
     UserType,
 };
 use systemprompt::system::{AppContext, HostContext};
-use systemprompt_security::keys::RsaSigningKey;
+use systemprompt_security::keys::TokenSigningKey;
 
 use crate::docs_smoke::mcp::{McpCaller, McpClient};
 use crate::docs_smoke::stack as docs;
@@ -113,7 +113,7 @@ fn write_profile(database_url: &str, api_port: u16, ports: [u16; 2]) -> PathBuf 
     ));
     let profile = globals::write_profile(&dir, database_url);
     let key = dir.join("signing_key.pem");
-    RsaSigningKey::generate()
+    TokenSigningKey::generate_ed25519()
         .and_then(|generated| generated.write_pem_file(&key))
         .expect("write the run's signing key");
     let storage = dir.join("storage");

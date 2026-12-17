@@ -6,12 +6,12 @@ use dynwork_relay::envelope::{HEADER_LEN, VERSION};
 use dynwork_relay::ids::PeerId;
 use systemprompt::models::auth::TokenAuthority;
 use systemprompt_security::jwt::DeploymentTokenAuthority;
-use systemprompt_security::keys::{RsaSigningKey, SigningKeys};
+use systemprompt_security::keys::{SigningKeys, TokenSigningKey};
 
 pub(crate) const ISSUER: &str = "https://relay.test";
 
 static AUTHORITY: LazyLock<Arc<DeploymentTokenAuthority>> = LazyLock::new(|| {
-    let key = RsaSigningKey::generate().expect("generate an RSA key");
+    let key = TokenSigningKey::generate_ed25519().expect("generate a signing key");
     let keys = SigningKeys::new(key, &[7; 32]).expect("build signing keys");
     Arc::new(DeploymentTokenAuthority::new(keys, ISSUER))
 });

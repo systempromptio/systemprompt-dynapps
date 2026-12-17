@@ -24,10 +24,10 @@ pub use onepassword_fake::FakeConnect;
 pub use onepassword_fake_cli::FakeOpCli;
 pub use paths::{repo_path, repo_root};
 
-use systemprompt::security::keys::{RsaSigningKey, SigningKeys};
+use systemprompt::security::keys::{SigningKeys, TokenSigningKey};
 
 pub fn ephemeral_signing_keys() -> SigningKeys {
-    let key = RsaSigningKey::generate().expect("generate an ephemeral RSA signing key");
+    let key = TokenSigningKey::generate_ed25519().expect("generate an ephemeral signing key");
     SigningKeys::new(key, &[9; 32]).expect("build the signing keys")
 }
 pub use secrets_fixture::{
