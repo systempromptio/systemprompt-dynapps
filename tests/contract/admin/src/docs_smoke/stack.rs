@@ -22,7 +22,7 @@ use systemprompt::models::auth::{
 use systemprompt::models::documents::DRIVE_SYNC_AUDIENCE;
 use systemprompt::system::AppContext;
 
-use systemprompt_security::keys::RsaSigningKey;
+use systemprompt_security::keys::TokenSigningKey;
 use tokio::process::{Child, Command};
 
 use super::mcp::McpCaller;
@@ -85,7 +85,7 @@ fn write_profile(database_url: &str, mcp_port: u16) -> PathBuf {
     ));
     let profile = globals::write_profile(&dir, database_url);
     let key = dir.join("signing_key.pem");
-    RsaSigningKey::generate()
+    TokenSigningKey::generate_ed25519()
         .and_then(|generated| generated.write_pem_file(&key))
         .expect("write the run's signing key");
     let yaml = std::fs::read_to_string(&profile).expect("read the written profile");

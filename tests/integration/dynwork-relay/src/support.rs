@@ -23,7 +23,7 @@ use systemprompt::models::auth::{
 };
 use systemprompt::traits::BackgroundTasks;
 use systemprompt_security::jwt::DeploymentTokenAuthority;
-use systemprompt_security::keys::{RsaSigningKey, SigningKeys};
+use systemprompt_security::keys::{TokenSigningKey, SigningKeys};
 use tokio::net::TcpStream;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::http::HeaderValue;
@@ -39,7 +39,7 @@ pub(crate) type Ws = WebSocketStream<MaybeTlsStream<TcpStream>>;
 pub(crate) const ISSUER: &str = "https://relay.test";
 
 fn authority_with_seed(seed: u8) -> Arc<DeploymentTokenAuthority> {
-    let key = RsaSigningKey::generate().expect("generate an RSA key");
+    let key = TokenSigningKey::generate_ed25519().expect("generate a signing key");
     let keys = SigningKeys::new(key, &[seed; 32]).expect("build signing keys");
     Arc::new(DeploymentTokenAuthority::new(keys, ISSUER))
 }

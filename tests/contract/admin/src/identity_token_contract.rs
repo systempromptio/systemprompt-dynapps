@@ -5,7 +5,7 @@
 
 use axum::http::StatusCode;
 use base64::Engine;
-use jsonwebtoken::{Algorithm, Validation, decode};
+use jsonwebtoken::{Validation, decode};
 use sqlx::PgPool;
 use systemprompt::identifiers::UserId;
 use systemprompt_web_admin_platform::identity_token::{IdentityClaims, TOKEN_TTL_SECS};
@@ -60,17 +60,17 @@ async fn signed_token(app: &App, caller_token: &str) -> String {
 
 fn verified_claims(token: &str) -> IdentityClaims {
     let header = jsonwebtoken::decode_header(token).expect("jwt header");
-    assert_eq!(header.alg, Algorithm::RS256);
     assert_eq!(
         header.kid.as_deref(),
         Some(globals::signing_keys().active_kid())
     );
-    let mut validation = Validation::new(Algorithm::RS256);
+    let (key, algorithm) = globals::signing_keys()
+        .key_for_kid(header.kid.as_deref().expect("jwt kid"))
+        .expect("kid is in the authority keyring");
+    assert_eq!(header.alg, algorithm.jwt());
+    let mut validation = Validation::new(algorithm.jwt());
     validation.set_audience(&[AUDIENCE]);
     validation.set_issuer(&[globals::boot().config().jwt_issuer.as_str()]);
-    let key = globals::signing_keys()
-        .decoding_key_for_kid(header.kid.as_deref().expect("jwt kid"))
-        .expect("kid is in the authority keyring");
     decode::<IdentityClaims>(token, key, &validation)
         .expect("token verifies against the authority key")
         .claims

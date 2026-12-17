@@ -29,7 +29,7 @@ use systemprompt::models::auth::{
 };
 use systemprompt::storage::LocalFileStorage;
 use systemprompt_security::jwt::DeploymentTokenAuthority;
-use systemprompt_security::keys::{RsaSigningKey, SigningKeys};
+use systemprompt_security::keys::{TokenSigningKey, SigningKeys};
 use tower::ServiceExt;
 
 use crate::fixture::Fixture;
@@ -51,7 +51,7 @@ pub(crate) fn local(url: &str) -> &str {
 }
 
 fn authority_with_seed(seed: u8) -> Arc<DeploymentTokenAuthority> {
-    let key = RsaSigningKey::generate().expect("generate an RSA key");
+    let key = TokenSigningKey::generate_ed25519().expect("generate a signing key");
     let keys = SigningKeys::new(key, &[seed; 32]).expect("build signing keys");
     Arc::new(DeploymentTokenAuthority::new(keys, ISSUER))
 }
