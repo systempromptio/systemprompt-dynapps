@@ -299,10 +299,10 @@ test-unit:
 # round (the 0.54.0 pin-flip took five rounds for twenty). Every tier runs to
 # completion and the job lists every failure at once.
 #
-# Unit tests select their three crates explicitly. Database tiers use
+# Unit tests select their crates explicitly. Database tiers use
 # --workspace to unify their broader feature set and reuse it across tiers.
 _test-unit-uncoordinated:
-    cargo nextest run --no-fail-fast --manifest-path tests/Cargo.toml -p mcp-unit-tests -p web-unit-tests -p bridge-unit-tests -p dynbrain-unit-tests -p mcp-brain-unit-tests
+    cargo nextest run --no-fail-fast --manifest-path tests/Cargo.toml -p mcp-unit-tests -p web-unit-tests -p bridge-unit-tests -p dynbrain-unit-tests -p mcp-brain-unit-tests -p notices-unit-tests
     node --experimental-vm-modules --test tests/bridge/*.test.mjs
 
 # DB-backed integration tests. Creates/drops throwaway mcp_ext_test_*
