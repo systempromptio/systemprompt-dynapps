@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 
 pub(crate) const FARM: &str = include_str!("../fixtures/farm.yaml");
 pub(crate) const GITLAB: &str = include_str!("../fixtures/gitlab.yaml");
+pub(crate) const ODOO: &str = include_str!("../fixtures/odoo.yaml");
 
 pub(crate) fn farm() -> NoticesConfig {
     NoticesConfig::parse(FARM).expect("the farm declaration loads")
@@ -16,6 +17,10 @@ pub(crate) fn farm() -> NoticesConfig {
 
 pub(crate) fn gitlab() -> NoticesConfig {
     NoticesConfig::parse(GITLAB).expect("the gitlab declaration loads")
+}
+
+pub(crate) fn odoo() -> NoticesConfig {
+    NoticesConfig::parse(ODOO).expect("the odoo declaration loads")
 }
 
 // The key whose public half the farm fixture declares.
@@ -77,5 +82,26 @@ pub(crate) fn gitlab_pipeline(status: &str) -> Value {
         "object_attributes": {"id": 991, "status": status, "ref": "main"},
         "project": {"path_with_namespace": "infra-es/farm-ai/farm"},
         "user": {"email": "ana@example.com", "name": "Ana"},
+    })
+}
+
+// A new helpdesk ticket, as Odoo 19's own webhook action sends it: `_model`,
+// `_id` and `_action`, the listed fields as the ORM reads them (`False` for
+// an unset many2one, a naive timestamp), and nothing else.
+pub(crate) fn odoo_ticket() -> Value {
+    json!({
+        "_model": "helpdesk.ticket",
+        "_id": 4312,
+        "_action": "Nuevo ticket → Governance(#118)",
+        "id": 4312,
+        "ticket_ref": "HT04312",
+        "name": "No puedo acceder al portal",
+        "team_id": 10,
+        "stage_id": 3,
+        "partner_id": 7781,
+        "user_id": false,
+        "priority": "1",
+        "create_date": "2026-12-17 09:41:02",
+        "description": "<p>Entro y me dice sesión caducada.</p>",
     })
 }

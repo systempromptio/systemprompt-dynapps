@@ -5,8 +5,13 @@
 # `tick` a minute, for a client to exercise the stream end to end before any
 # business event exists. A business toolset (Odoo, Microsoft 365) registers
 # with `submit_toolset!` in its crate, is linked into this binary and is listed
-# here. Production (`services: base: replace`) lists what it hosts in its own
-# copy.
+# here. `declared-notices` is one such toolset and the only one that needs no
+# crate of its own per event: it serves one event type per channel of
+# services/config/notices.yaml that declares an `event:`, with the payload
+# schema generated from the channel's fields and the subscription schema from
+# its filters. Its `access:` decides who may subscribe to all of them, because
+# a toolset's id is compiled in and a declaration cannot add one.
+# Production (`services: base: replace`) lists what it hosts in its own copy.
 mcp_servers:
   events:
     server_type: internal
@@ -17,7 +22,7 @@ mcp_servers:
     tool_policy: allow
     display_in_web: true
     removable: false
-    description: Events your tasks can start on — a demo tick a minute for now
+    description: Events your tasks can start on
     oauth:
       required: true
       scopes:
@@ -26,3 +31,7 @@ mcp_servers:
       client_id: null
     toolsets:
     - id: demo-events
+    - id: declared-notices
+      access:
+        groups:
+        - staff

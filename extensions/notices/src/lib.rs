@@ -21,6 +21,14 @@
 //! transaction as the notice ([`store`]), so a sender that delivers at least
 //! once cannot deliver twice.
 //!
+//! A channel may also, or instead, publish an **event** on the instance's
+//! events server ([`publish`], [`toolset`]), and then the same arriving body
+//! that puts a notice in an inbox can start a scheduled task of the Agent
+//! Farm or of DynWork. The two schemas such an event type needs are generated
+//! from the channel's own `fields` and `filters` ([`config::payload_schema`],
+//! [`config::input_schema`]), so a second event is a file and no code, and a
+//! payload cannot drift from the schema that describes it.
+//!
 //! What this does not do: it never calls out, never reads a secret's value
 //! into an answer, never lets the address bar choose the recipient, and never
 //! writes a sentence of its own in anybody's language — the surfaces that
@@ -32,15 +40,19 @@ pub mod error;
 pub mod extension;
 pub mod gate;
 pub mod notice;
+pub mod publish;
 pub mod recipient;
 pub mod router;
 pub mod schema;
 pub mod state;
 pub mod store;
+pub mod toolset;
 
-pub use config::{CONFIG_PREFIX, NoticesConfig};
+pub use config::{CONFIG_PREFIX, DEFAULT_EVENTS_SERVER, NoticesConfig};
 pub use extension::NoticesExtension;
+pub use publish::Publisher;
 pub use router::{EXTENSION_BASE_PATH, extension_router};
 pub use state::{Clock, NoticesState, SystemClock};
+pub use toolset::{DeclaredNoticesToolset, TOOLSET_ID};
 
 systemprompt::extension::register_extension!(NoticesExtension);

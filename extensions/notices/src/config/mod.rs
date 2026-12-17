@@ -11,12 +11,22 @@
 //! `sources:` entry, and a new kind of notice from one already there is a
 //! `channels:` entry. Neither is code.
 //!
+//! `events_server` names the one MCP server the declared events are
+//! published on and served from — `events` unless the file says otherwise,
+//! and one for every source, because a subscriber of a quiet event type is
+//! told its stream has a gap whenever any type on its server ages out of
+//! retention. [`NoticesConfig::events`] is every channel that publishes one,
+//! which the toolset reads to declare its types and the gate to find the
+//! channel an arriving body belongs to.
+//!
 //! The file is parsed and checked while the server boots, through
 //! [`NoticesConfig::from_json`] under core's `validate_config`, so a
 //! declaration that cannot work stops the boot with the reason instead of
 //! answering requests that silently do nothing.
 
 mod channel;
+mod event;
+mod refusal;
 mod source;
 mod template;
 mod validate;
@@ -29,23 +39,40 @@ use serde::Deserialize;
 // JSON: core hands an extension its config block as a JSON document.
 use serde_json::Value;
 
-pub use channel::{Channel, Field, Recipient, SubjectDecl};
+pub use channel::{Channel, Field, FieldType, NoticeDecl, Recipient, SubjectDecl};
+pub use event::{
+    Audience, EventDecl, FilterError, MAX_EVENT_NAME_CHARS, MAX_PAYLOAD_BYTES, accepts,
+    check_filters, input_schema, payload_schema,
+};
+pub use refusal::ConfigError;
 pub use source::{Auth, Limits, Normalise, Source};
 pub use template::Template;
-pub use validate::ConfigError;
 
 pub const CONFIG_PREFIX: &str = "notices";
+
+pub const DEFAULT_EVENTS_SERVER: &str = "events";
 
 // Why: core calls validate_config a second time at mount time with a
 // {"paths": ...} key of its own; it is set aside before the strict parse.
 const MOUNT_KEY: &str = "paths";
 
 /// Every system allowed to send notices to this instance, by name.
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct NoticesConfig {
+    #[serde(default = "NoticesConfig::default_events_server")]
+    pub events_server: String,
     #[serde(default)]
     pub sources: BTreeMap<String, Source>,
+}
+
+impl Default for NoticesConfig {
+    fn default() -> Self {
+        Self {
+            events_server: Self::default_events_server(),
+            sources: BTreeMap::new(),
+        }
+    }
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -94,6 +121,10 @@ impl NoticesConfig {
         }
     }
 
+    fn default_events_server() -> String {
+        DEFAULT_EVENTS_SERVER.to_owned()
+    }
+
     #[must_use]
     pub fn source(&self, name: &str) -> Option<&Source> {
         self.sources.get(name)
@@ -102,5 +133,23 @@ impl NoticesConfig {
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.sources.is_empty()
+    }
+
+    pub fn events(&self) -> impl Iterator<Item = (&str, &str, &Channel, &EventDecl)> {
+        self.sources.iter().flat_map(|(source_name, source)| {
+            source.channels.iter().filter_map(move |(name, channel)| {
+                channel
+                    .event
+                    .as_ref()
+                    .map(|event| (source_name.as_str(), name.as_str(), channel, event))
+            })
+        })
+    }
+
+    #[must_use]
+    pub fn event(&self, name: &str) -> Option<&Channel> {
+        self.events()
+            .find(|(_, _, _, event)| event.name == name)
+            .map(|(_, _, channel, _)| channel)
     }
 }

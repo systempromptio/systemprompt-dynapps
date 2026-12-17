@@ -17,19 +17,19 @@ use systemprompt::models::notifications::{
     NotificationEvent, NotificationKind, NotificationKindError, SubjectRef,
 };
 
-use crate::config::Channel;
+use crate::config::NoticeDecl;
 use crate::gate::Projected;
 
 pub fn event_of(
-    channel: &Channel,
+    notice: &NoticeDecl,
     projected: &Projected,
     recipient: UserId,
     actor: UserId,
     occurred_at: DateTime<Utc>,
 ) -> Result<NotificationEvent, NotificationKindError> {
-    let kind = NotificationKind::new(channel.kind.clone())?;
+    let kind = NotificationKind::new(notice.kind.clone())?;
     let filler = projected.filler();
-    let subjects = channel.subjects.iter().filter_map(|subject| {
+    let subjects = notice.subjects.iter().filter_map(|subject| {
         let id = subject.id.render(&filler);
         (!id.is_empty()).then(|| SubjectRef {
             kind: subject.kind.clone(),
@@ -38,13 +38,13 @@ pub fn event_of(
     });
     let mut event = NotificationEvent::new(kind, actor, occurred_at)
         .with_actor_is_system(true)
-        .with_sender_attention(channel.attention)
+        .with_sender_attention(notice.attention)
         .with_subjects(subjects)
-        .with_direct_recipient(recipient, Some(channel.attention));
-    if let Some(title) = &channel.title {
+        .with_direct_recipient(recipient, Some(notice.attention));
+    if let Some(title) = &notice.title {
         event = event.with_title(title.render(&filler));
     }
-    if let Some(body) = &channel.body {
+    if let Some(body) = &notice.body {
         event = event.with_body(body.render(&filler));
     }
     Ok(event)

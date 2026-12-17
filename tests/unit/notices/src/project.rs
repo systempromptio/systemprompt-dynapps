@@ -1,10 +1,10 @@
-//! Only declared fields enter, as text, cut to their declared size.
+//! Only declared fields enter, as the type they declare, cut to their size.
 
 use dynapps_notices::config::Normalise;
 use dynapps_notices::gate::{ProjectError, project};
 use serde_json::json;
 
-use crate::support::{farm, farm_final, gitlab, gitlab_pipeline};
+use crate::support::{farm, farm_final, gitlab, gitlab_pipeline, odoo, odoo_ticket};
 
 #[test]
 fn a_farm_final_projects_its_declared_fields_only() {
@@ -12,15 +12,15 @@ fn a_farm_final_projects_its_declared_fields_only() {
     let source = config.source("farm").unwrap();
     let channel = &source.channels["task-failed"];
     let projected = project(channel, &source.normalise, &farm_final("failed")).unwrap();
-    assert_eq!(projected.get("task_id"), Some("AT-000042"));
-    assert_eq!(projected.get("owner"), Some("ana@example.com"));
-    assert_eq!(projected.get("reason"), Some("agent_error"));
+    assert_eq!(projected.text("task_id"), Some("AT-000042".to_owned()));
+    assert_eq!(projected.text("owner"), Some("ana@example.com".to_owned()));
+    assert_eq!(projected.text("reason"), Some("agent_error".to_owned()));
     assert_eq!(
-        projected.get("correlation_id"),
+        projected.text("correlation_id"),
         None,
         "undeclared keys never enter"
     );
-    assert_eq!(projected.get("progress"), None);
+    assert_eq!(projected.text("progress"), None);
 }
 
 #[test]
@@ -29,9 +29,12 @@ fn nested_fields_are_read_by_pointer() {
     let source = config.source("gitlab").unwrap();
     let channel = &source.channels["pipeline-failed"];
     let projected = project(channel, &source.normalise, &gitlab_pipeline("failed")).unwrap();
-    assert_eq!(projected.get("pipeline_id"), Some("991"));
-    assert_eq!(projected.get("author"), Some("ana@example.com"));
-    assert_eq!(projected.get("project"), Some("infra-es/farm-ai/farm"));
+    assert_eq!(projected.text("pipeline_id"), Some("991".to_owned()));
+    assert_eq!(projected.text("author"), Some("ana@example.com".to_owned()));
+    assert_eq!(
+        projected.text("project"),
+        Some("infra-es/farm-ai/farm".to_owned())
+    );
 }
 
 #[test]
@@ -69,27 +72,77 @@ fn long_text_is_cut_to_its_declared_size() {
     let mut body = farm_final("failed");
     body["failure_reason"] = json!("é".repeat(300));
     let projected = project(channel, &source.normalise, &body).unwrap();
-    let reason = projected.get("reason").unwrap();
+    let reason = projected.text("reason").unwrap();
     assert_eq!(reason.chars().count(), 201);
     assert!(reason.ends_with('…'));
 }
 
 #[test]
 fn odoo_false_and_naive_timestamps_are_read_as_the_source_declares() {
-    let config = gitlab();
-    let source = config.source("gitlab").unwrap();
-    let channel = &source.channels["pipeline-failed"];
-    let odoo = Normalise {
-        false_is_null: true,
-        naive_datetime_is_utc: true,
-    };
-    let mut body = gitlab_pipeline("failed");
-    body["object_attributes"]["ref"] = json!(false);
-    body["project"]["path_with_namespace"] = json!("2026-12-16 09:41:02");
-    let projected = project(channel, &odoo, &body).unwrap();
-    assert_eq!(projected.get("ref"), None);
-    assert_eq!(projected.get("project"), Some("2026-12-16T09:41:02Z"));
-    let honest = project(channel, &Normalise::default(), &body).unwrap();
-    assert_eq!(honest.get("ref"), Some("false"));
-    assert_eq!(honest.get("project"), Some("2026-12-16 09:41:02"));
+    let config = odoo();
+    let source = config.source("odoo-portal").unwrap();
+    let channel = &source.channels["ticket-created"];
+    let projected = project(channel, &source.normalise, &odoo_ticket()).unwrap();
+    // `False` for an unset many2one is absent, not the boolean Odoo wrote.
+    assert_eq!(projected.text("user_id"), None);
+    // A naive timestamp of a field declared as one becomes RFC 3339.
+    assert_eq!(
+        projected.text("created_at"),
+        Some("2026-12-17T09:41:02Z".to_owned())
+    );
+    let honest = project(channel, &Normalise::default(), &odoo_ticket()).unwrap();
+    assert_eq!(honest.text("user_id"), Some("false".to_owned()));
+    assert_eq!(
+        honest.text("created_at"),
+        Some("2026-12-17 09:41:02".to_owned()),
+        "a source that does not say its timestamps are naive keeps them as they came"
+    );
+}
+
+#[test]
+fn a_field_is_projected_as_the_type_it_declares() {
+    let config = odoo();
+    let source = config.source("odoo-portal").unwrap();
+    let channel = &source.channels["ticket-created"];
+    let payload = project(channel, &source.normalise, &odoo_ticket())
+        .unwrap()
+        .payload();
+    assert_eq!(payload["ticket_id"], json!(4312), "an id stays a number");
+    assert_eq!(payload["team_id"], json!(10));
+    assert_eq!(payload["priority"], json!("1"), "a string stays a string");
+    assert_eq!(payload.get("user_id"), None);
+    assert_eq!(
+        payload.get("description"),
+        None,
+        "undeclared keys never enter"
+    );
+}
+
+#[test]
+fn a_sender_that_writes_a_number_as_text_is_read_anyway() {
+    let config = odoo();
+    let source = config.source("odoo-portal").unwrap();
+    let channel = &source.channels["ticket-created"];
+    let mut body = odoo_ticket();
+    body["_id"] = json!("4312");
+    let payload = project(channel, &source.normalise, &body)
+        .unwrap()
+        .payload();
+    assert_eq!(payload["ticket_id"], json!(4312));
+}
+
+#[test]
+fn a_value_that_cannot_be_its_declared_type_is_refused_by_name() {
+    let config = odoo();
+    let source = config.source("odoo-portal").unwrap();
+    let channel = &source.channels["ticket-created"];
+    let mut body = odoo_ticket();
+    body["team_id"] = json!("the support team");
+    assert_eq!(
+        project(channel, &source.normalise, &body).unwrap_err(),
+        ProjectError::NotType {
+            field: "team_id".to_owned(),
+            expected: "integer"
+        }
+    );
 }

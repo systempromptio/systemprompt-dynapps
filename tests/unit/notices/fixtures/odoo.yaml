@@ -1,0 +1,44 @@
+# A third source and the first that only publishes events: the corporate Odoo
+# announcing a new helpdesk ticket, so a scheduled task can be started by one.
+#
+# Odoo's own automation rule ("Webhook" action) sends `{_model, _id, _action}`
+# plus the fields the rule lists, has no way to carry a header, and does not
+# retry: the secret goes in the query string, the fields arrive as Odoo writes
+# them (`False` for an unset value, a naive `YYYY-MM-DD hh:mm:ss` for a
+# timestamp), and the source says so under `normalise`. Nothing in the ERP is
+# coded for it.
+notices:
+  sources:
+    odoo-portal:
+      description: The corporate Odoo (portal.dynapps.es), Odoo 19
+      auth:
+        kind: query_key
+        param: k
+        secret: odoo_portal_hook
+      normalise:
+        false_is_null: true
+        naive_datetime_is_utc: true
+      limits:
+        max_body_bytes: 16384
+        max_per_minute: 120
+        remember_hours: 24
+      channels:
+        ticket-created:
+          when: {_model: helpdesk.ticket}
+          fields:
+            ticket_id: {from: /_id, type: integer, required: true, description: The ticket's id in Odoo.}
+            ticket_ref: {from: /ticket_ref, description: The reference the customer sees.}
+            name: {from: /name, required: true, max_chars: 200, description: The ticket's subject.}
+            team_id: {from: /team_id, type: integer, description: The helpdesk team's id.}
+            stage_id: {from: /stage_id, type: integer, description: The stage's id.}
+            partner_id: {from: /partner_id, type: integer, description: The customer's id.}
+            user_id: {from: /user_id, type: integer, description: The assignee's id, when there is one.}
+            priority: {from: /priority, description: The priority, as Odoo spells it.}
+            created_at: {from: /create_date, type: datetime, description: When the ticket was created (UTC).}
+          # "Something was born": a re-delivery or a reconciliation pass can
+          # never make a second event of it.
+          key: "{ticket_id}:created"
+          event:
+            name: odoo.helpdesk.ticket.created
+            description: A helpdesk ticket has just been created in the corporate Odoo.
+            filters: [team_id, stage_id, priority]

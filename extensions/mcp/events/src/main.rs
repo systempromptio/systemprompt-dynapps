@@ -4,7 +4,10 @@
 //! server's deployment lists under `toolsets:` and serves them, `events/list`
 //! and `events/stream` included for those that declare event types (MCP Events,
 //! SEP-3415). `demo-events` is core's; an extension adds its own toolsets with
-//! `submit_toolset!` and is linked here.
+//! `submit_toolset!` and is linked here. `declared-notices` is this
+//! instance's: one event type per channel of `services/config/notices.yaml`
+//! that declares an `event:`, so an event this instance needs is a
+//! declaration and not a release.
 
 use anyhow::{Context, Result};
 use std::env;
@@ -18,6 +21,10 @@ use systemprompt::system::HostContext;
 // linked into this binary or rules on those bands never fire here and the
 // install's compiled-in template is missing. The external secrets source is
 // found the same way, so a profile naming `onepassword` needs that crate too.
+// Why: `declared-notices` registers itself with `submit_toolset!`, an
+// inventory submission too, so the deployment's `toolsets:` entry finds it
+// only when this crate is linked here.
+use dynapps_notices as _;
 use systemprompt_secrets_onepassword as _;
 use systemprompt_web_admin_governance as _;
 use systemprompt_web_admin_identity as _;

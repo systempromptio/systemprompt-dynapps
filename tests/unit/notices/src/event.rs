@@ -1,12 +1,21 @@
-//! The event says the kind, the person, how loudly, and what it is about.
+//! The notification says the kind, the person, how loudly, and what it is
+//! about.
 
 use chrono::Utc;
+use dynapps_notices::config::{Channel, NoticeDecl};
 use dynapps_notices::gate::project;
 use dynapps_notices::notice::event_of;
 use systemprompt::identifiers::UserId;
 use systemprompt::models::notifications::Attention;
 
 use crate::support::{farm, farm_final, farm_question};
+
+fn notice_of(channel: &Channel) -> &NoticeDecl {
+    channel
+        .notice
+        .as_ref()
+        .expect("the channel declares a notice")
+}
 
 #[test]
 fn a_failed_task_reaches_its_owner_loudly_with_the_run_and_the_task() {
@@ -16,7 +25,7 @@ fn a_failed_task_reaches_its_owner_loudly_with_the_run_and_the_task() {
     let projected = project(channel, &source.normalise, &farm_final("failed")).unwrap();
     let owner = UserId::new("user-ana");
     let event = event_of(
-        channel,
+        notice_of(channel),
         &projected,
         owner.clone(),
         UserId::new("system"),
@@ -45,7 +54,7 @@ fn a_subject_the_notice_has_no_id_for_is_left_out() {
     let channel = &source.channels["task-waiting"];
     let projected = project(channel, &source.normalise, &farm_question()).unwrap();
     let event = event_of(
-        channel,
+        notice_of(channel),
         &projected,
         UserId::new("u"),
         UserId::new("s"),
