@@ -6,7 +6,7 @@ use dynwork_relay::envelope::{HEADER_LEN, VERSION};
 use dynwork_relay::ids::PeerId;
 use systemprompt::models::auth::TokenAuthority;
 use systemprompt_security::jwt::DeploymentTokenAuthority;
-use systemprompt_security::keys::{TokenSigningKey, SigningKeys};
+use systemprompt_security::keys::{SigningKeys, TokenSigningKey};
 
 pub(crate) const ISSUER: &str = "https://relay.test";
 

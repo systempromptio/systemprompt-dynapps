@@ -23,7 +23,7 @@ use systemprompt::models::auth::{
 };
 use systemprompt::traits::BackgroundTasks;
 use systemprompt_security::jwt::DeploymentTokenAuthority;
-use systemprompt_security::keys::{TokenSigningKey, SigningKeys};
+use systemprompt_security::keys::{SigningKeys, TokenSigningKey};
 use tokio::net::TcpStream;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::http::HeaderValue;

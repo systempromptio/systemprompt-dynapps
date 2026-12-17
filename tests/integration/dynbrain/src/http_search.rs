@@ -175,7 +175,7 @@ async fn rerank_server() -> SocketAddr {
 // Why: reqwest's rustls has no default provider; core installs ring at
 // server start, which this suite never runs.
 fn install_tls() {
-    if rustls::crypto::ring::default_provider()
+    if rustls::crypto::aws_lc_rs::default_provider()
         .install_default()
         .is_err()
     {

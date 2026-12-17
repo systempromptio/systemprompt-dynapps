@@ -98,7 +98,8 @@ pub async fn bootstrap_with_secrets(extra: &[(&str, &str)]) -> BootFixture {
 
 pub async fn bootstrap_signing_config() -> BootFixture {
     use base64::Engine as _;
-    let key = systemprompt::security::keys::TokenSigningKey::generate_ed25519().expect("signing key");
+    let key =
+        systemprompt::security::keys::TokenSigningKey::generate_ed25519().expect("signing key");
     let pem = key.to_pkcs8_pem().expect("signing key pem");
     bootstrap(
         Some(base64::engine::general_purpose::STANDARD.encode(pem)),

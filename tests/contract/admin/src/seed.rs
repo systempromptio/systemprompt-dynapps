@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use chrono::{Duration, Utc};
-use jsonwebtoken::{Algorithm, Header, encode};
+use jsonwebtoken::{Header, encode};
 use sqlx::PgPool;
 use systemprompt::identifiers::UserId;
 use systemprompt::models::auth::{
@@ -82,7 +82,10 @@ pub(crate) fn mint(spec: &TokenSpec<'_>) -> String {
     let claims = JwtClaims { registered, custom };
 
     let keys = globals::signing_keys();
-    let mut header = Header::new(Algorithm::RS256);
+    let (_, algorithm) = keys
+        .key_for_kid(keys.active_kid())
+        .expect("the active key is in the keyring");
+    let mut header = Header::new(algorithm.jwt());
     header.kid = Some(keys.active_kid().to_owned());
     encode(&header, &claims, keys.encoding_key()).expect("sign the token")
 }

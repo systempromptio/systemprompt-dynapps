@@ -15,7 +15,7 @@ use systemprompt::models::auth::{
     AuthenticatedUser, JwtAudience, Permission, TokenAuthority, UserJwtRequest,
 };
 use systemprompt_security::jwt::DeploymentTokenAuthority;
-use systemprompt_security::keys::{TokenSigningKey, SigningKeys};
+use systemprompt_security::keys::{SigningKeys, TokenSigningKey};
 use tower::ServiceExt;
 
 static AUTHORITY: LazyLock<Arc<DeploymentTokenAuthority>> = LazyLock::new(|| {

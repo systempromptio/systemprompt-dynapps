@@ -12,7 +12,7 @@ use systemprompt::loader::{BootContext, ServicesState};
 use systemprompt::manifest::profile::Profile;
 use systemprompt::manifest::services::ServicesView;
 use systemprompt::manifest::services::root::ActiveServicesRoot;
-use systemprompt::security::keys::{TokenSigningKey, SigningKeys};
+use systemprompt::security::keys::{SigningKeys, TokenSigningKey};
 use systemprompt::traits::SecretStore;
 use systemprompt_web_admin_core::extension_boot::ExtensionBoot;
 
@@ -87,8 +87,11 @@ impl Fixture {
                 .try_init_config(Some(root.path.as_path()))
                 .expect("config from the fixture profile"),
         );
-        let keys = SigningKeys::new(TokenSigningKey::generate_ed25519().expect("signing key"), &[9; 32])
-            .expect("signing keys");
+        let keys = SigningKeys::new(
+            TokenSigningKey::generate_ed25519().expect("signing key"),
+            &[9; 32],
+        )
+        .expect("signing keys");
         let authority = systemprompt::security::jwt::DeploymentTokenAuthority::new(
             keys,
             config.jwt_issuer.clone(),

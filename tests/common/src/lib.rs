@@ -24,7 +24,7 @@ pub use onepassword_fake::FakeConnect;
 pub use onepassword_fake_cli::FakeOpCli;
 pub use paths::{repo_path, repo_root};
 
-use systemprompt::security::keys::{TokenSigningKey, SigningKeys};
+use systemprompt::security::keys::{SigningKeys, TokenSigningKey};
 
 pub fn ephemeral_signing_keys() -> SigningKeys {
     let key = TokenSigningKey::generate_ed25519().expect("generate an ephemeral signing key");

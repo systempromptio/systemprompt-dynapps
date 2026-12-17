@@ -29,7 +29,7 @@ use systemprompt::models::auth::{
 };
 use systemprompt::storage::LocalFileStorage;
 use systemprompt_security::jwt::DeploymentTokenAuthority;
-use systemprompt_security::keys::{TokenSigningKey, SigningKeys};
+use systemprompt_security::keys::{SigningKeys, TokenSigningKey};
 use tower::ServiceExt;
 
 use crate::fixture::Fixture;

@@ -198,7 +198,7 @@ systemprompt-cli = { version = "0.89.1" }
 axum = "0.8"
 # Loopback TLS for the fake portal (tests/common/src/fake_portal); ring is the
 # provider sqlx already links.
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
 tower = { version = "0.5", features = ["util"] }
 # Plain-HTTP client for suites that drive a local mock upstream.
