@@ -79,9 +79,14 @@ fn a_second_source_is_only_a_declaration() {
     let config = gitlab();
     let source = config.source("gitlab").expect("gitlab is declared");
     assert_eq!(source.auth.describe(), "header_secret");
+    let channel = &source.channels["pipeline-failed"];
     assert_eq!(
-        source.channels["pipeline-failed"].kind,
-        "task.pipeline.failed"
+        channel.notice.as_ref().map(|notice| notice.kind.as_str()),
+        Some("task.pipeline.failed")
+    );
+    assert_eq!(
+        channel.event.as_ref().map(|event| event.name.as_str()),
+        Some("gitlab.pipeline.failed")
     );
 }
 
