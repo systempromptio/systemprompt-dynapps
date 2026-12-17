@@ -1,0 +1,24 @@
+# Inbound notices: which external systems may put a notice in a person's inbox
+# on this instance, and what each may say. Read by the `notices` extension.
+#
+# The gate is `POST /api/hooks/<source>` (or `/api/hooks/<source>/<channel>`).
+# A source is one system: how it proves it is itself, what it may spend, and its
+# channels. A channel is one kind of notice: the body keys that say it is that
+# kind (`when`), the fields that enter (everything else is dropped), who it is
+# for (an e-mail field of the body, never the address bar), what it is about
+# (`subjects`, which the Dynwork screen opens), how loudly it arrives, and the
+# key that turns a repeated delivery into a no-op.
+#
+# A new system is a new entry under `sources:`; a new kind of notice from one
+# already here is a new entry under its `channels:`. Neither is code.
+#
+# The words in `title` and `body` are what the platform's own inbox shows.
+# Dynwork writes its own words from `kind` and `subjects`, in the reader's
+# language.
+
+notices:
+  # No source is declared in the product tree: each instance declares the
+  # systems it trusts in its own services/ (an `ed25519` source needs its
+  # sender's published key, a secret-bearing one a secret granted to it).
+  # Until then every address under /api/hooks answers 404.
+  sources: {}

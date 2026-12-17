@@ -32,6 +32,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 ALLOWED_FILES=(
+  # The inbound notices gate's router state: built once on the first router
+  # call, kept in the extension and cloned into every request.
+  extensions/notices/src/state.rs
   # Admin router constructs this owned managed-resource service once and injects it.
   extensions/web/shared/admin-core/src/state.rs
   # content services construct-and-store their own repository once at service

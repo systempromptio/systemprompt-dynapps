@@ -5,8 +5,9 @@
 #   facade (src/) -> aggregator (extensions/web) -> app (site, jobs)
 #     -> domain (admin/*, content) -> shared (web/shared/*, mcp/shared, secrets/*)
 #
-# extensions/cli/*, extensions/mcp/* (non-shared), extensions/dynwork-relay and
-# extensions/dynwork-routines are entry-tier peers of the aggregator. Three
+# extensions/cli/*, extensions/mcp/* (non-shared), extensions/notices,
+# extensions/dynwork-relay and extensions/dynwork-routines are entry-tier peers
+# of the aggregator. Three
 # properties must hold exactly:
 #
 #   1. No dependency points upward through the layer stack.
@@ -40,6 +41,7 @@ RULES = [
     (r"/extensions/web/Cargo\.toml$", "entry"),
     (r"/extensions/(cli|mcp)/", "entry"),
     (r"/extensions/dynwork-(relay|routines|chats)/", "entry"),
+    (r"/extensions/notices/", "entry"),
     (r"/extensions/dynbrain/", "entry"),
 ]
 
