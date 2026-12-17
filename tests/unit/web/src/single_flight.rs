@@ -74,10 +74,10 @@ async fn a_cancelled_loader_hands_the_load_to_a_waiting_caller() {
         Duration::from_millis(20),
         flight.run("subject", || counted_load(&loads, 1)),
     );
-    let (cancelled, waited) = tokio::join!(cancelled, waiter);
+    let (cancelled, second_answer) = tokio::join!(cancelled, waiter);
 
     assert!(cancelled.is_err(), "the first caller gave up mid-load");
-    assert_eq!(waited, 2, "the waiting caller ran the load itself");
+    assert_eq!(second_answer, 2, "the waiting caller ran the load itself");
     assert_eq!(flight.in_flight(), 0);
 }
 
