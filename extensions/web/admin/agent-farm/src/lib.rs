@@ -37,6 +37,7 @@
 
 pub mod agent_page;
 pub mod agent_route;
+pub mod agent_sources;
 pub mod agents;
 pub mod agents_detail;
 pub mod agents_stats;
@@ -65,6 +66,7 @@ pub mod people;
 pub mod routes;
 pub mod schedules;
 pub mod schedules_view;
+pub mod source_models;
 pub mod sp;
 pub mod tasks_list;
 pub mod tasks_row;
