@@ -1591,10 +1591,12 @@ checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
 name = "dynapps-notices"
 version = "0.85.0"
 dependencies = [
+ "async-trait",
  "axum",
  "base64 0.22.1",
  "chrono",
  "ring",
+ "rmcp",
  "serde",
  "serde_json",
  "serde_yaml_ng",
@@ -7556,6 +7558,7 @@ name = "systemprompt-mcp-events"
 version = "0.85.0"
 dependencies = [
  "anyhow",
+ "dynapps-notices",
  "rustls",
  "systemprompt",
  "systemprompt-secrets-onepassword",

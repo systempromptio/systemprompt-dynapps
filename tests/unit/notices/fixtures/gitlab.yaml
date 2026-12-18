@@ -19,17 +19,23 @@ notices:
         pipeline-failed:
           when_header: {X-Gitlab-Event: Pipeline Hook}
           when: {object_kind: pipeline, /object_attributes/status: failed}
-          kind: task.pipeline.failed
-          area: routines
-          attention: human
           fields:
-            pipeline_id: {from: /object_attributes/id, required: true}
+            pipeline_id: {from: /object_attributes/id, type: integer, required: true}
             status: {from: /object_attributes/status, required: true}
             ref: {from: /object_attributes/ref}
+            project_id: {from: /project/id, type: integer}
             project: {from: /project/path_with_namespace}
             author: {from: /user/email, required: true}
-          recipient: {field: author}
-          subjects:
-            - {kind: run, id: "gitlab-{pipeline_id}"}
           key: "{pipeline_id}:{status}"
-          title: "{project}: pipeline on {ref} {status}"
+          notice:
+            kind: task.pipeline.failed
+            area: routines
+            attention: human
+            recipient: {field: author}
+            subjects:
+              - {kind: run, id: "gitlab-{pipeline_id}"}
+            title: "{project}: pipeline on {ref} {status}"
+          event:
+            name: gitlab.pipeline.failed
+            description: A pipeline of gitlab.dynapps.be has failed.
+            filters: [project_id, ref]

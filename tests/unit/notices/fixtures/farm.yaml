@@ -23,11 +23,10 @@ notices:
         # The farm retries for about 15 minutes; two days outlasts it by far.
         remember_hours: 48
       channels:
+        # A notice and an event from one delivery: the owner is told, and a
+        # task that watches for a failure anywhere can be started by it.
         task-failed:
           when: {event: final, state: failed}
-          kind: farm.task.failed
-          area: routines
-          attention: human
           fields: &farm_final
             task_id: {from: /task_id, required: true}
             owner: {from: /owner_email, required: true}
@@ -36,40 +35,50 @@ notices:
             reason: {from: /failure_reason, max_chars: 200}
             summary: {from: /summary, max_chars: 500}
             schedule_id: {from: /schedule_id}
-          recipient: {field: owner}
-          subjects: &farm_subjects
-            - {kind: run, id: "{task_id}"}
-            - {kind: routine, id: "{schedule_id}"}
           key: "{task_id}:final"
-          title: "{name} failed"
-          body: "{reason}"
+          notice:
+            kind: farm.task.failed
+            area: routines
+            attention: human
+            recipient: {field: owner}
+            subjects: &farm_subjects
+              - {kind: run, id: "{task_id}"}
+              - {kind: routine, id: "{schedule_id}"}
+            title: "{name} failed"
+            body: "{reason}"
+          event:
+            name: farm.task.failed
+            description: A task of the Agent Farm has failed.
+            filters: [owner, schedule_id]
         task-waiting:
           when: {event: question}
-          kind: farm.task.waiting
-          area: routines
-          attention: human
           fields:
             task_id: {from: /task_id, required: true}
             owner: {from: /owner_email, required: true}
             name: {from: /name}
-            seq: {from: /seq, required: true}
+            seq: {from: /seq, type: integer, required: true}
             question: {from: /question, max_chars: 500}
             schedule_id: {from: /schedule_id}
-          recipient: {field: owner}
-          subjects: *farm_subjects
           key: "{task_id}:question:{seq}"
-          title: "{name} is waiting for your answer"
-          body: "{question}"
+          notice:
+            kind: farm.task.waiting
+            area: routines
+            attention: human
+            recipient: {field: owner}
+            subjects: *farm_subjects
+            title: "{name} is waiting for your answer"
+            body: "{question}"
         # Every other final state (succeeded, cancelled, expired) is this one:
         # `when` holds for any `final`, and `task-failed` sorts before it.
         task-finished:
           when: {event: final}
-          kind: farm.task.finished
-          area: routines
-          attention: agent
           fields: *farm_final
-          recipient: {field: owner}
-          subjects: *farm_subjects
           key: "{task_id}:final"
-          title: "{name} finished ({state})"
-          body: "{summary}"
+          notice:
+            kind: farm.task.finished
+            area: routines
+            attention: agent
+            recipient: {field: owner}
+            subjects: *farm_subjects
+            title: "{name} finished ({state})"
+            body: "{summary}"
