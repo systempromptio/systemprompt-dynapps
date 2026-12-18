@@ -107,7 +107,8 @@
   overflow-wrap: anywhere;
 }
 
-.sp-bell__excerpt {
+/* The notice's own body line, under its title; an empty one adds no gap. */
+.sp-bell__body {
   overflow: hidden;
   color: var(--sp-text-secondary);
   font-size: var(--sp-text-xs);
@@ -115,6 +116,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.sp-bell__body:empty { display: none; }
 
 .sp-bell__meta {
   display: flex;
