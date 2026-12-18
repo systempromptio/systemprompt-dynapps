@@ -1,0 +1,1 @@
+{"error":{"code":"agent_read_only","message":"the agent 'code-reviewer' belongs to the platform: it is changed in the platform's configuration, not through the API"}}

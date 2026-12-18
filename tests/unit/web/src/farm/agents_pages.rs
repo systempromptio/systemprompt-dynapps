@@ -46,6 +46,10 @@ async fn agents_page_lists_every_tenants_catalogue() -> TestResult {
     // Last change from farm-api, and a platform agent's is not tracked.
     assert!(page.has("by luis@example.org"));
     assert!(page.has("not tracked"));
+    // Evals: release-notes has an unresolved hard failure, my-helper is
+    // healthy, and lab-helper's read 404s and shows a dash, not a guess.
+    assert!(page.has("failing"));
+    assert!(page.has("on track"));
     // Rows link to their own tenant's detail and to their filtered views.
     assert!(page.has("/admin/farm/agents/release-notes?tenant=dynapps-internal"));
     assert!(page.has("/admin/farm/agents/lab-helper?tenant=lab-b"));
@@ -91,6 +95,43 @@ async fn every_agent_filter_reaches_farm_api() -> TestResult {
             .iter()
             .any(|r| has_all(r, &["scope=team", "shared=false"])),
         "{lists:?}"
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_evals_column_reads_each_non_platform_agent_by_its_own_tenant() -> TestResult {
+    let farm = fake_farm(Mode::Normal).await?;
+    let page = get_page(fixed_api(&farm.base, TOKEN), "/farm/agents", true).await?;
+    assert_eq!(page.status, StatusCode::OK);
+    // code-reviewer is a platform agent: no evals call, "not tracked" like
+    // its last change.
+    let evals: Vec<String> = reads(&farm.seen(), "/agents/")
+        .into_iter()
+        .filter(|r| r.contains("/evals?"))
+        .collect();
+    assert!(
+        evals
+            .iter()
+            .any(|r| r.contains("/agents/release-notes/evals?")
+                && r.contains("tenant=dynapps-internal")),
+        "{evals:?}"
+    );
+    assert!(
+        evals.iter().any(
+            |r| r.contains("/agents/my-helper/evals?") && r.contains("tenant=dynapps-internal")
+        ),
+        "{evals:?}"
+    );
+    assert!(
+        evals
+            .iter()
+            .any(|r| r.contains("/agents/lab-helper/evals?") && r.contains("tenant=lab-b")),
+        "{evals:?}"
+    );
+    assert!(
+        evals.iter().all(|r| !r.contains("/agents/code-reviewer/")),
+        "a platform agent is never measured: {evals:?}"
     );
     Ok(())
 }
@@ -160,10 +201,16 @@ async fn an_agent_page_shows_its_window_sharing_schedules_runs_and_history() -> 
     );
     assert!(page.has("Write release notes in English, grouped by module."));
     assert!(page.has("/admin/farm/tasks?tenant=dynapps-internal&agent=release-notes&window=7d"));
+    // Evals: the hard criterion that just failed, apart from the rest.
+    assert!(page.has("Evals"));
+    assert!(page.has("Did it close an issue that carries steps to reproduce?"));
+    assert!(page.has("1 failure(s) in 12 runs"));
+    assert!(page.has("field close_reason = not_planned · 2026-12-16 09:00:00 UTC"));
     let seen = reads(&farm.seen(), "");
     for needle in [
         "/agents/release-notes?",
         "/agents/release-notes/history?",
+        "/agents/release-notes/evals?",
         "/schedules?",
         "/tasks?",
     ] {

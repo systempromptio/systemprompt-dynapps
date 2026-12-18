@@ -11,6 +11,7 @@ mod cost_pure;
 mod credentials_pure;
 mod dashboard;
 mod dashboard_pure;
+mod evals_pure;
 mod filter_pages;
 mod more_pages;
 mod redirects;

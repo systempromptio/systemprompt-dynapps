@@ -11,6 +11,7 @@ use serde::Serialize;
 use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
 use systemprompt_web_admin_core::ssr::types::tabs::TabLinkView;
 
+use crate::agent_evals_section::{EvalsSectionView, evals_section};
 use crate::agents_detail::{AgentDetailView, agent_detail};
 use crate::agents_stats::AgentStats;
 use crate::agents_view::cost_window;
@@ -18,6 +19,7 @@ use crate::agents_who::{MemberView, members};
 use crate::cost_tiles::Kpi;
 use crate::filters::UrlState;
 use crate::models::{AgentChange, AgentOut, ScheduleOut, TaskOut};
+use crate::models_evals::AgentEvals;
 use crate::schedules_view::{ScheduleRowView, schedule_row};
 use crate::sp::TaskLink;
 use crate::usage::{format_usd, task_link};
@@ -53,6 +55,7 @@ pub struct AgentPageContext {
     pub tasks_href: String,
     pub cost_href: String,
     pub history: Option<Vec<LineView>>,
+    pub evals: Option<EvalsSectionView>,
 }
 
 /// What the page read. `agent` is `None` when farm-api could not be read;
@@ -69,6 +72,7 @@ pub struct AgentInput<'a> {
     pub runs: &'a [TaskOut],
     pub run_costs: Option<&'a HashMap<TaskLink, i64>>,
     pub history: Option<&'a [AgentChange]>,
+    pub evals: Option<&'a AgentEvals>,
 }
 
 fn run_line(task: &TaskOut, costs: Option<&HashMap<TaskLink, i64>>) -> LineView {
@@ -237,5 +241,6 @@ pub fn agent_page(input: &AgentInput<'_>) -> AgentPageContext {
         tasks_href,
         cost_href,
         history: input.history.map(|h| h.iter().map(change_line).collect()),
+        evals: input.evals.map(evals_section),
     }
 }

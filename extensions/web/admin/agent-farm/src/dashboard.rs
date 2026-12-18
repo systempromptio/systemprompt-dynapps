@@ -1,8 +1,8 @@
 //! Dashboard: the farm at a glance, all tenants mixed unless one is chosen,
 //! over a window (24h, 7d by default, 30d).
 //!
-//! The reads are fixed in number and run together, each narrowed by farm-api:
-//! the window's tasks from the light listing (at most
+//! Most reads are fixed in number and run together, each narrowed by
+//! farm-api: the window's tasks from the light listing (at most
 //! [`crate::window::WINDOW_PAGES`] pages; more says the numbers are partial),
 //! how many run and wait now (`state=running`, `state=queued`), the failed
 //! runs of the window, the runs waiting for an answer (`waiting_input=true`),
@@ -11,6 +11,12 @@
 //! catalogue tiles. systemprompt gives the window's cost in one query. Any
 //! block that cannot be read shows a dash, adds a fault to the shell's notice
 //! and leaves the rest of the page standing.
+//!
+//! One exception: `quality` ([`attention_quality::read`]) has no list
+//! farm-api can narrow for it yet, so it costs one call per agent of the
+//! catalogue page instead of one call for the whole panel — bounded, not
+//! fixed, and never added to the shell's faults (a single agent's evals
+//! failing to read is not the dashboard's failure).
 //!
 //! "By person" is shown only to whoever reads other people's runs: the owner
 //! of the tenant, a department lead or a platform reader
@@ -27,6 +33,7 @@ use systemprompt_web_admin_core::ssr::helpers::{Viewer, render_page_with_faults}
 use systemprompt_web_admin_core::ssr::page::Page;
 
 use crate::attention::Attention;
+use crate::attention_quality;
 use crate::client::{CredentialFilter, FarmApi, ScheduleFilter, TaskFilter};
 use crate::cost::session_totals;
 use crate::credentials::read as read_credentials;
@@ -187,7 +194,10 @@ pub async fn dashboard_page(
     let unread = read.is_empty() && !errors.as_slice().is_empty();
     s.faults.extend(errors.into_vec());
     let tasks = (s.ready && !unread).then_some(read);
-    let totals = session_totals(&sp, tasks.as_deref(), &mut s.faults).await;
+    let (totals, quality) = tokio::join!(
+        session_totals(&sp, tasks.as_deref(), &mut s.faults),
+        attention_quality::read(&api, &tenant, lists.agents.as_ref()),
+    );
     let ctx = dashboard_view(&DashboardInput {
         state: &state,
         tenants: &s.tenants,
@@ -203,6 +213,7 @@ pub async fn dashboard_page(
             failed: lists.failed.as_ref().map_or(&[], |l| l.items.as_slice()),
             paused: lists.paused.as_ref().map_or(&[], |l| l.items.as_slice()),
             expiring: lists.expiring.as_ref().map_or(&[], |l| l.items.as_slice()),
+            quality: &quality,
             now,
         },
         agents: lists.agents.as_ref(),

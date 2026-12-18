@@ -5,6 +5,8 @@
   shared with, its schedules, its recent runs and, for whoever farm-api lets
   read it (a tenant admin, a personal agent's owner, a shared agent's
   editors), its history. Every link opens the view filtered by this agent.
+  Evals is absent for a platform agent (never measured) and for anybody
+  farm-api does not let read it the same way history is.
 --}}
 {{#> layout page_title=title page_id=page}}
     {{#*inline "content"}}
@@ -90,6 +92,55 @@
       {{/if}}
     </div>
     </section>
+
+    {{#if evals}}
+    <section class="sp-section" aria-label="Evals">
+    {{> components/section title="Evals" note=evals.summary}}
+    {{#if evals.enabled}}
+    {{#if evals.hard}}
+    {{#> components/table caption="Criteria that can never fail"}}
+      <thead><tr><th scope="col">Question</th><th scope="col">Answered by</th><th scope="col">State</th></tr></thead>
+      <tbody>
+        {{#each evals.hard}}
+        <tr>
+          <td class="sp-table__cell--stacked"><span class="sp-table__cell--primary">{{question}}</span><span class="sp-table__cell--secondary">{{from}}</span></td>
+          <td>{{answered_by}}</td>
+          <td>{{> components/badge tone=tone text=stat}}{{#if last_failure}}<br><span class="sp-table__cell--secondary">{{last_failure}}</span>{{/if}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    {{/components/table}}
+    {{/if}}
+    {{#if evals.good}}
+    <div class="sp-u-mt-4">
+    {{#> components/table caption="Criteria that are measured"}}
+      <thead><tr><th scope="col">Question</th><th scope="col">Answered by</th><th scope="col">State</th></tr></thead>
+      <tbody>
+        {{#each evals.good}}
+        <tr>
+          <td class="sp-table__cell--stacked"><span class="sp-table__cell--primary">{{question}}</span><span class="sp-table__cell--secondary">{{from}}</span></td>
+          <td>{{answered_by}}</td>
+          <td>{{> components/badge tone=tone text=stat}}{{#if last_failure}}<br><span class="sp-table__cell--secondary">{{last_failure}}</span>{{/if}}</td>
+        </tr>
+        {{/each}}
+      </tbody>
+    {{/components/table}}
+    </div>
+    {{/if}}
+    {{#if evals.actions}}
+    <dl class="sp-kv-list sp-u-mt-4">
+      {{#each evals.actions}}<div class="sp-kv-row"><dt>{{action}}</dt><dd>{{says}}</dd></div>{{/each}}
+    </dl>
+    {{/if}}
+    {{#if evals.signal}}<p class="sp-table__cell--secondary sp-u-mt-4">{{evals.signal}}</p>{{/if}}
+    {{#if evals.reviewer}}<p class="sp-table__cell--secondary">{{evals.reviewer}}</p>{{/if}}
+    {{#each evals.health}}<p class="sp-table__cell--secondary">{{says}}</p>{{/each}}
+    <p class="sp-table__cell--secondary">Over the last {{evals.window_days}} days · {{evals.runs}} runs.</p>
+    {{else}}
+    {{> components/empty-state heading="No evals" message=evals.summary}}
+    {{/if}}
+    </section>
+    {{/if}}
 
     <section class="sp-section" aria-label="Instructions">
       {{> components/section title="Instructions"}}

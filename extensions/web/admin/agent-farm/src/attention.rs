@@ -1,11 +1,16 @@
-//! What on the farm needs the viewer: runs waiting for an answer, runs that
-//! failed, schedules that are paused and credentials that expire soon.
+//! What on the farm needs the viewer.
+//!
+//! Runs waiting for an answer, runs that failed, schedules that are paused,
+//! credentials that expire soon, and an agent whose hard criterion — the
+//! kind that can never fail — just did.
 //!
 //! Each list is read from farm-api already narrowed (`waiting_input=true`,
 //! `state=failed`, `state=paused`, `expires_before`). A farm-api that predates
 //! a filter ignores it and answers the whole list, so every item is checked
 //! once more here before it is shown: an older farm-api shows less, never
-//! something that does not need attention.
+//! something that does not need attention. `quality` is the one exception:
+//! [`crate::attention_quality`] builds it ahead of time, since farm-api has
+//! no list to narrow it from yet.
 
 use chrono::{DateTime, Utc};
 use serde::Serialize;
@@ -18,17 +23,23 @@ pub const PER_KIND: usize = 3;
 pub const WAITING_SHOWN: usize = 5;
 
 /// The lists the dashboard read for its attention panel.
+///
+/// `quality` is built ahead of time (`crate::attention_quality::read`):
+/// unlike the rest, it has no single farm-api list to narrow it from, so the
+/// dashboard reads each of its own agents' evals and this module only
+/// places the result in the panel.
 #[derive(Debug, Clone, Copy)]
 pub struct Attention<'a> {
     pub waiting: &'a [TaskOut],
     pub failed: &'a [TaskOut],
     pub paused: &'a [ScheduleOut],
     pub expiring: &'a [CredentialOut],
+    pub quality: &'a [AttentionItem],
     pub now: DateTime<Utc>,
 }
 
 /// One line of the panel: what it is, a line about it and where it opens.
-#[derive(Debug, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct AttentionItem {
     pub icon: &'static str,
     pub title: String,
@@ -137,6 +148,7 @@ fn credential_line(c: &CredentialOut, now: DateTime<Utc>, tenant: Option<&str>) 
 pub fn attention_items(att: &Attention<'_>, tenant: Option<&str>) -> Vec<AttentionItem> {
     let mut items: Vec<AttentionItem> = waiting(att).collect();
     items.extend(failed(att));
+    items.extend(att.quality.iter().take(PER_KIND).cloned());
     items.extend(paused(att, tenant));
     items.extend(
         expiring(att.expiring, att.now)

@@ -15,6 +15,7 @@
 
 mod agents;
 mod error;
+mod evals;
 mod ids;
 mod lists;
 mod token;

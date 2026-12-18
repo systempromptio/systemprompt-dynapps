@@ -2,7 +2,7 @@
 //! attention and the people table.
 
 use chrono::{TimeZone, Utc};
-use systemprompt_web_admin_agent_farm::attention::{Attention, attention_items};
+use systemprompt_web_admin_agent_farm::attention::{Attention, AttentionItem, attention_items};
 use systemprompt_web_admin_agent_farm::models::{CredentialOut, ScheduleOut, TaskOut, WhoAmI};
 use systemprompt_web_admin_agent_farm::people::{person_views, reads_people};
 
@@ -74,24 +74,32 @@ fn attention_keeps_only_what_needs_it() {
             ..CredentialOut::default()
         },
     ];
+    let quality = [AttentionItem {
+        icon: "gauge",
+        title: "Hard failure · a-cs-agent".to_owned(),
+        meta: "field close_reason = not_planned · 2026-12-09 00:00:00 UTC".to_owned(),
+        href: "/admin/farm/tasks/t1?tenant=lab-b".to_owned(),
+    }];
     let items = attention_items(
         &Attention {
             waiting: &waiting,
             failed: &failed,
             paused: &paused,
             expiring: &creds,
+            quality: &quality,
             now,
         },
         Some("lab-b"),
     );
     let titles: Vec<&str> = items.iter().map(|i| i.title.as_str()).collect();
-    assert_eq!(titles.len(), 4, "{titles:?}");
+    assert_eq!(titles.len(), 5, "{titles:?}");
     assert!(titles[0].starts_with("Waiting for an answer · aaaaaaaa"));
     assert!(titles[1].starts_with("Failed · cccccccc"));
-    assert_eq!(titles[2], "Paused schedule · s1");
-    assert!(titles[3].ends_with("· soon"), "{titles:?}");
+    assert!(titles[2].starts_with("Hard failure · a-cs-agent"));
+    assert_eq!(titles[3], "Paused schedule · s1");
+    assert!(titles[4].ends_with("· soon"), "{titles:?}");
     assert_eq!(
-        items[2].href,
+        items[3].href,
         "/admin/farm/schedules?tenant=lab-b&state=paused"
     );
 }
