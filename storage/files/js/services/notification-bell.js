@@ -1,35 +1,27 @@
 // The notification bell: the signed-in user's feed from core's notification
-// fabric (mentions, shares and stream items), kept live from the AG-UI
-// stream. Read state is stored per user in core, so this bell, the bridge
-// and the documents MCP inbox show one unread count.
+// fabric (mentions, shares, stream items and whatever a declared source put
+// in their inbox), kept live from the AG-UI stream. Read state is stored per
+// user in core, so this bell, the bridge and the documents MCP inbox show one
+// unread count. What each line reads as is `notification-text.js`; the bell
+// fetches, resolves the names it can, and draws.
 import { rawFetch, rawResponse } from './api.js';
 import { cloneRow, formatDate } from './drive-rows.js';
 import { REOPENED, onDocumentEvent } from './doc-events.js';
 import { initDelegation, onOutsideClick } from './events.js';
+import {
+  noticeActors,
+  noticeAttention,
+  noticeBody,
+  noticeLink,
+  noticeText,
+} from './notification-text.js';
 
 const LIST_LIMIT = 20;
 const UNREAD_CAP = 1000;
 
-const KIND_TEXT = {
-  'document.comment.mentioned': 'mentioned you in a comment',
-  'document.shared': 'shared a document with you',
-};
-
-const actorOf = (n) => {
-  const name = n.actor_display ?? 'Someone';
-  return n.via_agent ? `${name}'s agent` : name;
-};
-
-const textOf = (n) => {
-  const folded = n.coalesce_count > 1 ? ` (${n.coalesce_count})` : '';
-  if (n.kind === 'stream.published') return `${actorOf(n)} posted in #${n.stream}${folded}`;
-  return `${actorOf(n)} ${KIND_TEXT[n.kind] ?? n.kind}${folded}`;
-};
-
-const ATTENTION_TEXT = { human: 'Needs you', agent: 'For your agent', silent: '' };
-
 const createBell = (root) => {
-  const { inboxApi } = root.dataset;
+  const { inboxApi, peopleApi } = root.dataset;
+  const names = new Map();
   const button = root.querySelector('[data-action="bell-toggle"]');
   const panel = root.querySelector('.sp-bell__panel');
   const list = root.querySelector('[data-slot="bell-list"]');
@@ -48,18 +40,47 @@ const createBell = (root) => {
     body: JSON.stringify(ids ? { ids } : { all: true }),
   });
 
+  // Names without the transport's error toast, for the same reason the feed
+  // is read that way: the panel still opens when the people route cannot
+  // answer, and an actor nobody can name is left out of the line. An id the
+  // route does not name is remembered as nameless so it is asked for once.
+  const resolveNames = async (notifications) => {
+    const wanted = [...new Set(noticeActors(notifications))].filter((id) => !names.has(id));
+    if (!peopleApi || !wanted.length) return;
+    let answered = false;
+    try {
+      const resp = await rawResponse(`${peopleApi}?ids=${encodeURIComponent(wanted.join(','))}`);
+      if (resp.ok) {
+        for (const person of (await resp.json())?.people ?? []) {
+          names.set(person.user_id, person.display_name || person.email || '');
+        }
+        answered = true;
+      }
+    } catch {
+      // A name is a convenience, so a transport failure leaves the cache
+      // alone and the next open asks again.
+    }
+    if (answered) for (const id of wanted) if (!names.has(id)) names.set(id, '');
+  };
+
+  const nameOf = (id) => names.get(id) ?? '';
+
   const item = (n) => {
+    const attention = noticeAttention(n);
     const row = cloneRow('bell-item', {
-      text: textOf(n),
-      excerpt: n.excerpt ?? '',
-      attention: ATTENTION_TEXT[n.attention] ?? '',
+      text: noticeText(n, nameOf),
+      body: noticeBody(n),
+      attention: attention.label,
       time: formatDate(n.last_event_at),
     });
     row.dataset.id = n.id;
     row.classList.toggle('sp-bell__item--unread', !n.read_at);
     row.classList.toggle('sp-bell__item--human', n.attention === 'human');
+    const field = row.querySelector('[data-field="attention"]');
+    if (attention.hint) field.title = attention.hint;
     const link = row.querySelector('[data-field="link"]');
-    if (n.action?.open_url) link.href = n.action.open_url;
+    const url = noticeLink(n);
+    if (url) link.href = url;
     link.addEventListener('click', () => {
       if (!n.read_at) markRead([n.id]).catch(() => undefined);
     });
@@ -77,7 +98,9 @@ const createBell = (root) => {
     root.hidden = !resp.ok;
     if (!resp.ok) return;
     const body = await resp.json();
-    list.replaceChildren(...(body?.notifications ?? []).map(item));
+    const notifications = body?.notifications ?? [];
+    await resolveNames(notifications);
+    list.replaceChildren(...notifications.map(item));
     setUnread(body?.unread ?? 0, body?.unread_capped);
     showEmpty();
   };
@@ -88,13 +111,18 @@ const createBell = (root) => {
     }
   };
 
+  const created = async (value) => {
+    await resolveNames([value.notification]);
+    list.querySelector(`[data-id="${CSS.escape(value.notification.id)}"]`)?.remove();
+    list.prepend(item(value.notification));
+    if (list.children.length > LIST_LIMIT) list.lastElementChild.remove();
+    setUnread(value.unread);
+    showEmpty();
+  };
+
   const onEvent = (name, value) => {
     if (name === 'notification.created') {
-      list.querySelector(`[data-id="${CSS.escape(value.notification.id)}"]`)?.remove();
-      list.prepend(item(value.notification));
-      if (list.children.length > LIST_LIMIT) list.lastElementChild.remove();
-      setUnread(value.unread);
-      showEmpty();
+      created(value).catch(() => undefined);
     } else if (name === 'notification.read') {
       readLocally(value.ids);
       setUnread(value.unread);
