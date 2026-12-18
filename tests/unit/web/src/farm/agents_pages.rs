@@ -111,15 +111,22 @@ async fn the_evals_column_reads_each_non_platform_agent_by_its_own_tenant() -> T
         .filter(|r| r.contains("/evals?"))
         .collect();
     assert!(
-        evals.iter().any(|r| r.contains("/agents/release-notes/evals?") && r.contains("tenant=dynapps-internal")),
+        evals
+            .iter()
+            .any(|r| r.contains("/agents/release-notes/evals?")
+                && r.contains("tenant=dynapps-internal")),
         "{evals:?}"
     );
     assert!(
-        evals.iter().any(|r| r.contains("/agents/my-helper/evals?") && r.contains("tenant=dynapps-internal")),
+        evals.iter().any(
+            |r| r.contains("/agents/my-helper/evals?") && r.contains("tenant=dynapps-internal")
+        ),
         "{evals:?}"
     );
     assert!(
-        evals.iter().any(|r| r.contains("/agents/lab-helper/evals?") && r.contains("tenant=lab-b")),
+        evals
+            .iter()
+            .any(|r| r.contains("/agents/lab-helper/evals?") && r.contains("tenant=lab-b")),
         "{evals:?}"
     );
     assert!(

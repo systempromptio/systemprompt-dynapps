@@ -23,7 +23,7 @@ fn hard(id: &str, n: i64, failures: i64, failure: Option<EvalLastFailure>) -> Ev
     }
 }
 
-fn soft(id: &str, n: i64, accuracy: f64, ci: [f64; 2], threshold: f64, meets: bool) -> EvalCriterionState {
+fn soft(id: &str, n: i64, accuracy: f64, ci: [f64; 2], threshold: f64) -> EvalCriterionState {
     EvalCriterionState {
         criterion: id.to_owned(),
         question: format!("question for {id}"),
@@ -32,7 +32,7 @@ fn soft(id: &str, n: i64, accuracy: f64, ci: [f64; 2], threshold: f64, meets: bo
         accuracy: Some(accuracy),
         ci: Some(ci.to_vec()),
         threshold: Some(threshold),
-        meets: Some(meets),
+        meets: Some(accuracy >= threshold),
         ..EvalCriterionState::default()
     }
 }
@@ -77,7 +77,10 @@ fn a_disabled_agent_shows_off_with_the_farms_own_sentence() {
     let badge = evals_badge(&evals);
     assert_eq!(badge.tone, "muted");
     assert_eq!(badge.text, "off");
-    assert_eq!(badge.note.as_deref(), Some("Sin evals a propósito: too new"));
+    assert_eq!(
+        badge.note.as_deref(),
+        Some("Sin evals a propósito: too new")
+    );
     assert_eq!(platform_badge().text, "not tracked");
     assert_eq!(unavailable_badge().text, "—");
 }
@@ -95,10 +98,7 @@ fn a_hard_failure_outranks_everything_else_and_picks_the_most_recent() {
         reason: Some("field close_reason = not_planned".to_owned()),
     };
     let evals = enabled(
-        vec![
-            hard("a", 10, 1, Some(older)),
-            hard("b", 10, 1, Some(newer)),
-        ],
+        vec![hard("a", 10, 1, Some(older)), hard("b", 10, 1, Some(newer))],
         vec![],
     );
     let failure = hard_failure_of(&evals).expect("a hard failure");
@@ -111,11 +111,11 @@ fn a_hard_failure_outranks_everything_else_and_picks_the_most_recent() {
 
 #[test]
 fn below_target_and_a_tuning_issue_are_both_warnings_hard_failure_wins() {
-    let below = enabled(vec![soft("x", 20, 0.5, [0.3, 0.7], 0.9, false)], vec![]);
+    let below = enabled(vec![soft("x", 20, 0.5, [0.3, 0.7], 0.9)], vec![]);
     assert_eq!(evals_badge(&below).text, "1 below target");
 
     let tuning = enabled(
-        vec![soft("x", 20, 0.95, [0.8, 0.99], 0.9, true)],
+        vec![soft("x", 20, 0.95, [0.8, 0.99], 0.9)],
         vec![EvalHealthItem {
             kind: "saturated".to_owned(),
             criterion: Some("x".to_owned()),
@@ -127,7 +127,7 @@ fn below_target_and_a_tuning_issue_are_both_warnings_hard_failure_wins() {
     assert_eq!(badge.text, "needs tuning");
 
     let clean = enabled(
-        vec![soft("x", 20, 0.95, [0.8, 0.99], 0.9, true)],
+        vec![soft("x", 20, 0.95, [0.8, 0.99], 0.9)],
         vec![EvalHealthItem {
             kind: "noise".to_owned(),
             criterion: None,
@@ -157,7 +157,7 @@ fn the_section_merges_plain_wording_with_the_numbers_and_drops_noise() {
             runs: 40,
             criteria: vec![
                 hard("never-closes", 12, 1, Some(failure)),
-                soft("helpful", 22, 0.9545, [0.79, 0.98], 0.9, true),
+                soft("helpful", 22, 0.9545, [0.79, 0.98], 0.9),
             ],
             health: vec![
                 EvalHealthItem {

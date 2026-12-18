@@ -11,7 +11,11 @@ use super::{FarmApi, FarmApiError, is_agent_slug};
 use crate::models_evals::AgentEvals;
 
 impl FarmApi {
-    pub async fn get_agent_evals(&self, tenant: &str, slug: &str) -> Result<AgentEvals, FarmApiError> {
+    pub async fn get_agent_evals(
+        &self,
+        tenant: &str,
+        slug: &str,
+    ) -> Result<AgentEvals, FarmApiError> {
         if !is_agent_slug(slug) {
             return Err(FarmApiError::BadSlug(slug.to_owned()));
         }

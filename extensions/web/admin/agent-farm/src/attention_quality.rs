@@ -30,7 +30,12 @@ fn items_from(evals: &BTreeMap<String, AgentEvals>, tenant: Option<&str>) -> Vec
             let failure = hard_failure_of(evals)?;
             let at = failure.at.unwrap_or_default().to_owned();
             let link = failure.task_id.map_or_else(
-                || href("/admin/farm/agents", &[("tenant", tenant.unwrap_or_default()), ("q", slug)]),
+                || {
+                    href(
+                        "/admin/farm/agents",
+                        &[("tenant", tenant.unwrap_or_default()), ("q", slug)],
+                    )
+                },
                 |id| task_href(id, tenant),
             );
             Some((
@@ -49,5 +54,8 @@ fn items_from(evals: &BTreeMap<String, AgentEvals>, tenant: Option<&str>) -> Vec
         })
         .collect();
     rows.sort_by(|a, b| b.0.cmp(&a.0));
-    rows.into_iter().take(PER_KIND).map(|(_, item)| item).collect()
+    rows.into_iter()
+        .take(PER_KIND)
+        .map(|(_, item)| item)
+        .collect()
 }

@@ -63,7 +63,9 @@ pub fn evals_section(evals: &AgentEvals) -> EvalsSectionView {
             .health
             .iter()
             .filter(|h| h.kind != NOISE)
-            .map(|h| HealthRowView { says: h.says.clone() })
+            .map(|h| HealthRowView {
+                says: h.says.clone(),
+            })
             .collect(),
         signal: evals.plain.signal.clone(),
         actions: evals
@@ -96,7 +98,11 @@ fn reviewer_note(evals: &AgentEvals) -> Option<String> {
     ))
 }
 
-fn merge_criteria(plain: &[EvalsCriterionPlain], state: &[EvalCriterionState], hard: bool) -> Vec<CriterionRowView> {
+fn merge_criteria(
+    plain: &[EvalsCriterionPlain],
+    state: &[EvalCriterionState],
+    hard: bool,
+) -> Vec<CriterionRowView> {
     plain
         .iter()
         .map(|p| {
@@ -140,10 +146,12 @@ fn stat_label(c: &EvalCriterionState, hard: bool) -> String {
     let pct = c
         .accuracy
         .map_or_else(|| "—".to_owned(), |a| format!("{:.0}%", a * 100.0));
-    let margin = c.ci.as_deref().and_then(|v| v.first().zip(v.get(1))).map_or_else(
-        String::new,
-        |(lo, hi)| format!(" ({:.0}–{:.0}%)", lo * 100.0, hi * 100.0),
-    );
+    let margin =
+        c.ci.as_deref()
+            .and_then(|v| v.first().zip(v.get(1)))
+            .map_or_else(String::new, |(lo, hi)| {
+                format!(" ({:.0}–{:.0}%)", lo * 100.0, hi * 100.0)
+            });
     let target = c
         .threshold
         .map_or_else(String::new, |t| format!(" · target {:.0}%", t * 100.0));

@@ -136,7 +136,10 @@ pub fn agent_row(agent: &AgentOut, input: &AgentsInput<'_>) -> AgentRowView {
     let evals = if platform {
         platform_badge()
     } else {
-        input.evals.get(&agent.slug).map_or_else(unavailable_badge, evals_badge)
+        input
+            .evals
+            .get(&agent.slug)
+            .map_or_else(unavailable_badge, evals_badge)
     };
     let by_agent = |base: &str, extra: &[(&str, &str)]| {
         let mut pairs = vec![("tenant", tenant), ("agent", agent.slug.as_str())];

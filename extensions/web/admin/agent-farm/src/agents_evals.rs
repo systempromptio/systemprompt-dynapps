@@ -27,13 +27,22 @@ pub const PLATFORM_NOTE: &str = "not tracked";
 pub const UNAVAILABLE: &str = "—";
 const PLATFORM: &str = "platform";
 
-pub async fn read_for(api: &FarmApi, tenant: &str, agents: &[AgentOut]) -> BTreeMap<String, AgentEvals> {
+pub async fn read_for(
+    api: &FarmApi,
+    tenant: &str,
+    agents: &[AgentOut],
+) -> BTreeMap<String, AgentEvals> {
     let targets: Vec<(&str, String)> = agents
         .iter()
         .filter(|a| a.scope.as_deref() != Some(PLATFORM))
         .filter_map(|a| row_tenant(a.tenant.as_deref(), tenant).map(|own| (a.slug.as_str(), own)))
         .collect();
-    let read = join_all(targets.iter().map(|(slug, own)| api.get_agent_evals(own, slug))).await;
+    let read = join_all(
+        targets
+            .iter()
+            .map(|(slug, own)| api.get_agent_evals(own, slug)),
+    )
+    .await;
     targets
         .into_iter()
         .zip(read)
