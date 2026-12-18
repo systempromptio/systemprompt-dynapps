@@ -7,7 +7,9 @@
 //! `schedules_count` or, from a farm-api without it, from one schedules list.
 //! Credentials, MCP servers and environment variables appear by name only
 //! (farm-api sends no values); a personal agent's instructions are never
-//! shown.
+//! shown. The Evals column reads `GET /agents/{slug}/evals` for every
+//! non-platform agent of the page ([`agents_evals::read_for`]); an agent it
+//! could not read shows "—", never a guess.
 
 use std::collections::BTreeMap;
 
@@ -24,6 +26,7 @@ use systemprompt_web_admin_core::ssr::page::Page;
 pub use crate::agent_page::{AgentInput, AgentPageContext, LineView, agent_page as agent_view};
 pub use crate::agent_route::{AgentQuery, agent_page};
 pub use crate::agents_detail::{AgentDetailView, NamePair, agent_detail, limit_rows};
+use crate::agents_evals;
 use crate::agents_stats::by_agent;
 pub use crate::agents_view::{
     AgentRowView, AgentsInput, AgentsPageContext, SCOPES, URL, agent_href, agent_row, agents_view,
@@ -198,6 +201,12 @@ pub async fn agents_page(
     };
     let totals = session_totals(&sp, Some(&tasks), &mut s.faults).await;
     let per_agent = by_agent(Some(&tasks), totals.as_deref());
+    let evals = agents_evals::read_for(
+        &api,
+        &s.tenant,
+        list.as_ref().map_or(&[][..], |l| l.items.as_slice()),
+    )
+    .await;
     let ctx = agents_view(&AgentsInput {
         state: &state,
         tenant: &s.tenant,
@@ -205,6 +214,7 @@ pub async fn agents_page(
         list: list.as_ref(),
         stats: &per_agent,
         schedules: &schedules_by_agent(schedules.as_ref()),
+        evals: &evals,
         scope_counts,
         page: page_number(query.page.as_deref()),
     });

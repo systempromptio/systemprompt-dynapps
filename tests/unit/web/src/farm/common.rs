@@ -371,6 +371,20 @@ async fn agent(
     })
 }
 
+async fn agent_evals(
+    State(s): State<FakeState>,
+    Path(slug): Path<String>,
+    uri: Uri,
+    headers: HeaderMap,
+) -> Response {
+    detail_gate(&s, &uri, &headers).unwrap_or_else(|| match slug.as_str() {
+        "release-notes" => json(StatusCode::OK, "agent_evals_release_notes.json"),
+        "my-helper" => json(StatusCode::OK, "agent_evals_my_helper.json"),
+        "code-reviewer" => json(StatusCode::FORBIDDEN, "agent_read_only.json"),
+        _ => json(StatusCode::NOT_FOUND, "notfound.json"),
+    })
+}
+
 async fn schedules(State(s): State<FakeState>, uri: Uri, headers: HeaderMap) -> Response {
     task_gate(&s, &uri, &headers).unwrap_or_else(|| {
         let mut body = list_value(&uri, &["schedules.json", "schedules_lab_b.json"]);
@@ -514,6 +528,7 @@ pub(crate) async fn fake_farm(mode: Mode) -> Result<FakeFarm, Box<dyn Error>> {
         .route("/farm/api/v1/agents", get(agents))
         .route("/farm/api/v1/agents/{slug}", get(agent))
         .route("/farm/api/v1/agents/{slug}/history", get(agent_history))
+        .route("/farm/api/v1/agents/{slug}/evals", get(agent_evals))
         .route("/farm/api/v1/schedules", get(schedules))
         .route("/farm/api/v1/credentials", get(credentials))
         .route("/farm/api/v1/tasks/gateway-sessions", get(gateway_sessions))

@@ -35,14 +35,17 @@
 //! - [`usage`] — the view models of that record, pure.
 //! - [`routes`] — the SSR routes the admin router merges.
 
+pub mod agent_evals_section;
 pub mod agent_page;
 pub mod agent_route;
 pub mod agents;
 pub mod agents_detail;
+pub mod agents_evals;
 pub mod agents_stats;
 pub mod agents_view;
 pub mod agents_who;
 pub mod attention;
+pub mod attention_quality;
 pub mod client;
 pub mod config;
 pub mod cost;
@@ -60,6 +63,7 @@ pub mod handlers;
 pub mod handlers_task;
 pub mod models;
 pub mod models_agents;
+pub mod models_evals;
 pub mod models_lists;
 pub mod people;
 pub mod routes;

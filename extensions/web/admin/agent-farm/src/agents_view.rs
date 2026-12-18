@@ -9,12 +9,14 @@ use systemprompt_web_admin_core::ssr::types::breadcrumb::BreadcrumbView;
 use systemprompt_web_admin_core::ssr::types::ribbon::{RibbonGroupView, RibbonView};
 use systemprompt_web_admin_core::ssr::types::tabs::TabLinkView;
 
+use crate::agents_evals::{EvalsBadge, evals_badge, platform_badge, unavailable_badge};
 use crate::agents_stats::AgentStats;
 use crate::agents_who::{scope_label, scope_tone, who};
 use crate::filters::{
     Pager, Segment, Shown, UrlState, pager, ribbon, segments, tenant_group, value_group,
 };
 use crate::models::{AgentList, AgentOut, TenantRef};
+use crate::models_evals::AgentEvals;
 use crate::usage::format_usd;
 use crate::views::{format_time, href, row_tenant, state_tone, tenant_label};
 use crate::window::{window_label, window_slug, window_tabs};
@@ -67,6 +69,7 @@ pub struct AgentRowView {
     pub runs: usize,
     pub runs_label: String,
     pub success_pct: i64,
+    pub evals: EvalsBadge,
     pub spend: String,
     pub spend_href: String,
     pub tasks_href: String,
@@ -104,6 +107,7 @@ pub struct AgentsInput<'a> {
     pub list: Option<&'a AgentList>,
     pub stats: &'a BTreeMap<String, AgentStats>,
     pub schedules: &'a BTreeMap<String, i64>,
+    pub evals: &'a BTreeMap<String, AgentEvals>,
     pub scope_counts: [Option<i64>; 5],
     pub page: u32,
 }
@@ -129,6 +133,11 @@ pub fn agent_row(agent: &AgentOut, input: &AgentsInput<'_>) -> AgentRowView {
         .schedules_count
         .or_else(|| input.schedules.get(&agent.slug).copied());
     let platform = agent.scope.as_deref() == Some("platform");
+    let evals = if platform {
+        platform_badge()
+    } else {
+        input.evals.get(&agent.slug).map_or_else(unavailable_badge, evals_badge)
+    };
     let by_agent = |base: &str, extra: &[(&str, &str)]| {
         let mut pairs = vec![("tenant", tenant), ("agent", agent.slug.as_str())];
         pairs.extend_from_slice(extra);
@@ -156,6 +165,7 @@ pub fn agent_row(agent: &AgentOut, input: &AgentsInput<'_>) -> AgentRowView {
             format!("{} runs", stats.runs)
         },
         success_pct: stats.success_pct(),
+        evals,
         spend: stats
             .spend_micros
             .map_or_else(|| "—".to_owned(), format_usd),

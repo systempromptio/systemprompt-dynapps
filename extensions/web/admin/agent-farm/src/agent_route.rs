@@ -1,9 +1,12 @@
-//! One agent's page: what it is, its window, its schedules, its recent runs
-//! and, for whoever farm-api lets read it, its history.
+//! One agent's page: what it is, its window, its schedules, its recent runs,
+//! how it is measured and, for whoever farm-api lets read it, its history.
 //!
 //! A slug that is not one never reaches farm-api. The history is read as the
 //! viewer; farm-api's `403` for anybody but a tenant admin, a personal agent's
-//! owner or a shared agent's editors leaves the panel out, not a fault.
+//! owner or a shared agent's editors leaves the panel out, not a fault. A
+//! platform agent's evals is the same shape of `403` (`agent_read_only`:
+//! measured by the platform's configuration, not through the API) and leaves
+//! the Evals section out the same way.
 
 use axum::Extension;
 use axum::extract::{Path, Query};
@@ -92,12 +95,13 @@ pub async fn agent_page(
             .record("Agent", &FarmApiError::BadSlug(slug.clone()));
     }
     let read = if s.ready && is_agent_slug(&slug) {
-        let (agent, w, schedules, runs, history) = tokio::join!(
+        let (agent, w, schedules, runs, history, evals) = tokio::join!(
             api.get_agent(&tenant, &slug),
             fetch_sessions(&api, &tenant, &in_window, WINDOW_PAGES, &mut errors),
             api.list_schedules_where(&tenant, &of_agent),
             api.list_tasks_where(&tenant, &mine),
             api.get_agent_history(&tenant, &slug),
+            api.get_agent_evals(&tenant, &slug),
         );
         Some((
             or_fault(agent, "Agent", &mut s.faults),
@@ -105,12 +109,13 @@ pub async fn agent_page(
             or_fault(schedules, "Schedules", &mut s.faults),
             or_fault(runs, "Tasks", &mut s.faults),
             readable(history, &mut s.faults),
+            readable(evals, &mut s.faults),
         ))
     } else {
         None
     };
     s.faults.extend(errors.into_vec());
-    let (agent, tasks, schedules, runs, history) = read.unwrap_or_default();
+    let (agent, tasks, schedules, runs, history, evals) = read.unwrap_or_default();
     let totals = session_totals(&sp, Some(&tasks), &mut s.faults).await;
     let its_window = by_agent(Some(&tasks), totals.as_deref())
         .remove(&slug)
@@ -127,6 +132,7 @@ pub async fn agent_page(
         runs: runs.as_ref().map_or(&[], |l| l.items.as_slice()),
         run_costs: run_costs.as_ref(),
         history: history.as_ref().map(|h| h.items.as_slice()),
+        evals: evals.as_ref(),
     });
     Ok(render_page_with_faults(
         &shell.engine,

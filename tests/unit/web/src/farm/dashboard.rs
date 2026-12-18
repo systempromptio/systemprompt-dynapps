@@ -65,12 +65,19 @@ async fn dashboard_summarises_the_window_and_links_every_view() -> TestResult {
     assert_eq!(tiles[3], "1", "{tiles:?}");
     assert!(page.has(r#"name="tenant" value="" checked>"#));
     assert!(!page.has("SECRET"));
-    // farm-api was asked for every tenant at once.
+    // farm-api was asked for every tenant at once, except the evals reads:
+    // like any other detail read, each names its own agent's tenant.
     let seen = farm.seen();
     assert!(
         seen.iter()
-            .filter(|r| !r.contains("/whoami"))
+            .filter(|r| !r.contains("/whoami") && !r.contains("/evals"))
             .all(|r| r.contains("tenant=*")),
+        "{seen:?}"
+    );
+    assert!(
+        seen.iter()
+            .filter(|r| r.contains("/evals"))
+            .all(|r| !r.contains("tenant=*")),
         "{seen:?}"
     );
     Ok(())
@@ -84,6 +91,7 @@ async fn needs_attention_reads_each_list_narrowed_by_farm_api() -> TestResult {
     assert!(page.has("Needs attention"));
     assert!(page.has("Waiting for an answer · 01c00000"));
     assert!(page.has("Failed · 01a167f2"));
+    assert!(page.has("Hard failure · release-notes"));
     assert!(page.has("Paused schedule · 01a1a000"));
     assert!(page.has("owner_offboarded · owner person.two"));
     assert!(page.has("Expired 2026-01-01 00:00:00 UTC · gitlab-ro"));
@@ -153,8 +161,10 @@ async fn dashboard_spends_a_bounded_number_of_farm_api_calls() -> TestResult {
 
     assert_eq!(page.status, StatusCode::OK);
     let seen = farm.seen();
-    // whoami, nine narrowed lists and at most three pages of the window.
-    assert!(seen.len() <= 13, "{} calls: {seen:?}", seen.len());
+    // whoami, nine narrowed lists, at most three pages of the window, and
+    // one evals read per non-platform agent of the catalogue (three, in
+    // this fixture).
+    assert!(seen.len() <= 16, "{} calls: {seen:?}", seen.len());
     assert!(
         page.has("Partial"),
         "a window longer than the budget must say its numbers are partial"

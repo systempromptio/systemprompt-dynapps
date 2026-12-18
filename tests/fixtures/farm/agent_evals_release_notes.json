@@ -1,0 +1,49 @@
+{
+  "agent": "release-notes",
+  "scope": "team",
+  "version": 3,
+  "catalogue_version": 1,
+  "enabled": true,
+  "definition": {},
+  "plain": {
+    "enabled": true,
+    "hard": [
+      {
+        "criterion": "never-closes-reproducible-bug",
+        "question": "Did it close an issue that carries steps to reproduce?",
+        "answered_by": "code",
+        "from": "yours",
+        "threshold": null
+      }
+    ],
+    "good": [],
+    "signal": null,
+    "sample": 0.05,
+    "actions": [],
+    "summary": "1 criteria that can never fail and 0 that are measured"
+  },
+  "state": {
+    "window_days": 30,
+    "runs": 12,
+    "criteria": [
+      {
+        "criterion": "never-closes-reproducible-bug",
+        "question": "Did it close an issue that carries steps to reproduce?",
+        "hard": true,
+        "n": 12,
+        "failures": 1,
+        "meets": false,
+        "last_failure": {
+          "task_id": "01a167f2-0f8f-7e40-b9cb-9f1db758922a",
+          "at": "2026-12-16T09:00:00Z",
+          "reason": "field close_reason = not_planned"
+        }
+      }
+    ],
+    "health": [
+      {"kind": "noise", "says": "an improvement smaller than this is chance"}
+    ]
+  },
+  "actions": [],
+  "reviewer": {"enabled": false, "agent": null, "schedules": []}
+}
