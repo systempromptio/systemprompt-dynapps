@@ -18,14 +18,18 @@ workspace = true
 
 [dependencies]
 # Audit: uses extension (context, router, notification sink), models
-# (notifications), identifiers, traits (SecretStore), database and the users
-# repository, which the facade keeps behind `full`.
+# (notifications, MCP events), identifiers, traits (SecretStore), database,
+# the users repository and the MCP toolset host, which the facade keeps
+# behind `full`.
 systemprompt = { workspace = true, features = ["full"] }
 # Direct dep so the `extension_migrations!()` expansion resolves.
 systemprompt-extension = { workspace = true }
 
 axum = { workspace = true }
 tokio = { workspace = true }
+# The toolset the events server hosts: core holds toolsets as trait objects.
+async-trait = { workspace = true }
+rmcp = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 serde_yaml = { workspace = true }

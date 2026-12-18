@@ -21,6 +21,10 @@ tokio.workspace = true
 
 tracing.workspace = true
 
+# The declared notice events: linked so the toolset that serves them is in
+# this binary's inventory, and so the declaration is read by the process that
+# declares the types as well as by the one that publishes them.
+dynapps-notices.workspace = true
 systemprompt-secrets-onepassword.workspace = true
 systemprompt-web-admin-governance.workspace = true
 systemprompt-web-admin-identity.workspace = true

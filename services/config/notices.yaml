@@ -1,24 +1,67 @@
-# Inbound notices: which external systems may put a notice in a person's inbox
-# on this instance, and what each may say. Read by the `notices` extension.
+# Inbound notices: which external systems may say something on this instance,
+# and what each may say. Read by the `notices` extension.
 #
 # The gate is `POST /api/hooks/<source>` (or `/api/hooks/<source>/<channel>`).
-# A source is one system: how it proves it is itself, what it may spend, and its
-# channels. A channel is one kind of notice: the body keys that say it is that
-# kind (`when`), the fields that enter (everything else is dropped), who it is
-# for (an e-mail field of the body, never the address bar), what it is about
-# (`subjects`, which the Dynwork screen opens), how loudly it arrives, and the
-# key that turns a repeated delivery into a no-op.
+# A source is one system: how it proves it is itself, what it may spend, and
+# its channels. A channel is one kind of message: the body keys that say it is
+# that kind (`when`), the fields that enter (everything else is dropped), the
+# key that turns a repeated delivery into a no-op, and then what this instance
+# makes of it — `notice`, `event`, or both.
 #
-# A new system is a new entry under `sources:`; a new kind of notice from one
-# already here is a new entry under its `channels:`. Neither is code.
+#   notice:  a notification in one person's inbox. Who it is for is an e-mail
+#            field of the body, never the address bar; `kind` and `subjects`
+#            are what the DynWork screen opens, `attention` how loudly it
+#            arrives, and `title`/`body` the words the platform's own inbox
+#            shows.
+#   event:   an event type on the events server (`events_server`), which a
+#            scheduled task of the Agent Farm or of DynWork can be started by.
+#            Its payload schema is generated from `fields` and its
+#            subscription schema from `filters`, so a subscriber can ask for
+#            «only team 10» without a line of code, and the payload cannot
+#            drift from the schema that describes it. Serving them needs the
+#            events server to host the `declared-notices` toolset
+#            (services/mcp/events.yaml), whose `access:` decides who may
+#            subscribe.
 #
-# The words in `title` and `body` are what the platform's own inbox shows.
+# A new system is a new entry under `sources:`; a new kind of notice or event
+# from one already here is a new entry under its `channels:`. Neither is code.
+#
+# A field says what it is with `type:` (string, integer, number, boolean,
+# datetime; string by default), and that is what an event's payload carries
+# and what a filter compares: an id declared as an integer is published as a
+# number, not as text.
+#
 # Dynwork writes its own words from `kind` and `subjects`, in the reader's
-# language.
+# language; nothing written here is translated.
 
 notices:
+  # The MCP server the declared events are published on and served from. One
+  # server for every source: a subscriber of a quiet event type is told its
+  # stream has a gap whenever any type on its server ages out of retention.
+  events_server: events
+
   # No source is declared in the product tree: each instance declares the
   # systems it trusts in its own services/ (an `ed25519` source needs its
   # sender's published key, a secret-bearing one a secret granted to it).
   # Until then every address under /api/hooks answers 404.
+  #
+  # The shape, for reference (see the unit-test fixtures for whole ones):
+  #
+  #   sources:
+  #     odoo-portal:
+  #       description: The corporate Odoo (portal.dynapps.es)
+  #       auth: {kind: query_key, param: k, secret: odoo_portal_hook}
+  #       normalise: {false_is_null: true, naive_datetime_is_utc: true}
+  #       channels:
+  #         ticket-created:
+  #           when: {_model: helpdesk.ticket}
+  #           key: "{ticket_id}:created"
+  #           fields:
+  #             ticket_id: {from: /_id, type: integer, required: true}
+  #             team_id:   {from: /team_id, type: integer}
+  #             name:      {from: /name, required: true, max_chars: 120}
+  #           event:
+  #             name: odoo.helpdesk.ticket.created
+  #             description: A helpdesk ticket has just been created.
+  #             filters: [team_id]
   sources: {}

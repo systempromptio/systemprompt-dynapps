@@ -4,7 +4,9 @@
 //! - templates: holes, literal text, and what a name may be
 //! - proof: an Ed25519 signature over the arriving bytes, a header secret and a
 //!   query key, each refused when wrong, missing or stale
-//! - the channel a body is, the fields that enter, and the event recorded
+//! - the channel a body is, the fields that enter, and the notice recorded
+//! - the event a channel publishes: the schemas generated from its fields and
+//!   filters, and which subscription each published event reaches
 
 #[cfg(test)]
 mod support;
@@ -13,6 +15,8 @@ mod support;
 mod auth;
 #[cfg(test)]
 mod config;
+#[cfg(test)]
+mod declared;
 #[cfg(test)]
 mod event;
 #[cfg(test)]
