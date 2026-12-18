@@ -27,7 +27,8 @@ systemprompt-extension = { workspace = true }
 
 axum = { workspace = true }
 tokio = { workspace = true }
-# The toolset the events server hosts: core holds toolsets as trait objects.
+# The toolset the events server hosts and the visibility of the declared
+# subjects: core holds both as trait objects.
 async-trait = { workspace = true }
 rmcp = { workspace = true }
 serde = { workspace = true }

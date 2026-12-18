@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM inbound_notice_subjects\n         WHERE ctid IN (\n             SELECT ctid FROM inbound_notice_subjects WHERE received_at < $1 LIMIT $2\n         )",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5da08513def5111a578026fa345c75a68fb4b9878c841414c70cd48249ee2b04"
+}

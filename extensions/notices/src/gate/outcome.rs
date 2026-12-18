@@ -6,6 +6,11 @@
 //! then the notice, whose key is claimed in the transaction that records it.
 //! A channel that publishes an event and no notice claims its key all the
 //! same, so a sender's log can tell a delivery taken in from one repeated.
+//!
+//! That transaction also writes what the notice is about and for whom
+//! ([`store::remember_subjects`]), because the notification fabric asks
+//! [`crate::visibility`] about each subject once the notice is committed and
+//! withholds the notice from a reader it cannot place.
 
 use chrono::{DateTime, TimeDelta, Utc};
 use systemprompt::identifiers::UserId;
@@ -144,6 +149,7 @@ pub(super) async fn record(
         return Err(GateError::Unavailable);
     }
     let actor = actor_of(state, arriving.source).await;
+    let recipient = person.clone();
     let event = event_of(notice, arriving.projected, person, actor, now).map_err(|error| {
         tracing::error!(%error, "inbound notices: declared kind is not a notification kind");
         GateError::Internal
@@ -165,6 +171,12 @@ pub(super) async fn record(
         })?;
         return Ok(Accepted::Repeat);
     }
+    store::remember_subjects(&mut transaction, &event.subjects, &recipient, now)
+        .await
+        .map_err(|error| {
+            tracing::error!(%error, "inbound notices: what the notice is about was not remembered");
+            GateError::Internal
+        })?;
     state
         .notifications
         .emit(&mut transaction, &event)
@@ -180,6 +192,12 @@ pub(super) async fn record(
             tracing::error!(%error, "inbound notices: sweep failed");
             GateError::Internal
         })?;
+    let forgotten_subjects = store::forget_subjects_before(&mut transaction, cutoff)
+        .await
+        .map_err(|error| {
+            tracing::error!(%error, "inbound notices: the subject sweep failed");
+            GateError::Internal
+        })?;
     transaction.commit().await.map_err(|error| {
         tracing::error!(%error, "inbound notices: notice not committed");
         GateError::Internal
@@ -189,7 +207,9 @@ pub(super) async fn record(
         channel = %arriving.channel_name,
         kind = %notice.kind,
         area = %notice.area,
+        subjects = event.subjects.len(),
         forgotten,
+        forgotten_subjects,
         "inbound notices: notice recorded"
     );
     Ok(Accepted::Recorded)

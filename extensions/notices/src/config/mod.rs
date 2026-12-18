@@ -11,6 +11,11 @@
 //! `sources:` entry, and a new kind of notice from one already there is a
 //! `channels:` entry. Neither is code.
 //!
+//! [`NoticesConfig::subject_kinds`] is every kind of subject the declared
+//! notices name, which is exactly what [`crate::visibility`] answers for: a
+//! kind no channel names is none of this extension's business, and a kind a
+//! new channel names is covered by declaring it.
+//!
 //! `events_server` names the one MCP server the declared events are
 //! published on and served from — `events` unless the file says otherwise,
 //! and one for every source, because a subscriber of a quiet event type is
@@ -31,7 +36,7 @@ mod source;
 mod template;
 mod validate;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 use std::path::Path;
 
@@ -144,6 +149,17 @@ impl NoticesConfig {
                     .map(|event| (source_name.as_str(), name.as_str(), channel, event))
             })
         })
+    }
+
+    #[must_use]
+    pub fn subject_kinds(&self) -> BTreeSet<&str> {
+        self.sources
+            .values()
+            .flat_map(|source| source.channels.values())
+            .filter_map(|channel| channel.notice.as_ref())
+            .flat_map(|notice| notice.subjects.iter())
+            .map(|subject| subject.kind.as_str())
+            .collect()
     }
 
     #[must_use]

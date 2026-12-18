@@ -5411,6 +5411,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "notices-integration-tests"
+version = "0.0.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "base64 0.23.1",
+ "chrono",
+ "dynapps-notices",
+ "dynapps-test-common",
+ "http-body-util",
+ "ring",
+ "serde_json",
+ "sqlx",
+ "systemprompt",
+ "tokio",
+ "tower",
+]
+
+[[package]]
 name = "notices-unit-tests"
 version = "0.0.0"
 dependencies = [

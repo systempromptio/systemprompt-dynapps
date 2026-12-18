@@ -1,0 +1,38 @@
+# One source, as an instance declares the Agent Farm: a signed `json` final
+# notice about a run and the routine it belongs to. The key is the public half
+# of the seed [7; 32], the one the suite signs with.
+notices:
+  sources:
+    farm:
+      description: Dynapps Agent Farm (Cloud tasks)
+      auth:
+        kind: ed25519
+        signature_header: X-Agent-Farm-Signature-Ed25519
+        timestamp_header: X-Agent-Farm-Timestamp
+        public_keys: [6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw]
+        max_age_secs: 300
+      limits:
+        max_body_bytes: 16384
+        max_per_minute: 600
+        remember_hours: 48
+      channels:
+        task-failed:
+          when: {event: final, state: failed}
+          fields:
+            task_id: {from: /task_id, required: true}
+            owner: {from: /owner_email, required: true}
+            name: {from: /name}
+            state: {from: /state, required: true}
+            reason: {from: /failure_reason, max_chars: 200}
+            schedule_id: {from: /schedule_id}
+          key: "{task_id}:final"
+          notice:
+            kind: farm.task.failed
+            area: routines
+            attention: human
+            recipient: {field: owner}
+            subjects:
+              - {kind: run, id: "{task_id}"}
+              - {kind: routine, id: "{schedule_id}"}
+            title: "{name} failed"
+            body: "{reason}"

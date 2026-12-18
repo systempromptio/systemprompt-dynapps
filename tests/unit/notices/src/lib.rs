@@ -7,6 +7,8 @@
 //! - the channel a body is, the fields that enter, and the notice recorded
 //! - the event a channel publishes: the schemas generated from its fields and
 //!   filters, and which subscription each published event reaches
+//! - the subject kinds the visibility provider claims, which are the declared
+//!   ones and no others
 
 #[cfg(test)]
 mod support;
@@ -27,3 +29,5 @@ mod rate;
 mod select;
 #[cfg(test)]
 mod template;
+#[cfg(test)]
+mod visibility;

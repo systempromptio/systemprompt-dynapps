@@ -9,10 +9,6 @@ pub fn schema_definitions() -> Vec<SchemaDefinition> {
     ))]
 }
 
-#[expect(
-    clippy::missing_const_for_fn,
-    reason = "the body is generated from schema/migrations/ and stops being const with the first migration"
-)]
 pub fn migrations() -> Vec<Migration> {
     extension_migrations!()
 }
