@@ -1,0 +1,26 @@
+[package]
+name = "notices-integration-tests"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+dynapps-notices = { workspace = true }
+# The throwaway database with the real extension schema (db_or_skip!) and the
+# fixture secret store the gate's state holds.
+dynapps-test-common = { workspace = true }
+# The real notification pipeline, repositories and profile.
+systemprompt = { workspace = true, features = ["full"] }
+async-trait = { workspace = true }
+axum = { workspace = true }
+tower = { workspace = true }
+http-body-util = { workspace = true }
+tokio = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+sqlx = { workspace = true }
+base64 = { workspace = true }
+ring = { workspace = true }

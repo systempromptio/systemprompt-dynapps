@@ -29,6 +29,12 @@
 //! [`config::input_schema`]), so a second event is a file and no code, and a
 //! payload cannot drift from the schema that describes it.
 //!
+//! What a notice is about ([`config::SubjectDecl`]) is a thing of the sender's
+//! world, not a record here, so the fabric would withhold every such notice
+//! for want of a provider for its kind. [`visibility`] is that provider, and
+//! it is the declaration too: it claims the kinds the file names and answers
+//! from what the gate wrote — this notice was for this person.
+//!
 //! What this does not do: it never calls out, never reads a secret's value
 //! into an answer, never lets the address bar choose the recipient, and never
 //! writes a sentence of its own in anybody's language — the surfaces that
@@ -47,6 +53,7 @@ pub mod schema;
 pub mod state;
 pub mod store;
 pub mod toolset;
+pub mod visibility;
 
 pub use config::{CONFIG_PREFIX, DEFAULT_EVENTS_SERVER, NoticesConfig};
 pub use extension::NoticesExtension;
@@ -54,5 +61,6 @@ pub use publish::Publisher;
 pub use router::{EXTENSION_BASE_PATH, extension_router};
 pub use state::{Clock, NoticesState, SystemClock};
 pub use toolset::{DeclaredNoticesToolset, TOOLSET_ID};
+pub use visibility::DeclaredSubjects;
 
 systemprompt::extension::register_extension!(NoticesExtension);
